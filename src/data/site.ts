@@ -7,7 +7,7 @@ export const site = {
   telegram: { handle: '@bogdan2806', url: 'https://t.me/bogdan2806' },
   location: 'Bosnia and Herzegovina',
   description:
-    'Bogdan is a Webflow and vibe-code developer who turns ambitious designs into live, award-winning websites. 12 awards across Awwwards, FWA and CSS Design Awards.',
+    'Bogdan is a Webflow and vibe-code developer who carries a design into the browser exactly as it was drawn. 12 awards across Awwwards, FWA and CSS Design Awards.',
 };
 
 export type Award = { org: string; title: string; url: string };
@@ -262,10 +262,10 @@ export const testimonials: Record<string, { who: string; role: string; project: 
 export const allAwards = projects.flatMap((p) => p.awards.map((a) => ({ ...a, project: p.name, slug: p.slug })));
 
 export const process = [
-  { n: '01', t: 'Read', d: 'I study the Figma file until I can see how it should move. Questions come up now, not in week three.' },
-  { n: '02', t: 'Build', d: 'Clean structure, classes your team can read, and a CMS wherever content repeats.' },
-  { n: '03', t: 'Animate', d: 'Interactions and scroll motion tuned by hand until the site feels like the prototype, or better.' },
-  { n: '04', t: 'Hand over', d: 'Responsive, fast and checked on every breakpoint. You get a site you can run without me.' },
+  { n: '01', t: 'Read', d: 'I study the Figma file the way you would study a painting, until I can see how it should move. Questions come up now, not in week three.' },
+  { n: '02', t: 'Build', d: 'Composition first: clean structure, classes your team can read, and a CMS wherever content repeats.' },
+  { n: '03', t: 'Animate', d: 'Then the brushwork. Interactions and scroll motion tuned by hand until the site feels like the prototype, or better.' },
+  { n: '04', t: 'Hand over', d: 'Signed and delivered: responsive, fast and checked on every breakpoint. You get a site you can run without me.' },
 ];
 
 export const stack = [

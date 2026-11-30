@@ -20,6 +20,14 @@ export function initFlow() {
   const st = fit(cv), ctx = st.ctx, C = 9, still = reduced();
   let clk = 0, pmx = 0, pmy = 0, pstr = 0, ptgt = 0, ST = -1;
   const view = [0.5, 0.34, 1];
+  const stars: { x: number; y: number; t0: number }[] = []; /* stars the visitor adds, in painting coordinates */
+  let vx = 0, vy = 0, vw = 1, vh = 1;
+  cv.addEventListener('click', (e) => {
+    const r = cv.getBoundingClientRect();
+    stars.push({ x: vx + ((e.clientX - r.left) / r.width) * vw, y: vy + ((e.clientY - r.top) / r.height) * vh, t0: clk });
+    if (stars.length > 14) stars.shift();
+    if (still) requestAnimationFrame(settle);
+  });
 
   cv.addEventListener('pointermove', (e) => { const r = cv.getBoundingClientRect(); pmx = e.clientX - r.left; pmy = e.clientY - r.top; ptgt = 1; }, { passive: true });
   cv.addEventListener('pointerleave', () => { ptgt = 0; });
@@ -42,8 +50,8 @@ export function initFlow() {
     /* pick the sprite whose resolution matches the current zoom */
     const sp = cols / view[2] > STARRY_S.w * 1.25 ? STARRY : STARRY_S;
     /* view rectangle from its centre, kept inside the painting */
-    const vw = view[2], vh = Math.min(1, (vw * (sp.w / sp.h) * rows) / cols);
-    const vx = Math.max(0, Math.min(1 - vw, view[0] - vw / 2)), vy = Math.max(0, Math.min(1 - vh, view[1] - vh / 2));
+    vw = view[2]; vh = Math.min(1, (vw * (sp.w / sp.h) * rows) / cols);
+    vx = Math.max(0, Math.min(1 - vw, view[0] - vw / 2)); vy = Math.max(0, Math.min(1 - vh, view[1] - vh / 2));
     const t = clk * 0.02, tick = Math.floor(clk / 9), R = H * 0.26;
     const colors = ['', PAL.c1, PAL.c2, PAL.c3, PAL.foam, PAL.gold, PAL.tree];
 
@@ -73,6 +81,20 @@ export function initFlow() {
         else if (k === 3) { if (hash2(sx - tick * 0.23, sy * 2.1) < 0.03) k = 4; }
         ctx.fillStyle = colors[k];
         ctx.fillRect(c * C, r * C, C - 1, C - 1);
+      }
+    }
+    /* added stars: a gold core with a pale halo that breathes, like the ones in the painting; they fade after a while */
+    for (let i = stars.length - 1; i >= 0; i--) {
+      const s = stars[i], age = (clk - s.t0) / 60, life = still ? 1 : Math.max(0, Math.min(1, age * 4, (16 - age) / 3));
+      if (age > 16 && !still) { stars.splice(i, 1); continue; }
+      const cc = Math.round(((s.x - vx) / vw) * cols), cr = Math.round(((s.y - vy) / vh) * rows), zoom = 1 / vw;
+      const rad = (2.2 + Math.sin(t * 2.2 + i * 1.7) * 0.7) * Math.min(2, zoom) * life;
+      for (let dr = -6; dr <= 6; dr++) for (let dc = -6; dc <= 6; dc++) {
+        const d = Math.hypot(dc, dr);
+        if (d > rad + 1.6) continue;
+        const ring = d <= rad * 0.55 ? PAL.gold : d <= rad ? (hash2(cc + dc + tick, cr + dr) < 0.75 ? PAL.foam : PAL.gold) : (dc + dr + tick) % 2 === 0 ? PAL.c3 : '';
+        if (!ring) continue;
+        ctx.fillStyle = ring; ctx.fillRect((cc + dc) * C, (cr + dr) * C, C - 1, C - 1);
       }
     }
   }

@@ -10,8 +10,12 @@ import { WAVE_L, WAVE_M, WAVE_TALL } from './wave-data';
 
 const CELL = 9;
 const BRUSH = 10;
-const IDLE_LINES = ['HELLO.', 'BUILT TO THE PIXEL', 'SEND THE FIGMA FILE', '12 AWARDS', 'KEEP SCROLLING', 'HOLD TO CHARGE'];
-const STAR = ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..##.##..', '.##...##.', '.#.....#.'];
+const IDLE_LINES = ['HELLO.', 'EVERY PIXEL IS A BRUSHSTROKE', 'TAP THE WATER', 'HOKUSAI DREW IT', 'I CARVED IT', 'HOLD TO CHARGE', 'SEND THE FIGMA FILE'];
+/* a regular five-pointed star on a 15x14 grid */
+const STAR = [
+  '.......#.......', '.......#.......', '......###......', '......###......', '.....#####.....', '###############', '.#############.', '...#########...',
+  '....#######....', '....#######....', '...#########...', '...####.####...', '..###.....###..', '..#.........#..',
+];
 
 type Wave = { x: number; y: number; t0: number; pow: number };
 type Spark = { x: number; y: number; vx: number; vy: number; life: number };
@@ -38,6 +42,7 @@ export function initField() {
   let wordUntil = 0;
   const waves: Wave[] = [];
   const sparks: Spark[] = [];
+  const drops: Spark[] = [];
   let frames: HTMLElement[] = [];
   let framed: DOMRect | null = null;
 
@@ -176,6 +181,7 @@ export function initField() {
       charging = false;
       const now = performance.now() / 1000, ch = Math.min((now - chT0) / 2.2, 1);
       waves.push({ x: chx, y: chy, t0: now, pow: 0.35 + ch * 2.1 });
+      if (now - chT0 < 0.3) for (let i = 0; i < 26; i++) { const a = -Math.PI * (0.12 + 0.76 * Math.random()), s = 5 + Math.random() * 11; drops.push({ x: chx, y: chy, vx: Math.cos(a) * s * 0.7, vy: Math.sin(a) * s, life: 1 }); } /* a quick tap throws up spray */
       splat(chx, chy, 1, BRUSH * (2.5 + ch * 18));
       shake = 0.45 + ch * 1.9;
     };
@@ -220,7 +226,7 @@ export function initField() {
       if (fr) stampFrame(fr);
       if (zone === 'star') {
         if (!wasStar) for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.2832, s = BRUSH * (0.7 + hash2(i, mx) * 0.7); sparks.push({ x: mx, y: my, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1 }); }
-        stampShape(STAR, mx, my, 2); pmx = mx; pmy = my;
+        stampShape(STAR, mx, my, 1); pmx = mx; pmy = my;
       } else if (idle > 1.6) { typeIdle(mx, my, ns); pmx = mx; pmy = my; }
       else follow(mx, my, my > heroBottom ? BRUSH * 0.5 : BRUSH);
       wasStar = zone === 'star';
@@ -231,6 +237,13 @@ export function initField() {
       s.x += s.vx; s.y += s.vy; s.vx *= 0.88; s.vy *= 0.88; s.life -= 0.06;
       if (s.life <= 0) { sparks.splice(i, 1); continue; }
       splat(s.x, s.y, 0.45 + 0.45 * s.life, 1.6);
+    }
+
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const d = drops[i];
+      d.x += d.vx; d.y += d.vy; d.vy += 0.75; d.vx *= 0.985; d.life -= 0.022;
+      if (d.life <= 0 || d.y > H + 20) { drops.splice(i, 1); continue; }
+      put(Math.floor(d.x / CELL), Math.floor(d.y / CELL), 0.95);
     }
 
     /* marquee: always on, pinned to the space above the CTA button */

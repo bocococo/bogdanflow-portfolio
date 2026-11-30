@@ -1,23 +1,24 @@
 /* ===== tokens: everything snaps to a 14px layout cell; canvases draw on a 9px pixel ===== */
 :root {
-  --paper: #faf9f6;
-  --ink: #0b0b0f;
-  --body: #2b2b30;
-  --muted: #8b8a86;
-  --line: rgba(11, 11, 15, 0.12);
-  --grid: #f2f0eb;
+  /* light theme: the print itself. Cream paper, Prussian blues, white foam, vermilion */
+  --paper: #f3ecdb;
+  --ink: #10162a;
+  --body: #2c3145;
+  --muted: #86836f;
+  --line: rgba(16, 22, 42, 0.14);
+  --grid: #e9e1cd;
 
   /* signal palette: only ever used in pixels, buttons and tags */
-  --c1: #17132b; /* midnight */
-  --c2: #5a3bff; /* violet */
-  --c3: #ff4d8d; /* pink */
-  --c4: #ff6600; /* brand orange */
-  --sig: #ffd21f; /* hottest */
-  --on-sig: #fff; /* text on a signal colour */
-  --foam: #e6e1d5; /* wave foam, pale paint */
-  --gold: #ffb400; --tree: #17332d; /* stars and cypress in the process visual */
+  --c1: #1b3a7a; /* Prussian blue */
+  --c2: #2f6fd0; /* blue */
+  --c3: #8cc3e0; /* pale blue */
+  --c4: #f2552c; /* vermilion */
+  --sig: #ffc928; /* hottest */
+  --on-sig: #10162a; /* text on a signal colour */
   --inv-bg: var(--ink); --inv-fg: #fff; /* buttons, arrows, hovered rows */
   --card-bg: var(--ink); --card-fg: var(--paper); /* quote cards */
+  --foam: #ffffff; /* wave foam, pale paint */
+  --gold: #f5b100; --tree: #17332d; /* stars and cypress in the process visual */
 
   --cell: 14px;
   --gutter: 56px;
@@ -315,4 +316,53 @@ footer { position: relative; z-index: 2; }
   .js .lead { opacity: 1; }
   .mark:hover svg, .mark.spin svg, .bot.hop { animation: none; }
   .reveal-cta, .rc-i { transition: none; }
+}
+
+/* ===== museum placards under the two artworks ===== */
+.plate { color: var(--muted); font-size: 10px; letter-spacing: 0.14em; }
+.plate span { color: var(--c4); }
+.hero > .plate { position: absolute; right: var(--gutter); z-index: 4; margin-top: 14px; padding: 6px 10px; background: var(--paper); border: 1px solid var(--line); }
+.flow { position: relative; cursor: crosshair; }
+.flow .plate { position: absolute; right: 0; bottom: calc(100% + 8px); }
+@media (max-width: 720px) { .hero > .plate { position: static; display: inline-block; margin: 10px var(--gutter) 0; } .flow .plate { position: static; margin: 8px 0 0; } }
+@media (hover: none) { .hero > .plate span { display: none; } }
+
+/* ===== hovers: everything moves in steps, like the pixels ===== */
+@media (hover: hover) and (pointer: fine) {
+  /* work cards: the frame steps in, the title is underlined in pixels, the number lights */
+  .slide .csm video, .slide .csm img { transition: transform 0.6s steps(6); }
+  a.slide:hover .csm video, a.slide:hover .csm img { transform: scale(1.045); }
+  a.slide .t { display: inline-block; align-self: flex-start; background: repeating-linear-gradient(90deg, var(--c4) 0 6px, transparent 6px 9px) left bottom / 0% 3px no-repeat; padding-bottom: 5px; transition: background-size 0.5s steps(8); }
+  a.slide:hover .t { background-size: 100% 3px; }
+  a.slide .meta span:first-child { transition: color 0.2s steps(2); }
+  a.slide:hover .meta span:first-child { color: var(--c4); }
+  a.slide .tags .tag { transition: transform 0.3s steps(3); }
+  a.slide:hover .tags .tag { transform: translateX(9px); }
+
+  /* award rows: a block of colour sweeps in from the left, cell by cell */
+  .pts a.row { position: relative; background: linear-gradient(var(--inv-bg), var(--inv-bg)) left / 0% 100% no-repeat; transition: background-size 0.4s steps(10), padding 0.3s steps(3), color 0.2s steps(2); }
+  .pts a.row:hover { background: linear-gradient(var(--inv-bg), var(--inv-bg)) left / 100% 100% no-repeat; }
+  .pts a.row .tag { transition: transform 0.3s steps(3); }
+  .pts a.row:hover .tag { transform: translateX(-9px); }
+  /* toolbox rows: the key lights up and the row steps aside */
+  .pts div.row { transition: padding 0.3s steps(3); }
+  .pts div.row .n { transition: color 0.2s steps(2); }
+  .pts li:hover > div.row { padding-left: 9px; }
+  .pts li:hover > div.row .n { color: var(--c4); }
+
+  /* quote cards rise one cell; the quote mark changes colour */
+  .slide.q { transition: transform 0.35s steps(3); }
+  .slide.q:hover { transform: translateY(-9px); }
+  .qmark { transition: color 0.3s steps(3); }
+  .slide.q:hover .qmark { color: var(--gold); }
+
+  /* buttons press down one step */
+  .btn:active { transform: translateY(3px); }
+  .next b { transition: color 0.2s steps(2), letter-spacing 0.5s steps(6); }
+  .next a:hover b { letter-spacing: -0.02em; }
+  .fbar a, .back { background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 5px) left bottom / 0% 1px no-repeat; padding-bottom: 3px; transition: background-size 0.35s steps(6), color 0.2s; }
+  .fbar a:hover, .back:hover { background-size: 100% 1px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide .csm video, .slide .csm img, a.slide .t, .pts a.row, .slide.q, .next b { transition: none; }
 }
