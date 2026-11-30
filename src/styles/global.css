@@ -34,11 +34,11 @@
 /* dark theme: Hokusai's print at night, with Webflow blue and Claude orange as the two signal colours */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #080d1c; --ink: #f4ecd9; --body: #bcb6a6; --muted: #6f758a;
-  --line: rgba(244, 236, 217, 0.16); --grid: #0f172d;
+  --paper: #03050b; --ink: #f4ecd9; --body: #bcb6a6; --muted: #6f758a;
+  --line: rgba(244, 236, 217, 0.14); --grid: #090d19;
   --c1: #1b3a7a; --c2: #146ef5; --c3: #9fd0e8; --c4: #d97757; --sig: #fff1cf;
-  --on-sig: #080d1c; --foam: #fff1cf; --gold: #ffd23f; --tree: #0f2a26; --inv-bg: var(--ink); --inv-fg: #080d1c;
-  --card-bg: #101a38; --card-fg: var(--ink);
+  --on-sig: #03050b; --foam: #fff1cf; --gold: #ffd23f; --tree: #0f2a26; --inv-bg: var(--ink); --inv-fg: #03050b;
+  --card-bg: #0a1024; --card-fg: var(--ink);
 }
 
 *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
