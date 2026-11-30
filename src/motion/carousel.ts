@@ -19,7 +19,16 @@ export function initCarousels() {
       if (m) sl.style.setProperty('--ay', `${m.offsetHeight / 2}px`);
     };
     const clamp = (v: number) => Math.max(maxX, Math.min(0, v));
-    const snap = (v: number) => clamp(Math.round(v / step) * step);
+    /* snap points: each slide's left edge (slides can differ in width) */
+    const points = () => {
+      const pad = parseFloat(getComputedStyle(track).paddingLeft) || 0;
+      return [...track.children].map((ch) => clamp(-((ch as HTMLElement).offsetLeft - pad)));
+    };
+    const snap = (v: number) => points().reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a), 0);
+    const stepTo = (sign: number) => {
+      const p = points();
+      return sign < 0 ? (p.find((q) => q < x - 1) ?? maxX) : ([...p].reverse().find((q) => q > x + 1) ?? 0);
+    };
     const apply = () => {
       track.style.transform = `translate3d(${x}px,0,0)`;
       if (prev && next) { prev.disabled = x >= -0.5; next.disabled = x <= maxX + 0.5; }
@@ -81,7 +90,7 @@ export function initCarousels() {
       const mk = (cls: string, label: string, left: boolean, sign: number) => {
         const b = document.createElement('button');
         b.type = 'button'; b.className = `sl-arrow ${cls}`; b.setAttribute('aria-label', label); b.innerHTML = ARROW(left);
-        b.addEventListener('click', () => { target = snap(x + sign * step); kick(); });
+        b.addEventListener('click', () => { target = stepTo(sign); kick(); });
         sl.appendChild(b); return b;
       };
       prev = mk('prev', 'Previous', true, 1); next = mk('next', 'Next', false, -1);

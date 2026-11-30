@@ -5,6 +5,7 @@ import { initButtons } from './buttons';
 import { initCrumble } from './crumble';
 import { initFlow } from './flow';
 import { initDuo } from './duo';
+import { initPaintings } from './paintings';
 import { initLife } from './life';
 import { reduced } from './util';
 
@@ -15,6 +16,7 @@ initButtons();
 initCrumble();
 initFlow();
 initDuo();
+initPaintings();
 initLife();
 
 /* contact tab slides in once the hero header has scrolled away */

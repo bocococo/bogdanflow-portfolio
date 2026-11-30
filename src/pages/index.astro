@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Painting from '../components/Painting.astro';
 import { site, projects, testimonials, allAwards, process, stack } from '../data/site';
 
 const quotes = Object.values(testimonials);
@@ -81,8 +82,12 @@ const quotes = Object.values(testimonials);
           <h2 data-frame>Twelve awards across three websites.</h2>
           <p class="kick mono">Recognition</p>
           <div class="count" aria-hidden="true"><b data-count="12">12</b><span class="mono">awards<br />won in 2024</span></div>
+          <Painting id="vermeer" w={1328} h={1600} artist="Vermeer" title="Girl with a Pearl Earring" year="c. 1665" hint="hover to see the brushwork" tap="tap to see the brushwork" />
         </div>
         <div class="reveal">
+          <p>
+            Look closely at Vermeer’s pearl and it comes apart into a few strokes of white paint. Step back and it is the first thing you see. A website works the same way: hundreds of small decisions that nobody notices one at a time.
+          </p>
           <p>
             The art belongs to the designers. My part is making sure nothing is lost between Figma and the browser, and juries seem to notice when nothing is.
           </p>
@@ -134,13 +139,17 @@ const quotes = Object.values(testimonials);
         <div class="reveal">
           <h2 data-frame>Two ways to build. Your project picks one.</h2>
           <p class="kick mono">How I build</p>
+          <Painting id="cockfight" w={1600} h={1046} artist="Paja Jovanović" title="Cockfight" year="1897" hint="hover the roosters" tap="tap the roosters" />
         </div>
         <div class="reveal">
+          <p>
+            Paja Jovanović painted a whole room picking sides over two roosters. Webflow against code gets argued the same way, but it isn’t a fight: each one is right for a different job.
+          </p>
           <p>
             Every picture needs the right medium. Most sites belong in Webflow: your team can edit them, launch new pages and run campaigns without calling a developer. That is still where most of my projects live.
           </p>
           <p>
-            Some ideas are too custom for a CMS. For those I write the site by hand, with Claude in the loop, and ship plain fast code. This site is one of them: both paintings are redrawn in hand-written canvas code, with no animation library behind them.
+            Some ideas are too custom for a CMS. For those I write the site by hand, with Claude in the loop, and ship plain fast code. This site is one of them: every painting on it is redrawn in hand-written canvas code, with no animation library behind them.
           </p>
           <div class="two">
             <div class="c">
@@ -174,10 +183,11 @@ const quotes = Object.values(testimonials);
   <section class="caro" id="words" aria-label="Testimonials">
     <div class="ch reveal">
       <h2 data-frame>In their words.</h2>
-      <p>The people whose drawings I carved. Three projects, two designers, the same thing said three ways.</p>
+      <p>Van Gogh painted his sunflowers to welcome a friend he was about to work with. These are the designers I have worked with: three projects, two designers, the same thing said three ways.</p>
     </div>
     <div class="track-wrap" data-slider>
       <div class="track">
+        <Painting id="sunflowers" w={960} h={1211} artist="Van Gogh" title="Sunflowers" year="1888" hint="hover for a breeze" tap="tap for a breeze" class="slide" />
         {
           quotes.map((q) => (
             <figure class="slide q">

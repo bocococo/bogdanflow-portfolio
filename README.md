@@ -40,7 +40,8 @@ buttons and tags; change them there and in `src/motion/util.ts` (`PAL`).
 | `carousel.ts` | Drag carousels with momentum, rubber-band ends, arrows, keyboard focus. |
 | `crumble.ts` | Hovered video crumbles into pixels at the corners. |
 | `flow.ts` | Process visual: Van Gogh's Starry Night (`starry-data.ts`). Each step frames a different part; click the sky to add a star. |
-| `duo.ts` | The two pixel characters. |
+| `duo.ts` | The Webflow tile and Claude's Claw'd. |
+| `paintings.ts` | The gallery: Vermeer, Sunflowers and Paja Jovanović's Cockfight on the grid, carved in on scroll, each with its own habit and a loupe that shows the original (`public/art/*.webp`). |
 | `life.ts` | Footer: Conway's Game of Life you can draw into. |
 | `buttons.ts` | Pixel flicker on button hover. |
 | `font.ts` | The 3x5 pixel font used by the canvases. |

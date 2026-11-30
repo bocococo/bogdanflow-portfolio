@@ -1,0 +1,20 @@
+---
+/* A painting redrawn on the pixel grid (see src/motion/paintings.ts), with its museum placard. */
+interface Props {
+  id: string;
+  w: number;
+  h: number;
+  artist: string;
+  title: string;
+  year: string;
+  hint: string;
+  tap: string;
+  class?: string;
+}
+const { id, w, h, artist, title, year, hint, tap, class: cls = '' } = Astro.props;
+---
+
+<figure class={`art ${cls}`}>
+  <canvas data-painting={id} data-src={`/art/${id}.webp`} style={`aspect-ratio:${w}/${h}`} role="img" aria-label={`${title} by ${artist}, redrawn in pixels`}></canvas>
+  <figcaption class="plate mono">After {artist} · {title}, {year} · <span class="h-fine">{hint}</span><span class="h-touch">{tap}</span></figcaption>
+</figure>

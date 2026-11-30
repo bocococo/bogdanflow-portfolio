@@ -388,3 +388,16 @@ footer { position: relative; z-index: 2; }
 .slide .t { font-weight: 600; letter-spacing: -0.02em; }
 .count b { font-weight: 500; }
 @media (max-width: 900px) { .hl { font-size: 24vw; } .hero.short .hl { font-size: 19vw; } }
+
+/* ===== gallery: paintings redrawn on the grid (paintings.ts) ===== */
+.art { margin: calc(var(--cell) * 3) 0 0; }
+.art canvas { display: block; width: 100%; max-width: 100%; height: auto; }
+.art .plate { margin-top: 10px; line-height: 1.6; }
+.ed .art { max-width: 520px; }
+.slide.art { width: min(64vw, 300px); margin: 0; flex: 0 0 auto; }
+@media (min-width: 860px) {
+  /* the left column (heading + painting) stays in view while the text scrolls past */
+  .ed .wrap > .reveal:first-child:has(.art) { position: sticky; top: calc(var(--cell) * 4); }
+}
+.art .h-touch { display: none; }
+@media (hover: none) { .art .h-fine { display: none; } .art .h-touch { display: inline; } }
