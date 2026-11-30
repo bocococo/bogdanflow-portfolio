@@ -6,7 +6,7 @@
    - shockwaves on press-and-hold / double click, a pixel marquee above the CTA */
 import { stamp, columns, textCols, GLYPH_W, GLYPH_H } from './font';
 import { PAL, colorOf, hash2 } from './util';
-import { WAVE_L, WAVE_M, WAVE_P } from './wave-data';
+import { WAVE_P } from './wave-data';
 
 const CELL = 9;
 const BRUSH = 10;
@@ -312,11 +312,13 @@ export function initField() {
     const ambientOn = !!wr && wtop + wRows * CELL > realSy;
     const intro = introT / 1.6, s = CELL - 1;
 
-    /* cover-fit the sprite: the upright crop for a tall panel, the landscape crops for a wide one */
+    /* the upright crop (the great wave and Fuji). On a wide screen it sits on the right at full height and
+       dissolves into the left side; on a tall screen it covers the whole hero. */
     const portrait = wcols / wRows < 1.4;
-    const sp = !wr ? null : portrait ? WAVE_P : wcols > 130 ? WAVE_L : WAVE_M;
-    const wSc = sp ? Math.max(wcols / sp.w, wRows / sp.h) : 1;
-    const wOff = sp ? (sp.w * wSc - wcols) * (portrait ? 0.5 : 0.3) : 0, vOff = sp ? Math.max(0, sp.h * wSc - wRows) * 0.4 : 0;
+    const sp = wr ? WAVE_P : null;
+    const wSc = !sp ? 1 : portrait ? Math.max(wcols / sp.w, wRows / sp.h) : Math.max(wRows / sp.h, (wcols * 0.64) / sp.w);
+    const wx0 = sp && !portrait ? wcols - sp.w * wSc : 0;
+    const wOff = !sp ? 0 : portrait ? (sp.w * wSc - wcols) * 0.5 : -wx0, vOff = sp ? Math.max(0, sp.h * wSc - wRows) * 0.45 : 0;
     const wTick = Math.floor(t / 150), wFall = Math.floor(t / 90);
     const WCOL = ['', PAL.c1, PAL.c2, PAL.c3, PAL.foam, PAL.c4, ''];
     /* text in the hero keeps the water off it, with a ragged edge like torn paper */
@@ -333,6 +335,11 @@ export function initField() {
       const lc = c - wc0;
       if (lc < 0 || lc >= wcols) return '';
       if (safes.length && isSafe((c + 0.5) * CELL, vy + CELL * 0.5, c, dAbs)) return '';
+      if (!portrait) {
+        /* where the wave ends on the left: it breaks up into loose pixels over a band of columns */
+        const d = lc - wx0, band = 10 + 9 * (0.5 + 0.5 * Math.sin(dAbs * 0.23 + SEED));
+        if (d < 0 || (d < band && hash2(c + 5.5, dAbs * 1.7) < 1 - d / band)) return '';
+      }
       const rr = (docY - wtop) / CELL, left = wRows - rr;
       if (rr < 0 || left <= 0 || hash2(c * 1.7 + 11.3, dAbs * 1.3 + 5.1) >= intro) return '';
       /* a ragged lower edge where the panel meets the page */

@@ -66,9 +66,9 @@ main { position: relative; z-index: 2; }
 
 /* ===== hero: Hokusai's wave across the whole first screen, the title and one line of text over it.
    The field canvas draws the wave into [data-wave] and keeps it clear of anything marked [data-safe]. ===== */
-.hero { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 100vh; min-height: 100svh; }
+.hero { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: flex-start; min-height: 100vh; min-height: 100svh; }
 .hero.short { min-height: 88vh; min-height: 88svh; }
-.hleft { position: relative; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--cell) * 1.5); padding: calc(var(--cell) * 4) var(--gutter) calc(var(--cell) * 4); }
+.hleft { position: relative; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--cell) * 1.5); padding: calc(var(--cell) * 4) var(--gutter); }
 .hl { font-weight: 400; text-transform: uppercase; font-size: clamp(54px, 11vw, 240px); line-height: 0.86; letter-spacing: -0.055em; }
 .hero.short .hl { font-size: clamp(46px, 9vw, 200px); overflow-wrap: anywhere; }
 .ln { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
@@ -78,7 +78,7 @@ main { position: relative; z-index: 2; }
 .hl .ln:nth-child(2) > span { animation-delay: 0.21s; }
 .htag { font-size: clamp(15px, 1.35vw, 21px); line-height: 1.45; max-width: 42ch; animation: stepIn 0.9s steps(6) 0.5s both; }
 .htag a { text-decoration: none; }
-.back { position: absolute; z-index: 5; top: calc(var(--cell) * 2); left: var(--gutter); display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--muted); animation: stepIn 0.9s steps(6) 0.3s both; }
+.back { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--muted); animation: stepIn 0.9s steps(6) 0.3s both; }
 .back:hover { color: var(--ink); }
 .mark { animation: stepIn 0.9s steps(6) 0.78s both; }
 .mark { display: inline-flex; flex: none; color: var(--ink); text-decoration: none; }
