@@ -8,29 +8,29 @@ const quotes = Object.values(testimonials);
 
 <Base>
   <section class="hero" id="hero">
-    <div class="hhead">
-      <div class="hgrid">
-        <h1 class="hl" data-frame>
-          <span class="ln"><span>Built to</span></span>
-          <span class="ln"><span>the pixel.</span></span>
-        </h1>
-        <div class="hcol">
-          <p class="hdesc">
-            <span class="ln"><span>Webflow &amp; vibe-code</span></span>
-            <span class="ln"><span>developer for designers</span></span>
-          </p>
-          <div class="hfoot">
-            <Mark />
-            <p class="htag">12 awards across Awwwards, FWA and CSS Design Awards. Based in {site.location}, working worldwide.</p>
-          </div>
-        </div>
+    <div class="hleft">
+      <div class="htop">
+        <Mark />
+        <p class="hdesc">
+          <span class="ln"><span>Webflow &amp; vibe-code</span></span>
+          <span class="ln"><span>developer for designers</span></span>
+        </p>
       </div>
-      <nav class="hindex mono" aria-label="Projects">
-        <span>Selected work</span>
-        {projects.map((p) => <a href={`/work/${p.slug}/`}><i>{p.no}</i> {p.name}</a>)}
-      </nav>
+      <h1 class="hl" data-frame>
+        <span class="ln"><span>Built to</span></span>
+        <span class="ln"><span>the pixel.</span></span>
+      </h1>
+      <div class="hbottom">
+        <p class="htag">12 awards across Awwwards, FWA and CSS Design Awards. Based in {site.location}, working worldwide.</p>
+        <nav class="hindex mono" aria-label="Projects">
+          <span>Selected work</span>
+          {projects.map((p) => <a href={`/work/${p.slug}/`}><i>{p.no}</i> {p.name}</a>)}
+        </nav>
+      </div>
     </div>
-    <p class="plate mono">After Hokusai · Under the Wave off Kanagawa, c. 1831 · <span>tap the water</span></p>
+    <div class="hart" data-wave>
+      <p class="plate mono">After Hokusai · Under the Wave off Kanagawa, c. 1831 · <span>tap the water</span></p>
+    </div>
   </section>
 
   <section class="intro">

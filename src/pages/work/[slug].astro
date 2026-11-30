@@ -29,28 +29,26 @@ const facts = [
 
 <Base title={p.name} description={p.card} marquee="your site could be next">
   <section class="hero short" id="hero">
-    <div class="hhead">
-      <div class="hgrid">
-        <div>
-          <a class="back mono" href="/#work">← All work</a>
-          <h1 class="hl" data-frame>
-            <span class="ln"><span>{l1}</span></span>
-            <span class="ln"><span>{l2}</span></span>
-          </h1>
-        </div>
-        <div class="hcol">
-          <p class="hdesc">
-            <span class="ln"><span>Project {p.no}, {p.year}</span></span>
-            <span class="ln"><span>Webflow development</span></span>
-          </p>
-          <div class="hfoot">
-            <Mark />
-            <p class="htag">{p.card}</p>
-          </div>
-        </div>
+    <div class="hleft">
+      <div class="htop">
+        <a class="back mono" href="/#work">← All work</a>
+        <p class="hdesc">
+          <span class="ln"><span>Project {p.no}, {p.year}</span></span>
+          <span class="ln"><span>Webflow development</span></span>
+        </p>
+      </div>
+      <h1 class="hl" data-frame>
+        <span class="ln"><span>{l1}</span></span>
+        <span class="ln"><span>{l2}</span></span>
+      </h1>
+      <div class="hfoot">
+        <Mark />
+        <p class="htag">{p.card}</p>
       </div>
     </div>
-    <p class="plate mono">After Hokusai · Under the Wave off Kanagawa, c. 1831 · <span>tap the water</span></p>
+    <div class="hart" data-wave>
+      <p class="plate mono">After Hokusai · Under the Wave off Kanagawa, c. 1831 · <span>tap the water</span></p>
+    </div>
   </section>
 
   <section class="intro">

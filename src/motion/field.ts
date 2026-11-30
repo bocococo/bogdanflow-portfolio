@@ -1,12 +1,12 @@
 /* The page-wide pixel field: a fixed canvas behind the content.
-   - an ambient colour field under the hero that fades out raggedly down the page
+   - Hokusai's wave, drawn into the hero's art panel ([data-wave])
    - a heat trail that follows the cursor and changes behaviour by context
    - a design-tool selection frame (with live dimensions) around the headline you are near
    - an idle cursor that turns into a terminal caret and types
    - shockwaves on press-and-hold / double click, a pixel marquee above the CTA */
 import { stamp, columns, textCols, GLYPH_W, GLYPH_H } from './font';
 import { PAL, colorOf, hash2 } from './util';
-import { WAVE_L, WAVE_M, WAVE_TALL } from './wave-data';
+import { WAVE_L, WAVE_M, WAVE_P } from './wave-data';
 
 const CELL = 9;
 const BRUSH = 10;
@@ -26,7 +26,7 @@ export function initField() {
   if (!cv || !ctx) return;
 
   const hero = document.getElementById('hero');
-  const hhead = hero?.querySelector<HTMLElement>('.hhead') ?? null;
+  const wEl = hero?.querySelector<HTMLElement>('[data-wave]') ?? null;
   const gap = document.querySelector<HTMLElement>('.cta .gap');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touch = !matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -289,17 +289,6 @@ export function initField() {
     }
   }
 
-  /* ---------- ambient field ---------- */
-  function ambient(nx: number, ny: number, tt: number) {
-    const wx = nx + 0.06 * Math.sin(ny * 4.3 + tt * 0.45 + SEED), wy = ny + 0.06 * Math.cos(nx * 3.9 - tt * 0.35 + SEED * 0.5);
-    const v = Math.sin(wx * 4.8 + SEED * 1.1 + tt * 0.27) * Math.cos(wy * 5.3 - SEED * 0.6 + tt * 0.19)
-      + Math.sin((wx * 1.9 - wy * 1.3) * 3.7 + SEED + tt * 0.14)
-      + 0.45 * Math.sin(wy * 8.2 + wx * 2.6 + SEED * 1.9)
-      + 0.25 * Math.sin(wx * 12.4 - SEED * 1.3 - tt * 0.1);
-    return 0.5 + 0.5 * (v / 2.4);
-  }
-  const islands = (nx: number, ny: number, tt: number) => 0.5 + 0.5 * Math.sin(nx * 2.3 + tt * 0.11 + SEED * 0.7) * Math.cos(ny * 1.7 - tt * 0.08 + SEED * 0.3);
-
   /* ---------- draw ---------- */
   function draw(ns: number) {
     const tt = t * 0.001, sy = touch ? 0 : scrollY;
@@ -314,33 +303,34 @@ export function initField() {
     for (let y = -off; y <= H; y += CELL) { ctx!.moveTo(0, y + 0.5); ctx!.lineTo(W, y + 0.5); }
     ctx!.stroke();
 
-    /* where the ambient field lives, in document space */
-    const realSy = scrollY, hr = hero?.getBoundingClientRect();
-    const heroTop = hr ? hr.top + realSy : 0, heroH = hr ? hr.height : H;
-    const top = hhead ? hhead.getBoundingClientRect().bottom + realSy : heroTop + heroH * 0.66;
-    const end = hhead ? heroTop + heroH : heroTop + heroH * 0.98;
-    const fade = Math.max(1, heroH * 0.2);
+    /* the wave lives in the hero's art panel ([data-wave]); measured in document space */
+    const realSy = scrollY, wr = wEl?.getBoundingClientRect();
     const shift = touch ? realSy : 0; /* on touch the grid is viewport-locked, so offset the field by scroll */
-    const ambientOn = hero && end + fade + H * 0.2 > realSy;
+    const wtop = wr ? wr.top + realSy : 0, wRows = wr ? Math.max(1, wr.height / CELL) : 1;
+    const wc0 = wr ? Math.round(wr.left / CELL) : 0, wcols = wr ? Math.max(1, Math.round(wr.width / CELL)) : 1;
+    const ambientOn = !!wr && wtop + wRows * CELL > realSy;
     const intro = introT / 1.6, s = CELL - 1;
 
-    /* under the hero header: Hokusai's wave, cover-fitted to the space and anchored to its crest */
-    const wRows = Math.max(1, (end - top) / CELL), tall = cols / wRows < 1.6;
-    const sp = !hhead ? null : tall ? WAVE_TALL : cols > 186 ? WAVE_L : WAVE_M;
-    const wSc = sp ? Math.max(cols / sp.w, wRows / sp.h) : 1, wOff = sp ? Math.max(0, sp.w * wSc - cols) * 0.3 : 0;
+    /* cover-fit the sprite: the upright crop for a tall panel, the landscape crops for a wide one */
+    const portrait = wcols / wRows < 1.4;
+    const sp = !wr ? null : portrait ? WAVE_P : wcols > 186 ? WAVE_L : WAVE_M;
+    const wSc = sp ? Math.max(wcols / sp.w, wRows / sp.h) : 1;
+    const wOff = sp ? (sp.w * wSc - wcols) * (portrait ? 0.5 : 0.3) : 0, vOff = sp ? Math.max(0, sp.h * wSc - wRows) * 0.4 : 0;
     const wTick = Math.floor(t / 150), wFall = Math.floor(t / 90);
     const WCOL = ['', PAL.c1, PAL.c2, PAL.c3, PAL.foam, PAL.c4, ''];
     const waveAt = (c: number, docY: number, dAbs: number) => {
-      const rr = (docY - top) / CELL, left = wRows - rr;
+      const lc = c - wc0;
+      if (lc < 0 || lc >= wcols) return '';
+      const rr = (docY - wtop) / CELL, left = wRows - rr;
       if (rr < 0 || left <= 0 || hash2(c * 1.7 + 11.3, dAbs * 1.3 + 5.1) >= intro) return '';
-      /* same footprint as the original field: full under the header, then a ragged fade into the page */
+      /* a ragged lower edge where the panel meets the page */
       const edge = 3 + 4 * (0.5 + 0.5 * Math.sin(c * 0.37 + SEED)) + hash2((c >> 1) + 3.3, dAbs >> 2) * 4;
       if (left < edge && hash2(c + 2.2, dAbs) < 1 - left / edge) return '';
-      const fr = rr + (reduce ? 0 : Math.sin(c * 0.075 - tt * 1.4) * 1.25 + Math.sin(c * 0.021 + tt * 0.6) * 0.8);
-      const sx = Math.floor((c + wOff) / wSc), sy = Math.round(fr / wSc);
+      const fr = rr + vOff + (reduce ? 0 : Math.sin(c * 0.075 - tt * 1.4) * 1.25 + Math.sin(c * 0.021 + tt * 0.6) * 0.8);
+      const sx = Math.floor((lc + wOff) / wSc), sy = Math.round(fr / wSc);
       if (sx < 0 || sx >= sp!.w || sy < 0 || sy >= sp!.h) return '';
       let k = sp!.rows[sy].charCodeAt(sx) - 48;
-      if (k === 0) { const h = sx / sp!.w, v = sy / sp!.h; if (!reduce && h > 0.3 && h < 0.72 && v > 0.1 && v < 0.72 && hash2(c * 3.7, dAbs - wFall + c * 0.31) < 0.012) k = 4; }
+      if (k === 0) { const h = sx / sp!.w, v = sy / sp!.h; if (!reduce && h > 0.2 && h < 0.75 && v > 0.1 && v < 0.6 && hash2(c * 3.7, dAbs - wFall + c * 0.31) < 0.012) k = 4; }
       else if (k === 4) { if (hash2(c + wTick * 0.37, dAbs * 1.3) < 0.05) k = 3; }
       else if (k === 1) { if (hash2(c * 1.9 - wTick * 0.21, dAbs * 2.3) < 0.02) k = 4; }
       return WCOL[k];
@@ -350,21 +340,12 @@ export function initField() {
     const r0 = Math.floor(sy / CELL) - 1, r1 = Math.floor((sy + H) / CELL) + 1;
     for (let dr = r0; dr <= r1; dr++) {
       const vy = dr * CELL - sy, vr = Math.floor((vy + CELL * 0.5) / CELL), inRow = vr >= 0 && vr < rows;
-      const docY = dr * CELL + shift, ny = docY / H, rowAmbient = ambientOn && docY >= top - CELL;
+      const docY = dr * CELL + shift, rowAmbient = ambientOn && docY >= wtop - CELL && docY <= wtop + (wRows + 1) * CELL;
       if (!inRow && !rowAmbient) continue;
       const dAbs = Math.floor(docY / CELL);
       for (let c = 0; c < cols; c++) {
         let v = inRow ? heat[vr * cols + c] * 0.92 : 0;
-        let wcol = '';
-        if (rowAmbient && sp) wcol = waveAt(c, docY, dAbs);
-        else if (rowAmbient) {
-          const rag = (0.5 + 0.5 * Math.sin(c * 0.37 + SEED)) * H * 0.1 + hash2((c >> 1) + 3.3, dAbs >> 2) * H * 0.09;
-          const th = docY + rag <= end ? 0 : Math.min(1, (docY + rag - end) / fade);
-          const nx = (c * CELL) / W;
-          if (islands(nx, ny, tt) > th && hash2(c * 1.7 + 11.3, dAbs * 1.3 + 5.1) < intro) {
-            v += ambient(nx, ny, tt) + (hash2(c, dAbs) - 0.5) * 0.12 + Math.sin(c * 0.6 + dAbs * 0.8 + tt * 1.7) * 0.045;
-          }
-        }
+        const wcol = rowAmbient && sp ? waveAt(c, docY, dAbs) : '';
         const col = colorOf(v) || wcol;
         if (!col) continue;
         if (col !== lastCol) { ctx!.fillStyle = col; lastCol = col; }
