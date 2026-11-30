@@ -1,36 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
-import Mark from '../components/Mark.astro';
 import { site, projects, testimonials, allAwards, process, stack } from '../data/site';
 
 const quotes = Object.values(testimonials);
 ---
 
 <Base>
-  <section class="hero" id="hero">
+  <section class="hero" id="hero" data-wave>
     <div class="hleft">
-      <div class="htop">
-        <Mark />
-        <p class="hdesc">
-          <span class="ln"><span>Webflow &amp; vibe-code</span></span>
-          <span class="ln"><span>developer for designers</span></span>
-        </p>
-      </div>
-      <h1 class="hl" data-frame>
+      <h1 class="hl" data-frame data-safe>
         <span class="ln"><span>Built to</span></span>
         <span class="ln"><span>the pixel.</span></span>
       </h1>
-      <div class="hbottom">
-        <p class="htag">12 awards across Awwwards, FWA and CSS Design Awards. Based in {site.location}, working worldwide.</p>
-        <nav class="hindex mono" aria-label="Projects">
-          <span>Selected work</span>
-          {projects.map((p) => <a href={`/work/${p.slug}/`}><i>{p.no}</i> {p.name}</a>)}
-        </nav>
-      </div>
+      <p class="htag" data-safe>Webflow and vibe-code developer for designers. 12 awards across Awwwards, FWA and CSS Design Awards, from {site.location}.</p>
     </div>
-    <div class="hart" data-wave>
-      <p class="plate mono">After Hokusai · Under the Wave off Kanagawa, c. 1831 · <span>tap the water</span></p>
-    </div>
+    <p class="plate mono" data-safe>After Hokusai · Under the Wave off Kanagawa, c. 1831 · <span>tap the water</span></p>
   </section>
 
   <section class="intro">

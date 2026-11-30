@@ -1,26 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
-import Mark from '../components/Mark.astro';
 ---
 
 <Base title="Page not found" marquee="nothing here but water">
-  <section class="hero" id="hero">
+  <section class="hero" id="hero" data-wave>
     <div class="hleft">
-      <div class="htop">
-        <Mark />
-        <p class="hdesc">
-          <span class="ln"><span>This page was</span></span>
-          <span class="ln"><span>never carved</span></span>
-        </p>
-      </div>
-      <h1 class="hl" data-frame>
+      <h1 class="hl" data-frame data-safe>
         <span class="ln"><span>404.</span></span>
         <span class="ln"><span>Lost at sea.</span></span>
       </h1>
-      <p class="htag">The rest of the site was, to the pixel. <a class="lnk" href="/">Back to the work</a></p>
+      <p class="htag" data-safe>This page was never carved. The rest of the site was, to the pixel. <a class="lnk" href="/">Back to the work</a></p>
     </div>
-    <div class="hart" data-wave>
-      <p class="plate mono">After Hokusai · Under the Wave off Kanagawa, c. 1831 · <span>tap the water</span></p>
-    </div>
+    <p class="plate mono" data-safe>After Hokusai · Under the Wave off Kanagawa, c. 1831 · <span>tap the water</span></p>
   </section>
 </Base>

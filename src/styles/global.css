@@ -6,7 +6,7 @@
   --body: #2c3145;
   --muted: #86836f;
   --line: rgba(16, 22, 42, 0.14);
-  --grid: #e9e1cd;
+  --grid: #e3d9c1;
 
   /* signal palette: only ever used in pixels, buttons and tags */
   --c1: #1b3a7a; /* Prussian blue */
@@ -19,6 +19,9 @@
   --card-bg: var(--ink); --card-fg: var(--paper); /* quote cards */
   --foam: #ffffff; /* wave foam, pale paint */
   --gold: #f5b100; --tree: #17332d; /* stars and cypress in the process visual */
+
+  --cur: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='32' shape-rendering='crispEdges'%3E%3Cpath fill='%23f3ecdb' d='M0 0h2v2h-2zM0 2h2v2h-2zM2 2h2v2h-2zM0 4h2v2h-2zM4 4h2v2h-2zM0 6h2v2h-2zM6 6h2v2h-2zM0 8h2v2h-2zM8 8h2v2h-2zM0 10h2v2h-2zM10 10h2v2h-2zM0 12h2v2h-2zM12 12h2v2h-2zM0 14h2v2h-2zM14 14h2v2h-2zM0 16h2v2h-2zM16 16h2v2h-2zM0 18h2v2h-2zM18 18h2v2h-2zM0 20h2v2h-2zM12 20h2v2h-2zM14 20h2v2h-2zM16 20h2v2h-2zM18 20h2v2h-2zM20 20h2v2h-2zM0 22h2v2h-2zM6 22h2v2h-2zM12 22h2v2h-2zM0 24h2v2h-2zM4 24h2v2h-2zM6 24h2v2h-2zM10 24h2v2h-2zM16 24h2v2h-2zM0 26h2v2h-2zM2 26h2v2h-2zM10 26h2v2h-2zM16 26h2v2h-2zM12 28h2v2h-2zM18 28h2v2h-2zM14 30h2v2h-2zM16 30h2v2h-2z'/%3E%3Cpath fill='%2310162a' d='M2 4h2v2h-2zM2 6h2v2h-2zM4 6h2v2h-2zM2 8h2v2h-2zM4 8h2v2h-2zM6 8h2v2h-2zM2 10h2v2h-2zM4 10h2v2h-2zM6 10h2v2h-2zM8 10h2v2h-2zM2 12h2v2h-2zM4 12h2v2h-2zM6 12h2v2h-2zM8 12h2v2h-2zM10 12h2v2h-2zM2 14h2v2h-2zM4 14h2v2h-2zM6 14h2v2h-2zM8 14h2v2h-2zM10 14h2v2h-2zM12 14h2v2h-2zM2 16h2v2h-2zM4 16h2v2h-2zM6 16h2v2h-2zM8 16h2v2h-2zM10 16h2v2h-2zM12 16h2v2h-2zM14 16h2v2h-2zM2 18h2v2h-2zM4 18h2v2h-2zM6 18h2v2h-2zM8 18h2v2h-2zM10 18h2v2h-2zM12 18h2v2h-2zM14 18h2v2h-2zM16 18h2v2h-2zM2 20h2v2h-2zM4 20h2v2h-2zM6 20h2v2h-2zM8 20h2v2h-2zM10 20h2v2h-2zM2 22h2v2h-2zM4 22h2v2h-2zM8 22h2v2h-2zM10 22h2v2h-2zM2 24h2v2h-2zM12 24h2v2h-2zM14 24h2v2h-2zM12 26h2v2h-2zM14 26h2v2h-2zM14 28h2v2h-2zM16 28h2v2h-2z'/%3E%3C/svg%3E") 1 1, auto;
+  --cur-hot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='32' shape-rendering='crispEdges'%3E%3Cpath fill='%2310162a' d='M0 0h2v2h-2zM0 2h2v2h-2zM2 2h2v2h-2zM0 4h2v2h-2zM4 4h2v2h-2zM0 6h2v2h-2zM6 6h2v2h-2zM0 8h2v2h-2zM8 8h2v2h-2zM0 10h2v2h-2zM10 10h2v2h-2zM0 12h2v2h-2zM12 12h2v2h-2zM0 14h2v2h-2zM14 14h2v2h-2zM0 16h2v2h-2zM16 16h2v2h-2zM0 18h2v2h-2zM18 18h2v2h-2zM0 20h2v2h-2zM12 20h2v2h-2zM14 20h2v2h-2zM16 20h2v2h-2zM18 20h2v2h-2zM20 20h2v2h-2zM0 22h2v2h-2zM6 22h2v2h-2zM12 22h2v2h-2zM0 24h2v2h-2zM4 24h2v2h-2zM6 24h2v2h-2zM10 24h2v2h-2zM16 24h2v2h-2zM0 26h2v2h-2zM2 26h2v2h-2zM10 26h2v2h-2zM16 26h2v2h-2zM12 28h2v2h-2zM18 28h2v2h-2zM14 30h2v2h-2zM16 30h2v2h-2z'/%3E%3Cpath fill='%23d97757' d='M2 4h2v2h-2zM2 6h2v2h-2zM4 6h2v2h-2zM2 8h2v2h-2zM4 8h2v2h-2zM6 8h2v2h-2zM2 10h2v2h-2zM4 10h2v2h-2zM6 10h2v2h-2zM8 10h2v2h-2zM2 12h2v2h-2zM4 12h2v2h-2zM6 12h2v2h-2zM8 12h2v2h-2zM10 12h2v2h-2zM2 14h2v2h-2zM4 14h2v2h-2zM6 14h2v2h-2zM8 14h2v2h-2zM10 14h2v2h-2zM12 14h2v2h-2zM2 16h2v2h-2zM4 16h2v2h-2zM6 16h2v2h-2zM8 16h2v2h-2zM10 16h2v2h-2zM12 16h2v2h-2zM14 16h2v2h-2zM2 18h2v2h-2zM4 18h2v2h-2zM6 18h2v2h-2zM8 18h2v2h-2zM10 18h2v2h-2zM12 18h2v2h-2zM14 18h2v2h-2zM16 18h2v2h-2zM2 20h2v2h-2zM4 20h2v2h-2zM6 20h2v2h-2zM8 20h2v2h-2zM10 20h2v2h-2zM2 22h2v2h-2zM4 22h2v2h-2zM8 22h2v2h-2zM10 22h2v2h-2zM2 24h2v2h-2zM12 24h2v2h-2zM14 24h2v2h-2zM12 26h2v2h-2zM14 26h2v2h-2zM14 28h2v2h-2zM16 28h2v2h-2z'/%3E%3C/svg%3E") 1 1, pointer;
 
   --cell: 14px;
   --gutter: clamp(20px, 2.5vw, 40px);
@@ -35,10 +38,12 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
   --paper: #03050b; --ink: #f4ecd9; --body: #bcb6a6; --muted: #6f758a;
-  --line: rgba(244, 236, 217, 0.14); --grid: #090d19;
+  --line: rgba(244, 236, 217, 0.14); --grid: #0f1628;
   --c1: #1b3a7a; --c2: #146ef5; --c3: #9fd0e8; --c4: #d97757; --sig: #fff1cf;
   --on-sig: #03050b; --foam: #fff1cf; --gold: #ffd23f; --tree: #0f2a26; --inv-bg: var(--ink); --inv-fg: #03050b;
   --card-bg: #0a1024; --card-fg: var(--ink);
+  --cur: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='32' shape-rendering='crispEdges'%3E%3Cpath fill='%2303050b' d='M0 0h2v2h-2zM0 2h2v2h-2zM2 2h2v2h-2zM0 4h2v2h-2zM4 4h2v2h-2zM0 6h2v2h-2zM6 6h2v2h-2zM0 8h2v2h-2zM8 8h2v2h-2zM0 10h2v2h-2zM10 10h2v2h-2zM0 12h2v2h-2zM12 12h2v2h-2zM0 14h2v2h-2zM14 14h2v2h-2zM0 16h2v2h-2zM16 16h2v2h-2zM0 18h2v2h-2zM18 18h2v2h-2zM0 20h2v2h-2zM12 20h2v2h-2zM14 20h2v2h-2zM16 20h2v2h-2zM18 20h2v2h-2zM20 20h2v2h-2zM0 22h2v2h-2zM6 22h2v2h-2zM12 22h2v2h-2zM0 24h2v2h-2zM4 24h2v2h-2zM6 24h2v2h-2zM10 24h2v2h-2zM16 24h2v2h-2zM0 26h2v2h-2zM2 26h2v2h-2zM10 26h2v2h-2zM16 26h2v2h-2zM12 28h2v2h-2zM18 28h2v2h-2zM14 30h2v2h-2zM16 30h2v2h-2z'/%3E%3Cpath fill='%23f4ecd9' d='M2 4h2v2h-2zM2 6h2v2h-2zM4 6h2v2h-2zM2 8h2v2h-2zM4 8h2v2h-2zM6 8h2v2h-2zM2 10h2v2h-2zM4 10h2v2h-2zM6 10h2v2h-2zM8 10h2v2h-2zM2 12h2v2h-2zM4 12h2v2h-2zM6 12h2v2h-2zM8 12h2v2h-2zM10 12h2v2h-2zM2 14h2v2h-2zM4 14h2v2h-2zM6 14h2v2h-2zM8 14h2v2h-2zM10 14h2v2h-2zM12 14h2v2h-2zM2 16h2v2h-2zM4 16h2v2h-2zM6 16h2v2h-2zM8 16h2v2h-2zM10 16h2v2h-2zM12 16h2v2h-2zM14 16h2v2h-2zM2 18h2v2h-2zM4 18h2v2h-2zM6 18h2v2h-2zM8 18h2v2h-2zM10 18h2v2h-2zM12 18h2v2h-2zM14 18h2v2h-2zM16 18h2v2h-2zM2 20h2v2h-2zM4 20h2v2h-2zM6 20h2v2h-2zM8 20h2v2h-2zM10 20h2v2h-2zM2 22h2v2h-2zM4 22h2v2h-2zM8 22h2v2h-2zM10 22h2v2h-2zM2 24h2v2h-2zM12 24h2v2h-2zM14 24h2v2h-2zM12 26h2v2h-2zM14 26h2v2h-2zM14 28h2v2h-2zM16 28h2v2h-2z'/%3E%3C/svg%3E") 1 1, auto;
+  --cur-hot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='32' shape-rendering='crispEdges'%3E%3Cpath fill='%2303050b' d='M0 0h2v2h-2zM0 2h2v2h-2zM2 2h2v2h-2zM0 4h2v2h-2zM4 4h2v2h-2zM0 6h2v2h-2zM6 6h2v2h-2zM0 8h2v2h-2zM8 8h2v2h-2zM0 10h2v2h-2zM10 10h2v2h-2zM0 12h2v2h-2zM12 12h2v2h-2zM0 14h2v2h-2zM14 14h2v2h-2zM0 16h2v2h-2zM16 16h2v2h-2zM0 18h2v2h-2zM18 18h2v2h-2zM0 20h2v2h-2zM12 20h2v2h-2zM14 20h2v2h-2zM16 20h2v2h-2zM18 20h2v2h-2zM20 20h2v2h-2zM0 22h2v2h-2zM6 22h2v2h-2zM12 22h2v2h-2zM0 24h2v2h-2zM4 24h2v2h-2zM6 24h2v2h-2zM10 24h2v2h-2zM16 24h2v2h-2zM0 26h2v2h-2zM2 26h2v2h-2zM10 26h2v2h-2zM16 26h2v2h-2zM12 28h2v2h-2zM18 28h2v2h-2zM14 30h2v2h-2zM16 30h2v2h-2z'/%3E%3Cpath fill='%23d97757' d='M2 4h2v2h-2zM2 6h2v2h-2zM4 6h2v2h-2zM2 8h2v2h-2zM4 8h2v2h-2zM6 8h2v2h-2zM2 10h2v2h-2zM4 10h2v2h-2zM6 10h2v2h-2zM8 10h2v2h-2zM2 12h2v2h-2zM4 12h2v2h-2zM6 12h2v2h-2zM8 12h2v2h-2zM10 12h2v2h-2zM2 14h2v2h-2zM4 14h2v2h-2zM6 14h2v2h-2zM8 14h2v2h-2zM10 14h2v2h-2zM12 14h2v2h-2zM2 16h2v2h-2zM4 16h2v2h-2zM6 16h2v2h-2zM8 16h2v2h-2zM10 16h2v2h-2zM12 16h2v2h-2zM14 16h2v2h-2zM2 18h2v2h-2zM4 18h2v2h-2zM6 18h2v2h-2zM8 18h2v2h-2zM10 18h2v2h-2zM12 18h2v2h-2zM14 18h2v2h-2zM16 18h2v2h-2zM2 20h2v2h-2zM4 20h2v2h-2zM6 20h2v2h-2zM8 20h2v2h-2zM10 20h2v2h-2zM2 22h2v2h-2zM4 22h2v2h-2zM8 22h2v2h-2zM10 22h2v2h-2zM2 24h2v2h-2zM12 24h2v2h-2zM14 24h2v2h-2zM12 26h2v2h-2zM14 26h2v2h-2zM14 28h2v2h-2zM16 28h2v2h-2z'/%3E%3C/svg%3E") 1 1, pointer;
 }
 
 *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -59,48 +64,32 @@ h1, h2, h3, p { margin: 0; }
 main { position: relative; z-index: 2; }
 .wrap { max-width: var(--maxw); margin: 0 auto; }
 
-/* ===== hero: title on the left, Hokusai's wave on the right (drawn by the field canvas into .hart) ===== */
-.hero { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100vh; min-height: 100svh; }
-.hero.short { min-height: 82vh; min-height: 82svh; }
-.hleft { position: relative; z-index: 5; background: var(--paper); display: flex; flex-direction: column; justify-content: space-between; gap: calc(var(--cell) * 3); padding: calc(var(--cell) * 2) var(--gutter); }
-.hart { position: relative; }
-.hart::before { content: ''; position: absolute; z-index: 4; left: 0; top: 0; bottom: 0; width: 1px; background: var(--line); transform-origin: top; transform: scaleY(0); animation: growY 0.85s var(--out) 0.42s both; }
-.htop { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; perspective: 900px; }
-.hl { font-weight: 400; text-transform: uppercase; font-size: clamp(46px, 9.4vw, 210px); line-height: 0.88; letter-spacing: -0.05em; }
-.hero.short .hl { font-size: clamp(42px, 7.4vw, 170px); overflow-wrap: anywhere; }
+/* ===== hero: Hokusai's wave across the whole first screen, the title and one line of text over it.
+   The field canvas draws the wave into [data-wave] and keeps it clear of anything marked [data-safe]. ===== */
+.hero { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 100vh; min-height: 100svh; }
+.hero.short { min-height: 88vh; min-height: 88svh; }
+.hleft { position: relative; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--cell) * 1.5); padding: calc(var(--cell) * 4) var(--gutter) calc(var(--cell) * 4); }
+.hl { font-weight: 400; text-transform: uppercase; font-size: clamp(54px, 11vw, 240px); line-height: 0.86; letter-spacing: -0.055em; }
+.hero.short .hl { font-size: clamp(46px, 9vw, 200px); overflow-wrap: anywhere; }
 .ln { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
 .ln > span { display: block; }
 .hero .ln > span { transform: translateY(115%); animation: lineUp 0.95s steps(6) both; }
 .hl .ln:nth-child(1) > span { animation-delay: 0.1s; }
 .hl .ln:nth-child(2) > span { animation-delay: 0.21s; }
-.hdesc .ln:nth-child(1) > span { animation-delay: 0.36s; }
-.hdesc .ln:nth-child(2) > span { animation-delay: 0.44s; }
-.htag { animation: stepIn 0.9s steps(6) 0.58s both; }
-.mark { animation: stepIn 0.9s steps(6) 0.78s both; }
-@keyframes stepIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-@keyframes lineUp { from { transform: translateY(115%); } to { transform: translateY(0); } }
-@keyframes growX { to { transform: scaleX(1); } }
-@keyframes growY { to { transform: scaleY(1); } }
-.hdesc { font-weight: 400; text-transform: uppercase; font-size: clamp(13px, 1.15vw, 18px); line-height: 1.18; letter-spacing: -0.01em; text-align: right; }
-.hbottom { display: flex; flex-direction: column; gap: calc(var(--cell) * 1.5); }
-.hfoot { display: flex; align-items: flex-start; gap: 18px; perspective: 900px; }
-.htag { font-size: clamp(14px, 1.1vw, 17px); line-height: 1.45; max-width: 46ch; }
+.htag { font-size: clamp(15px, 1.35vw, 21px); line-height: 1.45; max-width: 42ch; animation: stepIn 0.9s steps(6) 0.5s both; }
 .htag a { text-decoration: none; }
+.back { position: absolute; z-index: 5; top: calc(var(--cell) * 2); left: var(--gutter); display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--muted); animation: stepIn 0.9s steps(6) 0.3s both; }
+.back:hover { color: var(--ink); }
+.mark { animation: stepIn 0.9s steps(6) 0.78s both; }
 .mark { display: inline-flex; flex: none; color: var(--ink); text-decoration: none; }
 .mark svg { display: block; width: 40px; height: auto; transform-origin: 50% 50%; }
 .mark:hover svg, .mark.spin svg { animation: flip 0.9s steps(18); }
 @keyframes flip { from { transform: rotateY(0); } to { transform: rotateY(360deg); } }
-.back { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--muted); }
-.back:hover { color: var(--ink); }
-@media (max-width: 900px) {
-  .hero, .hero.short { grid-template-columns: 1fr; min-height: 0; }
-  .hleft { min-height: 62vh; min-height: 62svh; }
-  .hl { font-size: 17vw; }
-  .hero.short .hl { font-size: 14.5vw; }
-  .hart .plate { font-size: 9px; padding: 4px 8px; }
-  .hart { height: 70vh; height: 70svh; }
-  .hart::before { right: 0; bottom: auto; width: auto; height: 1px; transform-origin: left; transform: scaleX(0); animation-name: growX; }
-}
+@keyframes stepIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes lineUp { from { transform: translateY(115%); } to { transform: translateY(0); } }
+@keyframes growX { to { transform: scaleX(1); } }
+@keyframes growY { to { transform: scaleY(1); } }
+@media (max-width: 900px) { .hl { font-size: 17vw; } .hero.short .hl { font-size: 14.5vw; } }
 
 /* ===== lead ===== */
 .intro { position: relative; z-index: 2; padding: calc(var(--cell) * 6) var(--gutter) 0; }
@@ -222,10 +211,10 @@ main { position: relative; z-index: 2; }
 .slide:hover .rc-i, .slide:focus-visible .rc-i { transform: translateY(0); }
 @media (hover: hover) and (pointer: fine) {
   .reveal-cta, .rc-clip { display: block; }
-  .track-wrap a.slide, .track-wrap a.slide * { cursor: pointer; }
+  .track-wrap a.slide, .track-wrap a.slide * { cursor: var(--cur-hot); }
 }
-.sl-arrow { position: absolute; top: calc(var(--cell) * 3 + var(--ay, 154px)); transform: translateY(-50%); z-index: 6; width: 42px; height: 42px; border: 0; background: var(--inv-bg); color: var(--inv-fg); display: none; align-items: center; justify-content: center; padding: 0; cursor: pointer !important; transition: background 0.2s ease, opacity 0.25s ease; clip-path: var(--px); }
-.sl-arrow * { cursor: pointer !important; }
+.sl-arrow { position: absolute; top: calc(var(--cell) * 3 + var(--ay, 154px)); transform: translateY(-50%); z-index: 6; width: 42px; height: 42px; border: 0; background: var(--inv-bg); color: var(--inv-fg); display: none; align-items: center; justify-content: center; padding: 0; cursor: var(--cur-hot) !important; transition: background 0.2s ease, opacity 0.25s ease; clip-path: var(--px); }
+.sl-arrow * { cursor: var(--cur-hot) !important; }
 .sl-arrow.prev { left: 16px; }
 .sl-arrow.next { right: 16px; }
 .sl-arrow svg { width: 18px; height: 18px; }
@@ -244,7 +233,7 @@ main { position: relative; z-index: 2; }
 .qmark { display: block; width: 36px; height: 27px; color: var(--c4); margin-bottom: calc(var(--cell) * 1.5); }
 
 /* ===== buttons ===== */
-.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; border: 0; cursor: pointer; text-decoration: none; font-family: inherit; font-size: clamp(15px, 1.2vw, 18px); font-weight: 500; letter-spacing: -0.01em; padding: 16px 36px; background: var(--inv-bg); color: var(--inv-fg); transition: background 0.2s; clip-path: var(--px); }
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; border: 0; cursor: var(--cur-hot); text-decoration: none; font-family: inherit; font-size: clamp(15px, 1.2vw, 18px); font-weight: 500; letter-spacing: -0.01em; padding: 16px 36px; background: var(--inv-bg); color: var(--inv-fg); transition: background 0.2s; clip-path: var(--px); }
 .btn:hover { background: var(--c2); color: #fff; }
 .btn .lbl { position: relative; z-index: 2; }
 .btn .pxfx { position: absolute; inset: 0; z-index: 1; display: grid; pointer-events: none; }
@@ -275,7 +264,7 @@ main { position: relative; z-index: 2; }
 .cta .meta .dot { color: var(--muted); }
 @media (max-width: 560px) { .cta .meta.links a { display: table; margin: 0 auto 6px; } .cta .meta .dot { display: none; } }
 footer { position: relative; z-index: 2; }
-.life { position: relative; height: calc(var(--cell) * 11); overflow: hidden; cursor: crosshair; touch-action: pan-y; }
+.life { position: relative; height: calc(var(--cell) * 11); overflow: hidden; cursor: var(--cur-hot); touch-action: pan-y; }
 .life canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .life .hint { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; transition: opacity 0.35s, transform 0.35s; }
 .life.drawn .hint { opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(0.86); }
@@ -307,8 +296,7 @@ footer { position: relative; z-index: 2; }
 
 @media (prefers-reduced-motion: reduce) {
   .hero .ln > span, .lead .ln > span { animation: none; transform: none; transition: none; }
-  .htag, .mark { animation: none; }
-  .hart::before { animation: none; transform: none; }
+  .htag, .mark, .back { animation: none; }
   .reveal { transform: none; transition: none; }
   .js .lead { opacity: 1; }
   .mark:hover svg, .mark.spin svg, .bot.hop { animation: none; }
@@ -318,11 +306,11 @@ footer { position: relative; z-index: 2; }
 /* ===== museum placards under the two artworks ===== */
 .plate { color: var(--muted); font-size: 10px; letter-spacing: 0.14em; }
 .plate span { color: var(--c4); }
-.hart .plate { position: absolute; top: calc(var(--cell) * 2); right: var(--gutter); z-index: 4; padding: 6px 10px; background: var(--paper); border: 1px solid var(--line); }
-.flow { position: relative; cursor: crosshair; }
+.hero > .plate { position: absolute; top: calc(var(--cell) * 2); right: var(--gutter); z-index: 4; padding: 6px 10px; background: var(--paper); border: 1px solid var(--line); }
+.flow { position: relative; cursor: var(--cur-hot); }
 .flow .plate { position: absolute; right: 0; bottom: calc(100% + 8px); }
-@media (max-width: 720px) { .hart .plate { left: var(--gutter); right: auto; top: 14px; } .flow .plate { position: static; margin: 8px 0 0; } }
-@media (hover: none) { .hart .plate span { display: none; } }
+@media (max-width: 720px) { .hero > .plate { font-size: 9px; padding: 4px 8px; } .hero.short > .plate { display: none; } .flow .plate { position: static; margin: 8px 0 0; } }
+@media (hover: none) { .hero > .plate span { display: none; } }
 
 /* ===== hovers: everything moves in steps, like the pixels ===== */
 @media (hover: hover) and (pointer: fine) {
@@ -374,15 +362,6 @@ footer { position: relative; z-index: 2; }
 .htag .lnk { color: var(--ink); background: repeating-linear-gradient(90deg, var(--c4) 0 4px, transparent 4px 7px) left bottom / 100% 2px no-repeat; padding-bottom: 3px; }
 .next { padding-top: calc(var(--cell) * 4); }
 
-/* ===== hero: project index in the header, so the work is one click from the first screen ===== */
-.hindex { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 26px; padding: 13px 0 14px; border-top: 1px solid var(--line); font-size: 10.5px; animation: stepIn 0.9s steps(6) 0.9s both; }
-.hindex span { color: var(--muted); margin-right: auto; }
-.hindex a { text-decoration: none; white-space: nowrap; background: repeating-linear-gradient(90deg, var(--c4) 0 4px, transparent 4px 7px) left bottom / 0% 2px no-repeat; padding-bottom: 4px; transition: background-size 0.35s steps(6); }
-.hindex a i { font-style: normal; color: var(--c4); }
-.hindex a:hover, .hindex a:focus-visible { background-size: 100% 2px; }
-@media (max-width: 720px) { .hindex span { width: 100%; } .hindex { gap: 8px 18px; } }
-@media (prefers-reduced-motion: reduce) { .hindex { animation: none; } }
-
 /* ===== work: all six projects at once ===== */
 .work { position: relative; z-index: 2; padding: calc(var(--cell) * 5) var(--gutter) calc(var(--cell) * 6); }
 .grid6 { max-width: var(--maxw); margin: 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 46px 28px; }
@@ -392,3 +371,9 @@ footer { position: relative; z-index: 2; }
 .grid6 .t { font-size: clamp(20px, 1.9vw, 26px); }
 @media (max-width: 1000px) { .grid6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .grid6 { grid-template-columns: 1fr; gap: 38px; } .work { padding: calc(var(--cell) * 3) var(--gutter) calc(var(--cell) * 4); } }
+
+/* ===== pixel cursor: an arrow drawn on the 2px grid; it turns Claude orange over anything you can click ===== */
+@media (hover: hover) and (pointer: fine) {
+  html, body { cursor: var(--cur); }
+  a, button, label, summary, [role='button'], .bot, .flow, .life { cursor: var(--cur-hot); }
+}

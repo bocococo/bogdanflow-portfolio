@@ -26,7 +26,8 @@ export function initField() {
   if (!cv || !ctx) return;
 
   const hero = document.getElementById('hero');
-  const wEl = hero?.querySelector<HTMLElement>('[data-wave]') ?? null;
+  const wEl = hero?.matches('[data-wave]') ? hero : hero?.querySelector<HTMLElement>('[data-wave]') ?? null;
+  const safeEls = [...(wEl?.querySelectorAll<HTMLElement>('[data-safe]') ?? [])];
   const gap = document.querySelector<HTMLElement>('.cta .gap');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touch = !matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -313,14 +314,25 @@ export function initField() {
 
     /* cover-fit the sprite: the upright crop for a tall panel, the landscape crops for a wide one */
     const portrait = wcols / wRows < 1.4;
-    const sp = !wr ? null : portrait ? WAVE_P : wcols > 186 ? WAVE_L : WAVE_M;
+    const sp = !wr ? null : portrait ? WAVE_P : wcols > 130 ? WAVE_L : WAVE_M;
     const wSc = sp ? Math.max(wcols / sp.w, wRows / sp.h) : 1;
     const wOff = sp ? (sp.w * wSc - wcols) * (portrait ? 0.5 : 0.3) : 0, vOff = sp ? Math.max(0, sp.h * wSc - wRows) * 0.4 : 0;
     const wTick = Math.floor(t / 150), wFall = Math.floor(t / 90);
     const WCOL = ['', PAL.c1, PAL.c2, PAL.c3, PAL.foam, PAL.c4, ''];
-    const waveAt = (c: number, docY: number, dAbs: number) => {
+    /* text in the hero keeps the water off it, with a ragged edge like torn paper */
+    const safes: number[][] = [];
+    for (const el of safeEls) { const r = el.getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < H) safes.push([r.left - CELL * 1.2, r.top - CELL, r.right + CELL * 1.2, r.bottom + CELL, CELL * 2.2]); }
+    const isSafe = (x: number, y: number, c: number, dAbs: number) => {
+      for (const q of safes) {
+        if (x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3]) return true;
+        if (x >= q[0] - q[4] && x <= q[2] + q[4] && y >= q[1] - q[4] && y <= q[3] + q[4] && hash2(c + 9.1, dAbs + 4.7) < 0.55) return true;
+      }
+      return false;
+    };
+    const waveAt = (c: number, docY: number, dAbs: number, vy: number) => {
       const lc = c - wc0;
       if (lc < 0 || lc >= wcols) return '';
+      if (safes.length && isSafe((c + 0.5) * CELL, vy + CELL * 0.5, c, dAbs)) return '';
       const rr = (docY - wtop) / CELL, left = wRows - rr;
       if (rr < 0 || left <= 0 || hash2(c * 1.7 + 11.3, dAbs * 1.3 + 5.1) >= intro) return '';
       /* a ragged lower edge where the panel meets the page */
@@ -345,7 +357,7 @@ export function initField() {
       const dAbs = Math.floor(docY / CELL);
       for (let c = 0; c < cols; c++) {
         let v = inRow ? heat[vr * cols + c] * 0.92 : 0;
-        const wcol = rowAmbient && sp ? waveAt(c, docY, dAbs) : '';
+        const wcol = rowAmbient && sp ? waveAt(c, docY, dAbs, vy) : '';
         const col = colorOf(v) || wcol;
         if (!col) continue;
         if (col !== lastCol) { ctx!.fillStyle = col; lastCol = col; }

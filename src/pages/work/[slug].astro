@@ -1,6 +1,5 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Mark from '../../components/Mark.astro';
 import { projects, testimonials } from '../../data/site';
 import type { Project } from '../../data/site';
 
@@ -28,27 +27,16 @@ const facts = [
 ---
 
 <Base title={p.name} description={p.card} marquee="your site could be next">
-  <section class="hero short" id="hero">
+  <section class="hero short" id="hero" data-wave>
+    <a class="back mono" href="/#work" data-safe>← All work</a>
     <div class="hleft">
-      <div class="htop">
-        <a class="back mono" href="/#work">← All work</a>
-        <p class="hdesc">
-          <span class="ln"><span>Project {p.no}, {p.year}</span></span>
-          <span class="ln"><span>Webflow development</span></span>
-        </p>
-      </div>
-      <h1 class="hl" data-frame>
+      <h1 class="hl" data-frame data-safe>
         <span class="ln"><span>{l1}</span></span>
         <span class="ln"><span>{l2}</span></span>
       </h1>
-      <div class="hfoot">
-        <Mark />
-        <p class="htag">{p.card}</p>
-      </div>
+      <p class="htag" data-safe>{p.card}</p>
     </div>
-    <div class="hart" data-wave>
-      <p class="plate mono">After Hokusai · Under the Wave off Kanagawa, c. 1831 · <span>tap the water</span></p>
-    </div>
+    <p class="plate mono" data-safe>After Hokusai · Under the Wave off Kanagawa, c. 1831 · <span>tap the water</span></p>
   </section>
 
   <section class="intro">
