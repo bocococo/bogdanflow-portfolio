@@ -1,0 +1,14 @@
+---
+/* pixel "BF" monogram, drawn on a 9x5 grid */
+const B = ['1110', '1001', '1110', '1001', '1110'];
+const F = ['1111', '1000', '1110', '1000', '1000'];
+const cells: [number, number][] = [];
+B.forEach((row, y) => [...row].forEach((c, x) => c === '1' && cells.push([x, y])));
+F.forEach((row, y) => [...row].forEach((c, x) => c === '1' && cells.push([x + 5, y])));
+---
+
+<a class="mark" href="/" aria-label="Bogdan Flow, home">
+  <svg viewBox="0 0 9 5" width="40" height="22" aria-hidden="true" shape-rendering="crispEdges">
+    {cells.map(([x, y]) => <rect x={x} y={y} width="1.02" height="1.02" fill="currentColor" />)}
+  </svg>
+</a>

@@ -1,0 +1,81 @@
+---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '../styles/global.css';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  marquee?: string;
+}
+const { title, description = site.description, marquee = 'send the figma file' } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.role}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#FAF9F6" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+    <script is:inline>document.documentElement.classList.add("js");</script>
+  </head>
+  <body data-marquee={marquee}>
+    <canvas id="field" aria-hidden="true"></canvas>
+
+    <a class="toplink mono" id="toplink" href={`mailto:${site.email}`}>
+      Get in touch
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>
+    </a>
+
+    <main id="top">
+      <slot />
+
+      <section class="cta" id="contact">
+        <div class="wrap">
+          <div class="gap" aria-hidden="true"></div>
+          <a class="btn reveal" href={`mailto:${site.email}`}>Start a project</a>
+          <p class="meta reveal">
+            Send the Figma file, or just the idea. I’ll tell you honestly whether Webflow or code is the right way to build it.
+          </p>
+          <p class="meta links reveal">
+            <a href={`mailto:${site.email}`}>{site.email}</a><span class="dot"> · </span><a href={site.telegram.url} target="_blank" rel="noopener">Telegram {site.telegram.handle}</a>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="life" id="life">
+        <canvas aria-hidden="true"></canvas>
+        <span class="btn hint" aria-hidden="true">draw here</span>
+      </div>
+      <div class="fbar mono">
+        <span>© {new Date().getFullYear()} {site.name} · {site.location}</span>
+        <nav aria-label="Footer">
+          <a href="/#work">Work</a>
+          <a href="/#awards">Awards</a>
+          <a href="/#about">About</a>
+          <a href={`mailto:${site.email}`}>Email</a>
+          <a href={site.telegram.url} target="_blank" rel="noopener">Telegram</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script>
+      import '../motion/main';
+    </script>
+  </body>
+</html>

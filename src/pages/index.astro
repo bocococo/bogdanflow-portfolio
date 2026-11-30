@@ -1,0 +1,208 @@
+---
+import Base from '../layouts/Base.astro';
+import Mark from '../components/Mark.astro';
+import { site, projects, testimonials, allAwards, process, stack } from '../data/site';
+
+const quotes = Object.values(testimonials);
+---
+
+<Base>
+  <section class="hero" id="hero">
+    <div class="hhead">
+      <div class="hgrid">
+        <h1 class="hl" data-frame>
+          <span class="ln"><span>Built to</span></span>
+          <span class="ln"><span>the pixel.</span></span>
+        </h1>
+        <div class="hcol">
+          <p class="hdesc">
+            <span class="ln"><span>Webflow &amp; vibe-code</span></span>
+            <span class="ln"><span>developer for designers</span></span>
+          </p>
+          <div class="hfoot">
+            <Mark />
+            <p class="htag">12 awards across Awwwards, FWA and CSS Design Awards. Based in {site.location}, working worldwide.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="intro">
+    <div class="wrap">
+      <p class="lead">
+        I’m Bogdan. Designers send me their most ambitious Figma files and get back live websites that move exactly the way they were drawn. Here are six of them:
+      </p>
+    </div>
+  </section>
+
+  <section class="caro" id="work" aria-label="Selected work">
+    <div class="track-wrap" data-slider data-label="View project">
+      <div class="track">
+        {
+          projects.map((p) => (
+            <a class="slide" href={`/work/${p.slug}/`}>
+              <div class="csm">
+                <video src={`/media/${p.slug}/card.mp4`} poster={`/media/${p.slug}/card.webp`} autoplay loop muted playsinline preload="none" />
+              </div>
+              <div class="meta mono">
+                <span>{p.no} · {p.domain}</span>
+                <span>{p.year}</span>
+              </div>
+              <p class="t">{p.name}</p>
+              <p class="d">{p.card}</p>
+              {p.awards.length > 0 && (
+                <div class="tags">
+                  <span class={`tag t-${p.slug}`}>{p.awards.length} awards</span>
+                </div>
+              )}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <div class="sheet">
+    <section class="ed" id="about">
+      <div class="wrap">
+        <div class="reveal">
+          <h2 data-frame>The developer designers don’t have to explain things to.</h2>
+          <p class="kick mono">About</p>
+        </div>
+        <div class="reveal">
+          <p>
+            I’m a Webflow developer based in {site.location}. I’ve been building for the web for more than five years, and for more than three of them I’ve worked in Webflow and nothing else.
+          </p>
+          <p>
+            Most of my work starts the same way: a designer hands over a file full of layouts and motion that someone has already called too hard to build. I read it until I understand what every detail is for, then I build exactly that. Spacing, easing and breakpoints all arrive the way they were drawn.
+          </p>
+          <p>
+            <strong>That’s how three of my projects won twelve awards,</strong> alongside designers like Vitali Zahharov and Dima Plotnikov. You can read <a class="lnk" href="#words">what they said</a> further down.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="sheet">
+    <section class="ed" id="awards" data-zone="star">
+      <div class="wrap">
+        <div class="reveal">
+          <h2 data-frame>Twelve awards across three websites.</h2>
+          <p class="kick mono">Recognition</p>
+          <div class="count" aria-hidden="true"><b data-count="12">12</b><span class="mono">awards<br />won in 2024</span></div>
+        </div>
+        <div class="reveal">
+          <p>
+            The design belongs to the designers. My part is making sure nothing gets lost between Figma and the browser, and the juries seem to notice when nothing does.
+          </p>
+          <ul class="pts">
+            {
+              allAwards.map((a, i) => (
+                <li>
+                  <a class="row" href={a.url} target="_blank" rel="noopener">
+                    <span class="n mono">{String(i + 1).padStart(2, '0')}</span>
+                    <span><b>{a.org}.</b> {a.title}</span>
+                    <span class={`tag t-${a.slug}`}>{a.project}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="proc" id="process">
+    <div class="wrap">
+      <div class="ph reveal">
+        <h2 data-frame>Read. Build.<br />Animate. Hand over.</h2>
+        <p class="pd">Every project runs through the same four steps. Loose pixels go in on the left, a finished layout comes out on the right.</p>
+      </div>
+      <div class="flow reveal"><canvas id="flow" aria-hidden="true"></canvas></div>
+      <div class="steps reveal">
+        {
+          process.map((s) => (
+            <div class="step">
+              <div class="dl"><span class="dn">{s.n}</span><span class="dt">{s.t}</span></div>
+              <p class="dd">{s.d}</p>
+              <span class="pxline" aria-hidden="true"><i /></span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <div class="sheet">
+    <section class="ed" id="build">
+      <div class="wrap">
+        <div class="reveal">
+          <h2 data-frame>Two ways to build. Your project picks one.</h2>
+          <p class="kick mono">How I build</p>
+        </div>
+        <div class="reveal">
+          <p>
+            Most sites belong in Webflow. Your team can edit them, launch new pages and run campaigns without calling a developer. That is still where most of my projects live.
+          </p>
+          <p>
+            Some ideas are too custom for a CMS. For those I write the site by hand, with AI in the loop, and ship plain fast code. This site is one of them: every animation on it is hand-written canvas code.
+          </p>
+          <div class="two">
+            <div class="c">
+              <svg class="bot" viewBox="0 0 13 13" data-bot="flow" aria-hidden="true" shape-rendering="crispEdges"></svg>
+              <div class="l mono">Webflow when</div>
+              <p>Content changes often and your team needs to run the site themselves.</p>
+            </div>
+            <div class="c">
+              <svg class="bot" viewBox="0 0 13 13" data-bot="code" aria-hidden="true" shape-rendering="crispEdges"></svg>
+              <div class="l mono">Code when</div>
+              <p>The idea is one of a kind: generative visuals, tools and experiments.</p>
+            </div>
+          </div>
+          <ul class="pts">
+            {
+              stack.map((s) => (
+                <li>
+                  <div class="row">
+                    <span class="n mono">{s.k}</span>
+                    <span><b>{s.t}</b> {s.d}</span>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="caro" id="words" aria-label="Testimonials">
+    <div class="ch reveal">
+      <h2 data-frame>In their words.</h2>
+      <p>Three projects, two designers, the same thing said three ways.</p>
+    </div>
+    <div class="track-wrap" data-slider>
+      <div class="track">
+        {
+          quotes.map((q) => (
+            <figure class="slide q">
+              <blockquote>
+                <svg class="qmark" viewBox="0 0 8 6" aria-hidden="true" shape-rendering="crispEdges">
+                  <path fill="currentColor" d="M0 0h3v3h-1v3h-2zM5 0h3v3h-1v3h-2z" />
+                </svg>
+                {q.quote.map((t) => <p>{t}</p>)}
+              </blockquote>
+              <figcaption class="who">
+                <div><b>{q.who}</b><span>{q.role}</span></div>
+                <a class="mono" href={`/work/${q.slug}/`}>See project</a>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

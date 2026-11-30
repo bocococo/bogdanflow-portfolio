@@ -1,0 +1,153 @@
+---
+import Base from '../../layouts/Base.astro';
+import Mark from '../../components/Mark.astro';
+import { projects, testimonials } from '../../data/site';
+import type { Project } from '../../data/site';
+
+export function getStaticPaths() {
+  return projects.map((p, i) => ({ params: { slug: p.slug }, props: { p, next: projects[(i + 1) % projects.length] } }));
+}
+interface Props {
+  p: Project;
+  next: Project;
+}
+const { p, next } = Astro.props;
+const t = p.testimonial ? testimonials[p.testimonial] : null;
+const clips = Array.from({ length: p.clips }, (_, i) => String(i + 1).padStart(2, '0'));
+const words = p.name.split(' ');
+const l1 = words.length > 1 ? words.slice(0, -1).join(' ') : p.name;
+const l2 = words.length > 1 ? words[words.length - 1] : `${p.year}.`;
+const facts = [
+  ['Site', p.domain],
+  ['Client', p.client],
+  ['Year', p.year],
+  ['Role', 'Webflow development'],
+  ...(p.design ? [['Design', p.design]] : []),
+];
+---
+
+<Base title={p.name} description={p.card} marquee="your site could be next">
+  <section class="hero short" id="hero">
+    <div class="hhead">
+      <div class="hgrid">
+        <div>
+          <a class="back mono" href="/#work">← All work</a>
+          <h1 class="hl" data-frame>
+            <span class="ln"><span>{l1}</span></span>
+            <span class="ln"><span>{l2}</span></span>
+          </h1>
+        </div>
+        <div class="hcol">
+          <p class="hdesc">
+            <span class="ln"><span>Project {p.no}, {p.year}</span></span>
+            <span class="ln"><span>Webflow development</span></span>
+          </p>
+          <div class="hfoot">
+            <Mark />
+            <p class="htag">{p.card}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="intro">
+    <div class="wrap">
+      <p class="lead">{p.intro}</p>
+    </div>
+  </section>
+
+  <section class="clips" style="margin-top:calc(var(--cell)*5)">
+    <div class="wrap">
+      {
+        clips.map((c, i) => (
+          <figure class="reveal">
+            <div class="csm">
+              <video src={`/media/${p.slug}/${c}.mp4`} poster={`/media/${p.slug}/${c}.webp`} autoplay loop muted playsinline preload="none" />
+            </div>
+            <figcaption class="mono">{p.domain} · {String(i + 1).padStart(2, '0')}</figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </section>
+
+  {
+    p.body.map((b, i) => (
+      <div class="sheet">
+        <section class="ed">
+          <div class="wrap">
+            <div class="reveal">
+              <h2 data-frame>{b.h}</h2>
+              <p class="kick mono">{p.name}</p>
+            </div>
+            <div class="reveal">
+              {b.p.map((x) => <p>{x}</p>)}
+              {i === 0 && (
+                <ul class="pts">
+                  {facts.map(([k, v]) => (
+                    <li>
+                      <div class="row"><span class="n mono">{k}</span><span><b>{v}</b></span></div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {i === p.body.length - 1 && (
+                <a class="btn" href={p.url} target="_blank" rel="noopener">Visit {p.domain}</a>
+              )}
+            </div>
+          </div>
+        </section>
+      </div>
+    ))
+  }
+
+  {
+    t && (
+      <section class="quote reveal">
+        <div class="in">
+          <blockquote>“{t.quote[0]}”</blockquote>
+          {t.quote[1] && <p class="more">“{t.quote[1]}”</p>}
+          <p class="attr mono">{t.who} · {t.role}</p>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    p.awards.length > 0 && (
+      <div class="sheet">
+        <section class="ed" data-zone="star">
+          <div class="wrap">
+            <div class="reveal">
+              <h2 data-frame>{p.awards.length} awards for one website.</h2>
+              <p class="kick mono">Recognition</p>
+            </div>
+            <div class="reveal">
+              <ul class="pts" style="margin-top:0">
+                {p.awards.map((a, i) => (
+                  <li>
+                    <a class="row" href={a.url} target="_blank" rel="noopener">
+                      <span class="n mono">{String(i + 1).padStart(2, '0')}</span>
+                      <span><b>{a.org}.</b> {a.title}</span>
+                      <span class="mono" aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
+    )
+  }
+
+  <section class="next">
+    <div class="wrap">
+      <a class="reveal" href={`/work/${next.slug}/`}>
+        <span class="mono">Next project · {next.no}</span>
+        <b data-frame>{next.name}</b>
+      </a>
+    </div>
+  </section>
+</Base>
