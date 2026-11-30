@@ -119,7 +119,7 @@ export function initField() {
     const x = (Math.floor(r.left / CELL) - 2) * CELL, y = (Math.floor(r.top / CELL) - 2) * CELL - bh - 5;
     if (y < 4) return;
     ctx!.fillStyle = PAL.c4; ctx!.fillRect(x, y, bw, bh);
-    ctx!.fillStyle = '#fff';
+    ctx!.fillStyle = PAL.onSig;
     stamp(text, 0, 0, 1, (c, rr) => ctx!.fillRect(x + 5 + c * P, y + 4 + rr * P, P, P));
   }
 

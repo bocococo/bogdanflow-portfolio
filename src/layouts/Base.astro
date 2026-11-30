@@ -12,16 +12,17 @@ interface Props {
 const { title, description = site.description, marquee = 'send the figma file' } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.role}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const theme = import.meta.env.PUBLIC_THEME === 'dark' ? 'dark' : 'light'; /* build with PUBLIC_THEME=dark for the dark version */
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme={theme}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#FAF9F6" />
+    <meta name="theme-color" content={theme === 'dark' ? '#0A0B10' : '#FAF9F6'} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
