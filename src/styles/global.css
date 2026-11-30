@@ -1,6 +1,6 @@
 /* ===== tokens: everything snaps to a 14px layout cell; canvases draw on a 9px pixel ===== */
 :root {
-  /* light theme: the print itself. Cream paper, Prussian blues, white foam, vermilion */
+  /* light theme: the print itself (cream paper, Prussian blue, white foam) with Webflow blue and Claude orange */
   --paper: #f3ecdb;
   --ink: #10162a;
   --body: #2c3145;
@@ -10,9 +10,9 @@
 
   /* signal palette: only ever used in pixels, buttons and tags */
   --c1: #1b3a7a; /* Prussian blue */
-  --c2: #2f6fd0; /* blue */
+  --c2: #146ef5; /* Webflow blue */
   --c3: #8cc3e0; /* pale blue */
-  --c4: #f2552c; /* vermilion */
+  --c4: #d97757; /* Claude orange */
   --sig: #ffc928; /* hottest */
   --on-sig: #10162a; /* text on a signal colour */
   --inv-bg: var(--ink); --inv-fg: #fff; /* buttons, arrows, hovered rows */
@@ -34,12 +34,12 @@
 @media (max-width: 680px) {
   :root { --gutter: 28px; }
 }
-/* dark theme: the colours of Hokusai's print at night: Prussian blues, pale blue, cream foam, vermilion */
+/* dark theme: Hokusai's print at night, with Webflow blue and Claude orange as the two signal colours */
 :root[data-theme='dark'] {
   color-scheme: dark;
   --paper: #080d1c; --ink: #f4ecd9; --body: #bcb6a6; --muted: #6f758a;
   --line: rgba(244, 236, 217, 0.16); --grid: #0f172d;
-  --c1: #1b3a7a; --c2: #2f6fd0; --c3: #9fd0e8; --c4: #ff6a45; --sig: #fff1cf;
+  --c1: #1b3a7a; --c2: #146ef5; --c3: #9fd0e8; --c4: #d97757; --sig: #fff1cf;
   --on-sig: #080d1c; --foam: #fff1cf; --gold: #ffd23f; --tree: #0f2a26; --inv-bg: var(--ink); --inv-fg: #080d1c;
   --card-bg: #101a38; --card-fg: var(--ink);
 }

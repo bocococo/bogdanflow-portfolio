@@ -273,5 +273,5 @@ export const stack = [
   { k: 'JS', t: 'Custom code.', d: 'HTML, CSS and JavaScript for everything Webflow can’t do on its own.' },
   { k: 'XN', t: 'Xano.', d: 'Back-ends and logic when a site grows into a web app.' },
   { k: '3D', t: 'Spline.', d: 'Interactive 3D, placed inside the page and kept fast.' },
-  { k: 'AI', t: 'Vibe coding.', d: 'Astro and AI-assisted builds for sites that need no CMS. This one runs on zero animation libraries.' },
+  { k: 'AI', t: 'Vibe coding.', d: 'Astro and Claude-assisted builds for sites that need no CMS. This one runs on zero animation libraries.' },
 ];
