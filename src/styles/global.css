@@ -377,3 +377,14 @@ footer { position: relative; z-index: 2; }
   html, body { cursor: var(--cur); }
   a, button, label, summary, [role='button'], .bot, .flow, .life { cursor: var(--cur-hot); }
 }
+
+/* ===== display face: DM Sans for every heading (with its optical sizes), Geist for everything else ===== */
+:root { --display: 'DM Sans Variable', 'Geist Variable', 'Helvetica Neue', Arial, sans-serif; }
+.hl, .ed h2, .proc h2, .caro h2, .next b, .slide .t, .count b, .colophon p, .quote blockquote { font-family: var(--display); font-optical-sizing: auto; }
+.hl { text-transform: none; font-weight: 500; letter-spacing: -0.042em; line-height: 0.9; font-size: clamp(60px, 13.6vw, 290px); }
+.hero.short .hl { font-size: clamp(50px, 10.6vw, 230px); }
+.ed h2, .proc h2, .caro h2 { font-weight: 500; letter-spacing: -0.022em; }
+.next b { text-transform: none; font-weight: 500; letter-spacing: -0.04em; }
+.slide .t { font-weight: 600; letter-spacing: -0.02em; }
+.count b { font-weight: 500; }
+@media (max-width: 900px) { .hl { font-size: 24vw; } .hero.short .hl { font-size: 19vw; } }
