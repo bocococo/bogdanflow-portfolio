@@ -305,14 +305,14 @@ export function initField() {
     const realSy = scrollY, hr = hero?.getBoundingClientRect();
     const heroTop = hr ? hr.top + realSy : 0, heroH = hr ? hr.height : H;
     const top = hhead ? hhead.getBoundingClientRect().bottom + realSy : heroTop + heroH * 0.66;
-    const end = hhead ? heroTop + heroH : heroTop + heroH * 0.98;
+    const end = hhead ? top + (heroTop + heroH - top) * 0.46 : heroTop + heroH * 0.98;
     const fade = Math.max(1, heroH * 0.2);
     const shift = touch ? realSy : 0; /* on touch the grid is viewport-locked, so offset the field by scroll */
     const ambientOn = hero && end + fade + H * 0.2 > realSy;
     const intro = introT / 1.6, s = CELL - 1;
 
     /* under the hero header: Hokusai's wave, cover-fitted to the space and anchored to its crest */
-    const wRows = Math.max(1, (heroTop + heroH - top) / CELL), tall = cols / wRows < 1.6;
+    const wRows = Math.max(1, (end + fade * 0.75 - top) / CELL), tall = cols / wRows < 1.6;
     const sp = !hhead ? null : tall ? WAVE_TALL : cols > 186 ? WAVE_L : WAVE_M;
     const wSc = sp ? Math.max(cols / sp.w, wRows / sp.h) : 1, wOff = sp ? Math.max(0, sp.w * wSc - cols) * 0.3 : 0;
     const wTick = Math.floor(t / 150), wFall = Math.floor(t / 90);
@@ -320,7 +320,9 @@ export function initField() {
     const waveAt = (c: number, docY: number, dAbs: number) => {
       const rr = (docY - top) / CELL, left = wRows - rr;
       if (rr < 0 || left <= 0 || hash2(c * 1.7 + 11.3, dAbs * 1.3 + 5.1) >= intro) return '';
-      if (left < 5 && hash2(c + 2.2, dAbs) < (5 - left) / 6) return ''; /* ragged lower edge */
+      /* same footprint as the original field: full under the header, then a ragged fade into the page */
+      const edge = 4 + 6 * (0.5 + 0.5 * Math.sin(c * 0.37 + SEED)) + hash2((c >> 1) + 3.3, dAbs >> 2) * 5;
+      if (left < edge && hash2(c + 2.2, dAbs) < 1 - left / edge) return '';
       const fr = rr + (reduce ? 0 : Math.sin(c * 0.075 - tt * 1.4) * 1.25 + Math.sin(c * 0.021 + tt * 0.6) * 0.8);
       const sx = Math.floor((c + wOff) / wSc), sy = Math.round(fr / wSc);
       if (sx < 0 || sx >= sp!.w || sy < 0 || sy >= sp!.h) return '';

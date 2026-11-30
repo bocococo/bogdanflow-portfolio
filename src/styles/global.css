@@ -100,7 +100,8 @@ main { position: relative; z-index: 2; }
 .back:hover { color: var(--ink); }
 
 /* ===== lead ===== */
-.intro { position: relative; z-index: 2; padding: calc(var(--cell) * 7) var(--gutter) 0; }
+.intro { position: relative; z-index: 2; padding: calc(var(--cell) * 7) var(--gutter) 0; margin-top: -24vh; }
+.hero.short + .intro { margin-top: -3vh; }
 .lead { font-size: clamp(26px, 3.4vw, 46px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 400; }
 .js .lead { opacity: 0; }
 .js .lead.ready { opacity: 1; }
@@ -174,7 +175,7 @@ main { position: relative; z-index: 2; }
 .proc { position: relative; z-index: 2; padding: calc(var(--cell) * 7) var(--gutter); }
 .proc .ph { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--cell) * 2); margin-bottom: calc(var(--cell) * 3); }
 .proc .pd { color: var(--body); font-size: clamp(15px, 1.15vw, 18px); line-height: 1.62; max-width: 46ch; }
-.flow { width: 100%; aspect-ratio: 3 / 2; margin-bottom: clamp(14px, 2.4vh, 26px); }
+.flow { width: 100%; aspect-ratio: 3 / 1; margin-bottom: clamp(14px, 2.4vh, 26px); }
 @media (max-width: 720px) { .flow { aspect-ratio: 3 / 2; } }
 .flow canvas { width: 100%; height: 100%; display: block; }
 .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
@@ -300,7 +301,8 @@ footer { position: relative; z-index: 2; }
   .ed { padding: calc(var(--cell) * 5) var(--gutter); }
   .proc, .caro { padding: calc(var(--cell) * 4) var(--gutter); }
   .cta { padding: calc(var(--cell) * 7) var(--gutter) calc(var(--cell) * 5); }
-  .intro { padding-top: calc(var(--cell) * 4); }
+  .intro { margin-top: -18vh; }
+  .hero.short + .intro { margin-top: 0; }
   .slide.q { min-height: 320px; }
 }
 

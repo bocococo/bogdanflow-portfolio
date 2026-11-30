@@ -4,13 +4,14 @@
 import { PAL, fit, hash2, reduced } from './util';
 import { STARRY, STARRY_S } from './starry-data';
 
-/* x, y, size of the view in the painting (0..1); the last is the whole picture */
+/* centre x, centre y and width of the view in the painting (0..1); the height follows the canvas shape.
+   The last one is the resting view: the full width of the sky. */
 const VIEWS = [
-  [0.0, 0.0, 0.5],   /* Read: the stars and the cypress */
-  [0.26, 0.12, 0.5], /* Build: the great swirl */
-  [0.5, 0.0, 0.5],   /* Animate: the moon */
-  [0.36, 0.5, 0.5],  /* Hand over: the village asleep */
-  [0, 0, 1],
+  [0.2, 0.2, 0.46],   /* Read: the stars and the cypress */
+  [0.5, 0.42, 0.46],  /* Build: the great swirl */
+  [0.8, 0.17, 0.42],  /* Animate: the moon */
+  [0.6, 0.84, 0.46],  /* Hand over: the village asleep */
+  [0.5, 0.34, 1],
 ];
 
 export function initFlow() {
@@ -18,7 +19,7 @@ export function initFlow() {
   if (!cv) return;
   const st = fit(cv), ctx = st.ctx, C = 9, still = reduced();
   let clk = 0, pmx = 0, pmy = 0, pstr = 0, ptgt = 0, ST = -1;
-  const view = [0, 0, 1];
+  const view = [0.5, 0.34, 1];
 
   cv.addEventListener('pointermove', (e) => { const r = cv.getBoundingClientRect(); pmx = e.clientX - r.left; pmy = e.clientY - r.top; ptgt = 1; }, { passive: true });
   cv.addEventListener('pointerleave', () => { ptgt = 0; });
@@ -40,6 +41,9 @@ export function initFlow() {
     for (let i = 0; i < 3; i++) view[i] += (tv[i] - view[i]) * ease;
     /* pick the sprite whose resolution matches the current zoom */
     const sp = cols / view[2] > STARRY_S.w * 1.25 ? STARRY : STARRY_S;
+    /* view rectangle from its centre, kept inside the painting */
+    const vw = view[2], vh = Math.min(1, (vw * (sp.w / sp.h) * rows) / cols);
+    const vx = Math.max(0, Math.min(1 - vw, view[0] - vw / 2)), vy = Math.max(0, Math.min(1 - vh, view[1] - vh / 2));
     const t = clk * 0.02, tick = Math.floor(clk / 9), R = H * 0.26;
     const colors = ['', PAL.c1, PAL.c2, PAL.c3, PAL.foam, PAL.gold, PAL.tree];
 
@@ -55,7 +59,7 @@ export function initFlow() {
           }
         }
         /* position in the painting, then let the sky drift: brush strokes slide along slow crossing waves */
-        let px = view[0] + (fc / cols) * view[2], py = view[1] + (fr / rows) * view[2];
+        let px = vx + (fc / cols) * vw, py = vy + (fr / rows) * vh;
         const sky = Math.max(0, 1 - py / 0.62);
         if (sky > 0) {
           px += (Math.sin(py * 34 + t * 1.3) * 0.007 + Math.sin(py * 13 - t * 0.7 + px * 9) * 0.006) * sky;
