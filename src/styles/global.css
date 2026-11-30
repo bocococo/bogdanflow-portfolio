@@ -14,6 +14,7 @@
   --c4: #ff6600; /* brand orange */
   --sig: #ffd21f; /* hottest */
   --on-sig: #fff; /* text on a signal colour */
+  --foam: #17132b; /* wave foam in the process visual */
   --inv-bg: var(--ink); --inv-fg: #fff; /* buttons, arrows, hovered rows */
   --card-bg: var(--ink); --card-fg: var(--paper); /* quote cards */
 
@@ -31,14 +32,14 @@
 @media (max-width: 680px) {
   :root { --gutter: 28px; }
 }
-/* dark theme: cool ramp, navy -> blue -> teal -> lime */
+/* dark theme: deep blues with vivid orange and yellow as the hot end */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #0a0b10; --ink: #efece4; --body: #b8b6af; --muted: #73726d;
-  --line: rgba(239, 236, 228, 0.16); --grid: #13151c;
-  --c1: #1d2b52; --c2: #3d5cff; --c3: #00cfc0; --c4: #c6ff3d; --sig: #f7ffd9;
-  --on-sig: #0a0b10; --inv-bg: var(--ink); --inv-fg: #0a0b10;
-  --card-bg: #14161e; --card-fg: var(--ink);
+  --paper: #070a14; --ink: #eef1f8; --body: #b3bacb; --muted: #6b7388;
+  --line: rgba(190, 205, 255, 0.17); --grid: #0f1422;
+  --c1: #14246b; --c2: #1f48ff; --c3: #2fa3ff; --c4: #ff5a1f; --sig: #ffe23d;
+  --on-sig: #070a14; --foam: #f4f7ff; --inv-bg: var(--ink); --inv-fg: #070a14;
+  --card-bg: #0f1630; --card-fg: var(--ink);
 }
 
 *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -148,6 +149,7 @@ main { position: relative; z-index: 2; }
 .tag.t-modden { --tc: var(--c4); --tf: var(--on-sig); }
 .tag.t-muko { --tc: var(--c2); --tf: #fff; }
 .tag.t-dima-plotnikov { --tc: var(--c3); --tf: var(--on-sig); }
+.btn:hover, .sl-arrow:hover { background: var(--c2); }
 @media (max-width: 560px) { .pts .row { grid-template-columns: 2.4em 1fr; } .pts .tag { grid-column: 2; justify-self: start; } }
 
 /* big count */
