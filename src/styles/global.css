@@ -366,3 +366,14 @@ footer { position: relative; z-index: 2; }
 @media (prefers-reduced-motion: reduce) {
   .slide .csm video, .slide .csm img, a.slide .t, .pts a.row, .slide.q, .next b { transition: none; }
 }
+
+/* ===== project pages: plates and colophon, in the same voice as the home page ===== */
+.clips figcaption span { color: var(--c4); }
+.clips figure .csm { outline: 1px solid var(--line); outline-offset: 8px; }
+.clips .wrap { gap: 44px 28px; }
+.colophon { position: relative; z-index: 2; padding: calc(var(--cell) * 7) var(--gutter) 0; }
+.colophon p { font-size: clamp(22px, 2.6vw, 36px); line-height: 1.14; letter-spacing: -0.03em; max-width: 28ch; }
+.colophon .lnk { color: var(--ink); text-decoration: none; background: repeating-linear-gradient(90deg, var(--c4) 0 6px, transparent 6px 9px) left bottom / 100% 3px no-repeat; padding-bottom: 4px; }
+.htag .lnk { color: var(--ink); background: repeating-linear-gradient(90deg, var(--c4) 0 4px, transparent 4px 7px) left bottom / 100% 2px no-repeat; padding-bottom: 3px; }
+.next { padding-top: calc(var(--cell) * 4); }
+@media (max-width: 720px) { .hero.short { min-height: 88vh; min-height: 88svh; } }
