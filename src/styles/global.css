@@ -101,8 +101,7 @@ main { position: relative; z-index: 2; }
 .back:hover { color: var(--ink); }
 
 /* ===== lead ===== */
-.intro { position: relative; z-index: 2; padding: calc(var(--cell) * 7) var(--gutter) 0; margin-top: -24vh; }
-.hero.short + .intro { margin-top: -3vh; }
+.intro { position: relative; z-index: 2; padding: calc(var(--cell) * 6) var(--gutter) 0; }
 .lead { font-size: clamp(26px, 3.4vw, 46px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 400; }
 .js .lead { opacity: 0; }
 .js .lead.ready { opacity: 1; }
@@ -302,8 +301,7 @@ footer { position: relative; z-index: 2; }
   .ed { padding: calc(var(--cell) * 5) var(--gutter); }
   .proc, .caro { padding: calc(var(--cell) * 4) var(--gutter); }
   .cta { padding: calc(var(--cell) * 7) var(--gutter) calc(var(--cell) * 5); }
-  .intro { margin-top: -18vh; }
-  .hero.short + .intro { margin-top: 0; }
+  .intro { padding-top: calc(var(--cell) * 4); }
   .slide.q { min-height: 320px; }
 }
 
@@ -377,3 +375,22 @@ footer { position: relative; z-index: 2; }
 .htag .lnk { color: var(--ink); background: repeating-linear-gradient(90deg, var(--c4) 0 4px, transparent 4px 7px) left bottom / 100% 2px no-repeat; padding-bottom: 3px; }
 .next { padding-top: calc(var(--cell) * 4); }
 @media (max-width: 720px) { .hero.short { min-height: 88vh; min-height: 88svh; } }
+
+/* ===== hero: project index in the header, so the work is one click from the first screen ===== */
+.hindex { max-width: var(--maxw); margin: 0 auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 26px; padding: 13px 0 14px; border-top: 1px solid var(--line); font-size: 10.5px; animation: stepIn 0.9s steps(6) 0.9s both; }
+.hindex span { color: var(--muted); margin-right: auto; }
+.hindex a { text-decoration: none; white-space: nowrap; background: repeating-linear-gradient(90deg, var(--c4) 0 4px, transparent 4px 7px) left bottom / 0% 2px no-repeat; padding-bottom: 4px; transition: background-size 0.35s steps(6); }
+.hindex a i { font-style: normal; color: var(--c4); }
+.hindex a:hover, .hindex a:focus-visible { background-size: 100% 2px; }
+@media (max-width: 720px) { .hindex span { width: 100%; } .hindex { gap: 8px 18px; } }
+@media (prefers-reduced-motion: reduce) { .hindex { animation: none; } }
+
+/* ===== work: all six projects at once ===== */
+.work { position: relative; z-index: 2; padding: calc(var(--cell) * 5) var(--gutter) calc(var(--cell) * 6); }
+.grid6 { max-width: var(--maxw); margin: 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 46px 28px; }
+.grid6 .slide { width: auto; }
+.grid6 .slide:nth-child(3n + 2) { transition-delay: 0.08s; }
+.grid6 .slide:nth-child(3n) { transition-delay: 0.16s; }
+.grid6 .t { font-size: clamp(20px, 1.9vw, 26px); }
+@media (max-width: 1000px) { .grid6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .grid6 { grid-template-columns: 1fr; gap: 38px; } .work { padding: calc(var(--cell) * 3) var(--gutter) calc(var(--cell) * 4); } }

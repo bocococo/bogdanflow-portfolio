@@ -25,6 +25,10 @@ const quotes = Object.values(testimonials);
           </div>
         </div>
       </div>
+      <nav class="hindex mono" aria-label="Projects">
+        <span>Selected work</span>
+        {projects.map((p) => <a href={`/work/${p.slug}/`}><i>{p.no}</i> {p.name}</a>)}
+      </nav>
     </div>
     <p class="plate mono">After Hokusai · Under the Wave off Kanagawa, c. 1831 · <span>tap the water</span></p>
   </section>
@@ -37,30 +41,30 @@ const quotes = Object.values(testimonials);
     </div>
   </section>
 
-  <section class="caro" id="work" aria-label="Selected work">
-    <div class="track-wrap" data-slider data-label="View project">
-      <div class="track">
-        {
-          projects.map((p) => (
-            <a class="slide" href={`/work/${p.slug}/`}>
-              <div class="csm">
-                <video src={`/media/${p.slug}/card.mp4`} poster={`/media/${p.slug}/card.webp`} autoplay loop muted playsinline preload="none" />
+  <section class="work" id="work" aria-label="Selected work">
+    <div class="grid6">
+      {
+        projects.map((p) => (
+          <a class="slide reveal" href={`/work/${p.slug}/`}>
+            <div class="csm">
+              <video src={`/media/${p.slug}/card.mp4`} poster={`/media/${p.slug}/card.webp`} autoplay loop muted playsinline preload="none" />
+              <span class="reveal-cta" />
+              <span class="rc-clip"><span class="rc-i">View project</span></span>
+            </div>
+            <div class="meta mono">
+              <span>{p.no} · {p.domain}</span>
+              <span>{p.year}</span>
+            </div>
+            <p class="t">{p.name}</p>
+            <p class="d">{p.card}</p>
+            {p.awards.length > 0 && (
+              <div class="tags">
+                <span class={`tag t-${p.slug}`}>{p.awards.length} awards</span>
               </div>
-              <div class="meta mono">
-                <span>{p.no} · {p.domain}</span>
-                <span>{p.year}</span>
-              </div>
-              <p class="t">{p.name}</p>
-              <p class="d">{p.card}</p>
-              {p.awards.length > 0 && (
-                <div class="tags">
-                  <span class={`tag t-${p.slug}`}>{p.awards.length} awards</span>
-                </div>
-              )}
-            </a>
-          ))
-        }
-      </div>
+            )}
+          </a>
+        ))
+      }
     </div>
   </section>
 
