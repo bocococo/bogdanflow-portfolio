@@ -4,7 +4,7 @@ const tok = (name: string, fallback: string) => css.getPropertyValue(name).trim(
 export const PAL = {
   paper: tok('--paper', '#faf9f6'), grid: tok('--grid', '#f2f0eb'), ink: tok('--ink', '#0b0b0f'),
   c1: tok('--c1', '#17132b'), c2: tok('--c2', '#5a3bff'), c3: tok('--c3', '#ff4d8d'), c4: tok('--c4', '#ff6600'), sig: tok('--sig', '#ffd21f'),
-  onSig: tok('--on-sig', '#fff'), foam: tok('--foam', '#17132b'),
+  onSig: tok('--on-sig', '#fff'), foam: tok('--foam', '#e6e1d5'),
 };
 export const RAMP = [PAL.c1, PAL.c2, PAL.c3, PAL.c4, PAL.sig];
 

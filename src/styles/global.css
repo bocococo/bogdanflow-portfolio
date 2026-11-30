@@ -14,7 +14,7 @@
   --c4: #ff6600; /* brand orange */
   --sig: #ffd21f; /* hottest */
   --on-sig: #fff; /* text on a signal colour */
-  --foam: #17132b; /* wave foam in the process visual */
+  --foam: #e6e1d5; /* wave foam in the process visual */
   --inv-bg: var(--ink); --inv-fg: #fff; /* buttons, arrows, hovered rows */
   --card-bg: var(--ink); --card-fg: var(--paper); /* quote cards */
 
@@ -32,14 +32,14 @@
 @media (max-width: 680px) {
   :root { --gutter: 28px; }
 }
-/* dark theme: deep blues with vivid orange and yellow as the hot end */
+/* dark theme: the colours of Hokusai's print at night: Prussian blues, pale blue, cream foam, vermilion */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #070a14; --ink: #eef1f8; --body: #b3bacb; --muted: #6b7388;
-  --line: rgba(190, 205, 255, 0.17); --grid: #0f1422;
-  --c1: #14246b; --c2: #1f48ff; --c3: #2fa3ff; --c4: #ff5a1f; --sig: #ffe23d;
-  --on-sig: #070a14; --foam: #f4f7ff; --inv-bg: var(--ink); --inv-fg: #070a14;
-  --card-bg: #0f1630; --card-fg: var(--ink);
+  --paper: #080d1c; --ink: #f4ecd9; --body: #bcb6a6; --muted: #6f758a;
+  --line: rgba(244, 236, 217, 0.16); --grid: #0f172d;
+  --c1: #1b3a7a; --c2: #2f6fd0; --c3: #9fd0e8; --c4: #ff6a45; --sig: #fff1cf;
+  --on-sig: #080d1c; --foam: #fff1cf; --inv-bg: var(--ink); --inv-fg: #080d1c;
+  --card-bg: #101a38; --card-fg: var(--ink);
 }
 
 *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -174,7 +174,7 @@ main { position: relative; z-index: 2; }
 .proc { position: relative; z-index: 2; padding: calc(var(--cell) * 7) var(--gutter); }
 .proc .ph { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--cell) * 2); margin-bottom: calc(var(--cell) * 3); }
 .proc .pd { color: var(--body); font-size: clamp(15px, 1.15vw, 18px); line-height: 1.62; max-width: 46ch; }
-.flow { width: 100%; aspect-ratio: 3 / 1; margin-bottom: clamp(14px, 2.4vh, 26px); }
+.flow { width: 100%; aspect-ratio: 16 / 9; margin-bottom: clamp(14px, 2.4vh, 26px); }
 @media (max-width: 720px) { .flow { aspect-ratio: 3 / 2; } }
 .flow canvas { width: 100%; height: 100%; display: block; }
 .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
