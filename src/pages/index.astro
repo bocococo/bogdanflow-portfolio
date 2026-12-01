@@ -4,6 +4,24 @@ import Mark from '../components/Mark.astro';
 import { site, projects, testimonials, allAwards, process, stack } from '../data/site';
 
 const quotes = Object.values(testimonials);
+
+/* Pixel gradient over the bottom of each project card: page-coloured 9px cells, solid at the bottom and
+   dithering out upwards (Bayer 4x4 plus a little noise), so the media dissolves into the page like the hero. */
+const ditherSvg = (() => {
+  const C = 9, COLS = 32, ROWS = 14, ink = '#0f0820';
+  const bayer = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+  const rnd = (a: number, b: number) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
+  let rects = '';
+  for (let r = 0; r < ROWS; r++) {
+    const fromBottom = ROWS - 1 - r, d = Math.max(0, Math.min(1, 1 - (fromBottom - 2) / (ROWS - 3))) ** 1.4;
+    for (let c = 0; c < COLS; c++) {
+      const th = ((bayer[r % 4][c % 4] + 0.5) / 16) * 0.75 + rnd(c, r) * 0.25;
+      if (d > th) rects += `<rect x="${c * C}" y="${r * C}" width="${C}" height="${C}"/>`;
+    }
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${COLS * C}" height="${ROWS * C}" shape-rendering="crispEdges" fill="${ink}">${rects}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+})();
 ---
 
 <Base>
@@ -40,25 +58,26 @@ const quotes = Object.values(testimonials);
   </section>
 
   <section class="work" id="work" aria-label="Selected work">
-    <div class="wrap pgrid">
+    <div class="wrap pgrid" style={`--pxg:${ditherSvg}`}>
         {
           projects.map((p) => (
             <a class="slide reveal" href={`/work/${p.slug}/`}>
               <div class="csm">
                 <video src={`/media/${p.slug}/card.mp4`} poster={`/media/${p.slug}/card.webp`} autoplay loop muted playsinline preload="none" />
-                <span class="reveal-cta" aria-hidden="true" />
-                <span class="rc-clip" aria-hidden="true"><span class="rc-i">View project</span></span>
-              </div>
-              <div class="meta mono">
-                <span>{p.no} · {p.domain}</span>
-                <span>{p.year}</span>
+                <span class="pxg" aria-hidden="true" />
               </div>
               <p class="t">{p.name}</p>
-              {p.awards.length > 0 && (
-                <div class="tags">
-                  <span class={`tag t-${p.slug}`}>{p.awards.length} awards</span>
+              <div class="below">
+                <div class="meta mono">
+                  <span>{p.no} · {p.domain}</span>
+                  <span>{p.year}</span>
                 </div>
-              )}
+                {p.awards.length > 0 && (
+                  <div class="tags">
+                    <span class={`tag t-${p.slug}`}>{p.awards.length} awards</span>
+                  </div>
+                )}
+              </div>
             </a>
           ))
         }

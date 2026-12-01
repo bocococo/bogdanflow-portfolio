@@ -343,7 +343,6 @@ footer { position: relative; z-index: 2; }
 .pgrid .slide { width: auto; transform-origin: 50% 50%; transition: transform 0.45s var(--out); }
 @media (hover: hover) and (pointer: fine) {
   .pgrid a.slide, .pgrid a.slide * { cursor: pointer; }
-  .pgrid .slide:hover { transform: scale(0.96); }
 }
 @media (max-width: 1000px) { .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) {
@@ -351,3 +350,19 @@ footer { position: relative; z-index: 2; }
   .work { padding: calc(var(--cell) * 4) var(--gutter); }
 }
 @media (prefers-reduced-motion: reduce) { .pgrid .slide { transition: none; } }
+
+/* ===== project card: the name sits inside the media over a pixel gradient; on hover the card grows,
+   the gradient steps away and the name slides below the media, pushing the meta row down ===== */
+.pgrid .slide { position: relative; z-index: 1; --tf: clamp(26px, 2.6vw, 40px); }
+.pgrid .csm .pxg { position: absolute; left: 0; right: 0; bottom: 0; height: 126px; z-index: 1; pointer-events: none; background: var(--pxg) repeat-x left bottom / 288px 126px; transition: transform 0.5s steps(5); }
+.pgrid .slide .t { position: relative; z-index: 2; margin: 14px 0 0; max-width: calc(100% - 32px); font-size: var(--tf); line-height: 1.05; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transform: translate(16px, calc(-100% - 30px)); transition: transform 0.5s var(--out); }
+.pgrid .slide .below { transform: translateY(calc(-1.05 * var(--tf) - 14px)); transition: transform 0.5s var(--out); }
+.pgrid .slide .meta { margin-top: 14px; }
+@media (hover: hover) and (pointer: fine) {
+  .pgrid .slide:hover, .pgrid .slide:focus-visible { z-index: 3; transform: scale(1.05); }
+  .pgrid .slide:hover .t, .pgrid .slide:focus-visible .t { transform: none; }
+  .pgrid .slide:hover .below, .pgrid .slide:focus-visible .below { transform: none; }
+  .pgrid .slide:hover .pxg, .pgrid .slide:focus-visible .pxg { transform: translateY(100%); }
+}
+@media (prefers-reduced-motion: reduce) { .pgrid .slide .t, .pgrid .slide .below, .pgrid .csm .pxg { transition: none; } }
