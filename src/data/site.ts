@@ -7,7 +7,7 @@ export const site = {
   telegram: { handle: '@bogdan2806', url: 'https://t.me/bogdan2806' },
   location: 'Bosnia and Herzegovina',
   description:
-    'Bogdan is a Webflow and vibe-code developer who carries a design into the browser exactly as it was drawn. 12 awards across Awwwards, FWA and CSS Design Awards.',
+    'Bogdan is a Webflow and vibe-code developer who turns ambitious designs into live, award-winning websites. 12 awards across Awwwards, FWA and CSS Design Awards.',
 };
 
 export type Award = { org: string; title: string; url: string };
@@ -44,14 +44,14 @@ export const projects: Project[] = [
       'MØDDEN is an independent design and technology agency in Los Angeles, founded in 2020. Their site had to prove on the first scroll that they sweat the details.',
     body: [
       {
-        h: 'The idea',
+        h: 'The brief',
         p: [
           'Vitali Zahharov designed a site built on complex layouts and sophisticated animation, all of it specified in the Figma file.',
           'My job was to get all of it into Webflow exactly as drawn, without sending a list of questions back.',
         ],
       },
       {
-        h: 'The carving',
+        h: 'The build',
         p: [
           'I built every page in Webflow and tuned the animations by hand until they matched the design, then kept polishing. In Vitali’s words, the result was “even better than the original design.”',
           'It went on to collect six awards, including FWA of the Day, CSSDA Site of the Day and an Awwwards Honorable Mention, and Webflow featured it on their own Instagram.',
@@ -83,13 +83,13 @@ export const projects: Project[] = [
       'Muko is an independent digital agency. Their new site needed to look like the work they sell: modern, fast and confident on every screen.',
     body: [
       {
-        h: 'The idea',
+        h: 'The brief',
         p: [
           'Vitali Zahharov calls Muko one of his most sophisticated projects, shaped by a lot of collaboration with the client. By the time the Figma file was final, he knew exactly how every animation should behave.',
         ],
       },
       {
-        h: 'The carving',
+        h: 'The build',
         p: [
           'Two weeks after the handover, Vitali had a complete, clickable site in front of him. Every page was built in Webflow, with the animations matching what he had in mind.',
           'The site earned Special Kudos from CSS Design Awards and Site of the Day from CSS Winner.',
@@ -117,13 +117,13 @@ export const projects: Project[] = [
       'Dima Plotnikov is a Product Design Lead with more than 13 years in human-centred, data-driven design. His portfolio was his chance to design with emotion again.',
     body: [
       {
-        h: 'The idea',
+        h: 'The brief',
         p: [
           'Dima spends his working days on complex enterprise products, where function usually wins over looks. For his own site he went back to his visual roots, with modern, interactive design and animations that were hard to build.',
         ],
       },
       {
-        h: 'The carving',
+        h: 'The build',
         p: [
           'I implemented every page in Webflow, including the complex animations. We brainstormed ideas together along the way and worked through the hard parts until they held up.',
           'The finished portfolio picked up four awards: an Awwwards Honorable Mention, FWA of the Day, and Site of the Day from both Mindsparkle Mag and CSS Winner.',
@@ -152,13 +152,13 @@ export const projects: Project[] = [
       'Hélio Production wants to lead the solar equipment market in France. Their site has to explain a technical purchase clearly enough that people feel ready to make it.',
     body: [
       {
-        h: 'The idea',
+        h: 'The brief',
         p: [
           'Going solar is a big decision, and most visitors arrive with the same questions: what does it cost, what does it save, and how does installation work. The site needed to answer all three without a sales call.',
         ],
       },
       {
-        h: 'The carving',
+        h: 'The build',
         p: [
           'I built the site in Webflow around an interactive savings calculator. Visitors enter their location and energy use, and see what solar would save them.',
           'A blog covers the common questions about solar energy, how installation works and what the technology can do.',
@@ -181,13 +181,13 @@ export const projects: Project[] = [
       'Agro Drony flies agricultural drones across Slovakia. They monitor crops, spray with precision and turn what the drones see into data farmers can act on.',
     body: [
       {
-        h: 'The idea',
+        h: 'The brief',
         p: [
           'Drone farming is new to most of the people who could use it. The site had to show what the service does and why it pays off, in language a farmer would use.',
         ],
       },
       {
-        h: 'The carving',
+        h: 'The build',
         p: [
           'I built the site in Webflow with a clear path through the three services: crop monitoring, spraying and data analysis.',
         ],
@@ -209,13 +209,13 @@ export const projects: Project[] = [
       'OGGO is a Swiss platform offering cost-effective business solutions. It helps companies optimise their processes and save money on essential services.',
     body: [
       {
-        h: 'The idea',
+        h: 'The brief',
         p: [
           'OGGO sells clarity: fewer costs and simpler processes. The site had to feel the same way, with a professional layout where a busy owner finds the right service in a few clicks.',
         ],
       },
       {
-        h: 'The carving',
+        h: 'The build',
         p: [
           'I built the site in Webflow with a clean, structured layout and navigation that stays out of the way.',
         ],
@@ -262,10 +262,10 @@ export const testimonials: Record<string, { who: string; role: string; project: 
 export const allAwards = projects.flatMap((p) => p.awards.map((a) => ({ ...a, project: p.name, slug: p.slug })));
 
 export const process = [
-  { n: '01', t: 'Read', d: 'I study the Figma file the way you would study a painting, until I can see how it should move. Questions come up now, not in week three.' },
-  { n: '02', t: 'Build', d: 'Composition first: clean structure, classes your team can read, and a CMS wherever content repeats.' },
-  { n: '03', t: 'Animate', d: 'Then the brushwork. Interactions and scroll motion tuned by hand until the site feels like the prototype, or better.' },
-  { n: '04', t: 'Hand over', d: 'Signed and delivered: responsive, fast and checked on every breakpoint. You get a site you can run without me.' },
+  { n: '01', t: 'Read', d: 'I study the Figma file until I can see how it should move. Questions come up now, not in week three.' },
+  { n: '02', t: 'Build', d: 'Clean structure, classes your team can read, and a CMS wherever content repeats.' },
+  { n: '03', t: 'Animate', d: 'Interactions and scroll motion tuned by hand until the site feels like the prototype, or better.' },
+  { n: '04', t: 'Hand over', d: 'Responsive, fast and checked on every breakpoint. You get a site you can run without me.' },
 ];
 
 export const stack = [
@@ -273,5 +273,5 @@ export const stack = [
   { k: 'JS', t: 'Custom code.', d: 'HTML, CSS and JavaScript for everything Webflow can’t do on its own.' },
   { k: 'XN', t: 'Xano.', d: 'Back-ends and logic when a site grows into a web app.' },
   { k: '3D', t: 'Spline.', d: 'Interactive 3D, placed inside the page and kept fast.' },
-  { k: 'AI', t: 'Vibe coding.', d: 'Astro and Claude-assisted builds for sites that need no CMS. This one runs on zero animation libraries.' },
+  { k: 'AI', t: 'Vibe coding.', d: 'Astro and AI-assisted builds for sites that need no CMS. This one runs on zero animation libraries.' },
 ];

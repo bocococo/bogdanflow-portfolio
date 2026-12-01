@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Mark from '../../components/Mark.astro';
 import { projects, testimonials } from '../../data/site';
 import type { Project } from '../../data/site';
 
@@ -11,7 +12,6 @@ interface Props {
   next: Project;
 }
 const { p, next } = Astro.props;
-const total = projects.length;
 const t = p.testimonial ? testimonials[p.testimonial] : null;
 const clips = Array.from({ length: p.clips }, (_, i) => String(i + 1).padStart(2, '0'));
 const words = p.name.split(' ');
@@ -27,16 +27,28 @@ const facts = [
 ---
 
 <Base title={p.name} description={p.card} marquee="your site could be next">
-  <section class="hero short" id="hero" data-wave>
-    <div class="hleft">
-      <a class="back mono" href="/#work" data-safe>← All work</a>
-      <h1 class="hl" data-frame data-safe>
-        <span class="ln"><span>{l1}</span></span>
-        <span class="ln"><span>{l2}</span></span>
-      </h1>
-      <p class="htag" data-safe>{p.card}</p>
+  <section class="hero short" id="hero">
+    <div class="hhead">
+      <div class="hgrid">
+        <div>
+          <a class="back mono" href="/#work">← All work</a>
+          <h1 class="hl" data-frame>
+            <span class="ln"><span>{l1}</span></span>
+            <span class="ln"><span>{l2}</span></span>
+          </h1>
+        </div>
+        <div class="hcol">
+          <p class="hdesc">
+            <span class="ln"><span>Project {p.no}, {p.year}</span></span>
+            <span class="ln"><span>Webflow development</span></span>
+          </p>
+          <div class="hfoot">
+            <Mark />
+            <p class="htag">{p.card}</p>
+          </div>
+        </div>
+      </div>
     </div>
-    <p class="plate mono" data-safe>After Hokusai · Under the Wave off Kanagawa, c. 1831 · <span>tap the water</span></p>
   </section>
 
   <section class="intro">
@@ -53,7 +65,7 @@ const facts = [
             <div class="csm">
               <video src={`/media/${p.slug}/${c}.mp4`} poster={`/media/${p.slug}/${c}.webp`} autoplay loop muted playsinline preload="none" />
             </div>
-            <figcaption class="mono"><span>Plate {String(i + 1).padStart(2, '0')}</span> · {p.domain} · screen recording, {p.year}</figcaption>
+            <figcaption class="mono">{p.domain} · {String(i + 1).padStart(2, '0')}</figcaption>
           </figure>
         ))
       }
@@ -67,7 +79,7 @@ const facts = [
           <div class="wrap">
             <div class="reveal">
               <h2 data-frame>{b.h}</h2>
-              <p class="kick mono">{i === 0 ? 'What was drawn' : 'What I built'}</p>
+              <p class="kick mono">{p.name}</p>
             </div>
             <div class="reveal">
               {b.p.map((x) => <p>{x}</p>)}
@@ -94,7 +106,6 @@ const facts = [
     t && (
       <section class="quote reveal">
         <div class="in">
-          <p class="attr mono" style="margin:0 0 22px">In their words</p>
           <blockquote>“{t.quote[0]}”</blockquote>
           {t.quote[1] && <p class="more">“{t.quote[1]}”</p>}
           <p class="attr mono">{t.who} · {t.role}</p>
@@ -109,7 +120,7 @@ const facts = [
         <section class="ed" data-zone="star">
           <div class="wrap">
             <div class="reveal">
-              <h2 data-frame>{p.awards.length} awards for one piece of work.</h2>
+              <h2 data-frame>{p.awards.length} awards for one website.</h2>
               <p class="kick mono">Recognition</p>
             </div>
             <div class="reveal">
@@ -131,18 +142,10 @@ const facts = [
     )
   }
 
-  <section class="colophon">
-    <div class="wrap">
-      <p class="reveal">
-        Design is the drawing. Development is the carving. <a class="lnk" href="/#about">Read how I work</a>, or carry on to the next piece.
-      </p>
-    </div>
-  </section>
-
   <section class="next">
     <div class="wrap">
       <a class="reveal" href={`/work/${next.slug}/`}>
-        <span class="mono">Next piece · {next.no} of {String(total).padStart(2, '0')}</span>
+        <span class="mono">Next project · {next.no}</span>
         <b data-frame>{next.name}</b>
       </a>
     </div>

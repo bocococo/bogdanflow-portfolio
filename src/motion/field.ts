@@ -1,21 +1,16 @@
 /* The page-wide pixel field: a fixed canvas behind the content.
-   - Hokusai's wave, drawn into the hero's art panel ([data-wave])
+   - an ambient colour field under the hero that fades out raggedly down the page
    - a heat trail that follows the cursor and changes behaviour by context
    - a design-tool selection frame (with live dimensions) around the headline you are near
    - an idle cursor that turns into a terminal caret and types
    - shockwaves on press-and-hold / double click, a pixel marquee above the CTA */
 import { stamp, columns, textCols, GLYPH_W, GLYPH_H } from './font';
 import { PAL, colorOf, hash2 } from './util';
-import { WAVE_P } from './wave-data';
 
 const CELL = 9;
 const BRUSH = 10;
-const IDLE_LINES = ['HELLO.', 'EVERY PIXEL IS A BRUSHSTROKE', 'TAP THE WATER', 'HOKUSAI DREW IT', 'I CARVED IT', 'HOLD TO CHARGE', 'SEND THE FIGMA FILE'];
-/* a regular five-pointed star on a 15x14 grid */
-const STAR = [
-  '.......#.......', '.......#.......', '......###......', '......###......', '.....#####.....', '###############', '.#############.', '...#########...',
-  '....#######....', '....#######....', '...#########...', '...####.####...', '..###.....###..', '..#.........#..',
-];
+const IDLE_LINES = ['HELLO.', 'BUILT TO THE PIXEL', 'SEND THE FIGMA FILE', '12 AWARDS', 'KEEP SCROLLING', 'HOLD TO CHARGE'];
+const STAR = ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..##.##..', '.##...##.', '.#.....#.'];
 
 type Wave = { x: number; y: number; t0: number; pow: number };
 type Spark = { x: number; y: number; vx: number; vy: number; life: number };
@@ -26,8 +21,7 @@ export function initField() {
   if (!cv || !ctx) return;
 
   const hero = document.getElementById('hero');
-  const wEl = hero?.matches('[data-wave]') ? hero : hero?.querySelector<HTMLElement>('[data-wave]') ?? null;
-  const safeEls = [...(wEl?.querySelectorAll<HTMLElement>('[data-safe]') ?? [])];
+  const hhead = hero?.querySelector<HTMLElement>('.hhead') ?? null;
   const gap = document.querySelector<HTMLElement>('.cta .gap');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touch = !matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -43,7 +37,6 @@ export function initField() {
   let wordUntil = 0;
   const waves: Wave[] = [];
   const sparks: Spark[] = [];
-  const drops: Spark[] = [];
   let frames: HTMLElement[] = [];
   let framed: DOMRect | null = null;
 
@@ -126,7 +119,7 @@ export function initField() {
     const x = (Math.floor(r.left / CELL) - 2) * CELL, y = (Math.floor(r.top / CELL) - 2) * CELL - bh - 5;
     if (y < 4) return;
     ctx!.fillStyle = PAL.c4; ctx!.fillRect(x, y, bw, bh);
-    ctx!.fillStyle = PAL.onSig;
+    ctx!.fillStyle = '#fff';
     stamp(text, 0, 0, 1, (c, rr) => ctx!.fillRect(x + 5 + c * P, y + 4 + rr * P, P, P));
   }
 
@@ -182,7 +175,6 @@ export function initField() {
       charging = false;
       const now = performance.now() / 1000, ch = Math.min((now - chT0) / 2.2, 1);
       waves.push({ x: chx, y: chy, t0: now, pow: 0.35 + ch * 2.1 });
-      if (now - chT0 < 0.3) for (let i = 0; i < 26; i++) { const a = -Math.PI * (0.12 + 0.76 * Math.random()), s = 5 + Math.random() * 11; drops.push({ x: chx, y: chy, vx: Math.cos(a) * s * 0.7, vy: Math.sin(a) * s, life: 1 }); } /* a quick tap throws up spray */
       splat(chx, chy, 1, BRUSH * (2.5 + ch * 18));
       shake = 0.45 + ch * 1.9;
     };
@@ -227,7 +219,7 @@ export function initField() {
       if (fr) stampFrame(fr);
       if (zone === 'star') {
         if (!wasStar) for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.2832, s = BRUSH * (0.7 + hash2(i, mx) * 0.7); sparks.push({ x: mx, y: my, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1 }); }
-        stampShape(STAR, mx, my, 1); pmx = mx; pmy = my;
+        stampShape(STAR, mx, my, 2); pmx = mx; pmy = my;
       } else if (idle > 1.6) { typeIdle(mx, my, ns); pmx = mx; pmy = my; }
       else follow(mx, my, my > heroBottom ? BRUSH * 0.5 : BRUSH);
       wasStar = zone === 'star';
@@ -238,13 +230,6 @@ export function initField() {
       s.x += s.vx; s.y += s.vy; s.vx *= 0.88; s.vy *= 0.88; s.life -= 0.06;
       if (s.life <= 0) { sparks.splice(i, 1); continue; }
       splat(s.x, s.y, 0.45 + 0.45 * s.life, 1.6);
-    }
-
-    for (let i = drops.length - 1; i >= 0; i--) {
-      const d = drops[i];
-      d.x += d.vx; d.y += d.vy; d.vy += 0.75; d.vx *= 0.985; d.life -= 0.022;
-      if (d.life <= 0 || d.y > H + 20) { drops.splice(i, 1); continue; }
-      put(Math.floor(d.x / CELL), Math.floor(d.y / CELL), 0.95);
     }
 
     /* marquee: always on, pinned to the space above the CTA button */
@@ -290,6 +275,17 @@ export function initField() {
     }
   }
 
+  /* ---------- ambient field ---------- */
+  function ambient(nx: number, ny: number, tt: number) {
+    const wx = nx + 0.06 * Math.sin(ny * 4.3 + tt * 0.45 + SEED), wy = ny + 0.06 * Math.cos(nx * 3.9 - tt * 0.35 + SEED * 0.5);
+    const v = Math.sin(wx * 4.8 + SEED * 1.1 + tt * 0.27) * Math.cos(wy * 5.3 - SEED * 0.6 + tt * 0.19)
+      + Math.sin((wx * 1.9 - wy * 1.3) * 3.7 + SEED + tt * 0.14)
+      + 0.45 * Math.sin(wy * 8.2 + wx * 2.6 + SEED * 1.9)
+      + 0.25 * Math.sin(wx * 12.4 - SEED * 1.3 - tt * 0.1);
+    return 0.5 + 0.5 * (v / 2.4);
+  }
+  const islands = (nx: number, ny: number, tt: number) => 0.5 + 0.5 * Math.sin(nx * 2.3 + tt * 0.11 + SEED * 0.7) * Math.cos(ny * 1.7 - tt * 0.08 + SEED * 0.3);
+
   /* ---------- draw ---------- */
   function draw(ns: number) {
     const tt = t * 0.001, sy = touch ? 0 : scrollY;
@@ -304,68 +300,34 @@ export function initField() {
     for (let y = -off; y <= H; y += CELL) { ctx!.moveTo(0, y + 0.5); ctx!.lineTo(W, y + 0.5); }
     ctx!.stroke();
 
-    /* the wave lives in the hero's art panel ([data-wave]); measured in document space */
-    const realSy = scrollY, wr = wEl?.getBoundingClientRect();
+    /* where the ambient field lives, in document space */
+    const realSy = scrollY, hr = hero?.getBoundingClientRect();
+    const heroTop = hr ? hr.top + realSy : 0, heroH = hr ? hr.height : H;
+    const top = hhead ? hhead.getBoundingClientRect().bottom + realSy : heroTop + heroH * 0.66;
+    const end = hhead ? top + (heroTop + heroH - top) * 0.46 : heroTop + heroH * 0.98;
+    const fade = Math.max(1, heroH * 0.2);
     const shift = touch ? realSy : 0; /* on touch the grid is viewport-locked, so offset the field by scroll */
-    const wtop = wr ? wr.top + realSy : 0, wRows = wr ? Math.max(1, wr.height / CELL) : 1;
-    const wc0 = wr ? Math.round(wr.left / CELL) : 0, wcols = wr ? Math.max(1, Math.round(wr.width / CELL)) : 1;
-    const ambientOn = !!wr && wtop + wRows * CELL > realSy;
+    const ambientOn = hero && end + fade + H * 0.2 > realSy;
     const intro = introT / 1.6, s = CELL - 1;
-
-    /* the upright crop (the great wave and Fuji). On a wide screen it sits on the right at full height and
-       dissolves into the left side; on a tall screen it covers the whole hero. */
-    const portrait = wcols / wRows < 1.4;
-    const sp = wr ? WAVE_P : null;
-    const wSc = !sp ? 1 : portrait ? Math.max(wcols / sp.w, wRows / sp.h) : Math.max(wRows / sp.h, (wcols * 0.64) / sp.w);
-    const wx0 = sp && !portrait ? wcols - sp.w * wSc : 0;
-    const wOff = !sp ? 0 : portrait ? (sp.w * wSc - wcols) * 0.5 : -wx0, vOff = sp ? Math.max(0, sp.h * wSc - wRows) * 0.45 : 0;
-    const wTick = Math.floor(t / 150), wFall = Math.floor(t / 90);
-    const WCOL = ['', PAL.c1, PAL.c2, PAL.c3, PAL.foam, PAL.c4, ''];
-    /* text in the hero keeps the water off it, with a ragged edge like torn paper */
-    const safes: number[][] = [];
-    for (const el of safeEls) { const r = el.getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < H) safes.push([r.left - CELL * 1.2, r.top - CELL, r.right + CELL * 1.2, r.bottom + CELL, CELL * 2.2]); }
-    const isSafe = (x: number, y: number, c: number, dAbs: number) => {
-      for (const q of safes) {
-        if (x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3]) return true;
-        if (x >= q[0] - q[4] && x <= q[2] + q[4] && y >= q[1] - q[4] && y <= q[3] + q[4] && hash2(c + 9.1, dAbs + 4.7) < 0.55) return true;
-      }
-      return false;
-    };
-    const waveAt = (c: number, docY: number, dAbs: number, vy: number) => {
-      const lc = c - wc0;
-      if (lc < 0 || lc >= wcols) return '';
-      if (safes.length && isSafe((c + 0.5) * CELL, vy + CELL * 0.5, c, dAbs)) return '';
-      if (!portrait) {
-        /* where the wave ends on the left: it breaks up into loose pixels over a band of columns */
-        const d = lc - wx0, band = 10 + 9 * (0.5 + 0.5 * Math.sin(dAbs * 0.23 + SEED));
-        if (d < 0 || (d < band && hash2(c + 5.5, dAbs * 1.7) < 1 - d / band)) return '';
-      }
-      const rr = (docY - wtop) / CELL, left = wRows - rr;
-      if (rr < 0 || left <= 0 || hash2(c * 1.7 + 11.3, dAbs * 1.3 + 5.1) >= intro) return '';
-      /* a ragged lower edge where the panel meets the page */
-      const edge = 3 + 4 * (0.5 + 0.5 * Math.sin(c * 0.37 + SEED)) + hash2((c >> 1) + 3.3, dAbs >> 2) * 4;
-      if (left < edge && hash2(c + 2.2, dAbs) < 1 - left / edge) return '';
-      const fr = rr + vOff + (reduce ? 0 : Math.sin(c * 0.075 - tt * 1.4) * 1.25 + Math.sin(c * 0.021 + tt * 0.6) * 0.8);
-      const sx = Math.floor((lc + wOff) / wSc), sy = Math.round(fr / wSc);
-      if (sx < 0 || sx >= sp!.w || sy < 0 || sy >= sp!.h) return '';
-      let k = sp!.rows[sy].charCodeAt(sx) - 48;
-      if (k === 0) { const h = sx / sp!.w, v = sy / sp!.h; if (!reduce && h > 0.2 && h < 0.75 && v > 0.1 && v < 0.6 && hash2(c * 3.7, dAbs - wFall + c * 0.31) < 0.012) k = 4; }
-      else if (k === 4) { if (hash2(c + wTick * 0.37, dAbs * 1.3) < 0.05) k = 3; }
-      else if (k === 1) { if (hash2(c * 1.9 - wTick * 0.21, dAbs * 2.3) < 0.02) k = 4; }
-      return WCOL[k];
-    };
 
     let lastCol = '';
     const r0 = Math.floor(sy / CELL) - 1, r1 = Math.floor((sy + H) / CELL) + 1;
     for (let dr = r0; dr <= r1; dr++) {
       const vy = dr * CELL - sy, vr = Math.floor((vy + CELL * 0.5) / CELL), inRow = vr >= 0 && vr < rows;
-      const docY = dr * CELL + shift, rowAmbient = ambientOn && docY >= wtop - CELL && docY <= wtop + (wRows + 1) * CELL;
+      const docY = dr * CELL + shift, ny = docY / H, rowAmbient = ambientOn && docY >= top - CELL;
       if (!inRow && !rowAmbient) continue;
       const dAbs = Math.floor(docY / CELL);
       for (let c = 0; c < cols; c++) {
         let v = inRow ? heat[vr * cols + c] * 0.92 : 0;
-        const wcol = rowAmbient && sp ? waveAt(c, docY, dAbs, vy) : '';
-        const col = colorOf(v) || wcol;
+        if (rowAmbient) {
+          const rag = (0.5 + 0.5 * Math.sin(c * 0.37 + SEED)) * H * 0.1 + hash2((c >> 1) + 3.3, dAbs >> 2) * H * 0.09;
+          const th = docY + rag <= end ? 0 : Math.min(1, (docY + rag - end) / fade);
+          const nx = (c * CELL) / W;
+          if (islands(nx, ny, tt) > th && hash2(c * 1.7 + 11.3, dAbs * 1.3 + 5.1) < intro) {
+            v += ambient(nx, ny, tt) + (hash2(c, dAbs) - 0.5) * 0.12 + Math.sin(c * 0.6 + dAbs * 0.8 + tt * 1.7) * 0.045;
+          }
+        }
+        const col = colorOf(v);
         if (!col) continue;
         if (col !== lastCol) { ctx!.fillStyle = col; lastCol = col; }
         ctx!.fillRect(c * CELL, vy, s, s);

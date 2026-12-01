@@ -21,10 +21,6 @@ Everything you would normally change lives in one file: `src/data/site.ts`
 - Page copy that is not data (hero, about, section headings) is in `src/pages/index.astro`.
 - The contact block and footer are in `src/layouts/Base.astro`.
 
-## Themes
-
-`npm run build` gives the light theme, `PUBLIC_THEME=dark npm run build` the dark one. Both are a single block of colour tokens in `src/styles/global.css`.
-
 ## Design system
 
 `src/styles/global.css` — tokens at the top. Layout spacing is in multiples of a 14px cell,
@@ -35,13 +31,12 @@ buttons and tags; change them there and in `src/motion/util.ts` (`PAL`).
 
 | File | What it does |
 |---|---|
-| `field.ts` | Fixed full-page canvas: Hokusai's Great Wave under the hero (`wave-data.ts`), a tap throws spray, cursor heat trail, selection frame + size badge on headlines, idle terminal caret, press-and-hold shockwave, pixel marquee above the CTA, star in the awards section. Type `flow` anywhere. |
+| `field.ts` | Fixed full-page canvas: ambient pixel field under the hero, cursor heat trail, selection frame + size badge on headlines, idle terminal caret, press-and-hold shockwave, pixel marquee above the CTA, star in the awards section. Type `flow` anywhere. |
 | `reveal.ts` | Stepped scroll reveals, line-by-line lead paragraph, award count-up. |
 | `carousel.ts` | Drag carousels with momentum, rubber-band ends, arrows, keyboard focus. |
 | `crumble.ts` | Hovered video crumbles into pixels at the corners. |
-| `flow.ts` | Process visual: Van Gogh's Starry Night (`starry-data.ts`). Each step frames a different part; click the sky to add a star. |
-| `duo.ts` | The Webflow tile and Claude's Claw'd. |
-| `paintings.ts` | The gallery: Vermeer, Sunflowers and Paja Jovanović's Cockfight on the grid, carved in on scroll, each with its own habit and a loupe that shows the original (`public/art/*.webp`). |
+| `flow.ts` | Process visual, linked to the four steps below it. |
+| `duo.ts` | The two pixel characters. |
 | `life.ts` | Footer: Conway's Game of Life you can draw into. |
 | `buttons.ts` | Pixel flicker on button hover. |
 | `font.ts` | The 3x5 pixel font used by the canvases. |

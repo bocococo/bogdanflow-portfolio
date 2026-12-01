@@ -1,7 +1,6 @@
 ---
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
-import '@fontsource-variable/dm-sans/opsz.css';
 import '../styles/global.css';
 import { site } from '../data/site';
 
@@ -13,17 +12,16 @@ interface Props {
 const { title, description = site.description, marquee = 'send the figma file' } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.role}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const theme = import.meta.env.PUBLIC_THEME === 'dark' ? 'dark' : 'light'; /* build with PUBLIC_THEME=dark for the dark version */
 ---
 
 <!doctype html>
-<html lang="en" data-theme={theme}>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content={theme === 'dark' ? '#03050B' : '#F3ECDB'} />
+    <meta name="theme-color" content="#FAF9F6" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
@@ -50,7 +48,7 @@ const theme = import.meta.env.PUBLIC_THEME === 'dark' ? 'dark' : 'light'; /* bui
           <div class="gap" aria-hidden="true"></div>
           <a class="btn reveal" href={`mailto:${site.email}`}>Start a project</a>
           <p class="meta reveal">
-            Send the Figma file, or just the idea. Bring the drawing and I’ll carve it, and I’ll tell you honestly whether Webflow or code is the right block for it.
+            Send the Figma file, or just the idea. I’ll tell you honestly whether Webflow or code is the right way to build it.
           </p>
           <p class="meta links reveal">
             <a href={`mailto:${site.email}`}>{site.email}</a><span class="dot"> · </span><a href={site.telegram.url} target="_blank" rel="noopener">Telegram {site.telegram.handle}</a>
