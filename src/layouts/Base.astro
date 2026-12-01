@@ -6,19 +6,18 @@ import { site } from '../data/site';
 import fs from 'node:fs';
 import path from 'node:path';
 
-/* Heading font trials: build with PUBLIC_DISPLAY=<name>. Self-hosted faces need their WOFF2 in public/fonts;
-   Fontshare faces (ITF Free Font License: free for commercial use, files not redistributed) load from Fontshare.
-   Without the variable, or a missing file, the headings stay in Geist. */
+/* Heading face. Cabinet Grotesk by default; PUBLIC_DISPLAY=<name> builds another (PUBLIC_DISPLAY=geist for none).
+   Self-hosted faces need their WOFF2 in public/fonts; Fontshare faces (ITF Free Font License: free for commercial
+   use, files not redistributed) load from Fontshare. */
 type Face = { family: string; file?: string; css?: string; weight?: string; tune?: string };
-const H = ['.hl', '.hdesc', '.ed h2', '.proc h2', '.caro h2', '.next b', '.slide .t', '.count b'].map((x) => `html ${x}`).join(','); /* html prefix: wins over the stylesheet loaded after it */
+const H = ['.hl', '.hdesc', '.ed h2', '.proc h2', '.caro h2', '.next b', '.slide .t', '.count b', '.nf h1'].map((x) => `html ${x}`).join(','); /* html prefix: wins over the stylesheet loaded after it */
 const DISPLAY: Record<string, Face> = {
   archia: { family: 'Archia', file: 'archia.woff2', weight: '400' },
-  heming: { family: 'Heming', file: 'heming.woff2', weight: '300 700' },
   mersad: { family: 'Mersad', file: 'mersad.woff2', weight: '100 900' },
   clash: { family: 'Clash Display', css: 'https://api.fontshare.com/v2/css?f[]=clash-display@1&display=swap', tune: `${H}{font-weight:500;letter-spacing:-0.02em}` },
   cabinet: { family: 'Cabinet Grotesk', css: 'https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@1&display=swap', tune: `${H}{font-weight:500;letter-spacing:-0.03em}` },
 };
-const pick = DISPLAY[import.meta.env.PUBLIC_DISPLAY ?? ''];
+const pick = DISPLAY[import.meta.env.PUBLIC_DISPLAY || 'cabinet'];
 const display = pick && (pick.css || (pick.file && fs.existsSync(path.join(process.cwd(), 'public/fonts', pick.file)))) ? pick : null;
 const displayCss = display
   ? (display.file ? `@font-face{font-family:'${display.family}';src:url('/fonts/${display.file}') format('woff2');font-weight:${display.weight};font-display:swap}` : '') +

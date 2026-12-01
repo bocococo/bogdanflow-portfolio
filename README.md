@@ -21,12 +21,11 @@ Everything you would normally change lives in one file: `src/data/site.ts`
 - Page copy that is not data (hero, about, section headings) is in `src/pages/index.astro`.
 - The contact block and footer are in `src/layouts/Base.astro`.
 
-## Heading font trials
+## Heading font
 
-Build with `PUBLIC_DISPLAY=<name> npm run build` and every heading switches to that face:
-`heming` (self-hosted, `public/fonts/heming.woff2`), `clash` and `cabinet` (Clash Display and Cabinet Grotesk, loaded
-from Fontshare under the ITF Free Font License), or `archia` / `mersad` once their WOFF2 is in `public/fonts/`.
-Without the variable the headings stay in Geist.
+Headings use Cabinet Grotesk (Indian Type Foundry), loaded from Fontshare under the ITF Free Font License;
+body text is Geist. To try another face, build with `PUBLIC_DISPLAY=clash` (Clash Display), `PUBLIC_DISPLAY=geist`
+(no separate heading face), or add a self-hosted WOFF2 to `public/fonts/` and an entry in `src/layouts/Base.astro`.
 
 ## Design system
 

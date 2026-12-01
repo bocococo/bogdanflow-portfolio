@@ -337,4 +337,4 @@ footer { position: relative; z-index: 2; }
 .hart + .hhead .hgrid { padding-top: calc(var(--cell) * 3); } /* room for the caption under the painting */
 
 /* headings use the display face, in upper and lower case */
-.hl, .hdesc, .ed h2, .proc h2, .caro h2, .next b, .slide .t, .count b, .quote blockquote { font-family: var(--display); }
+.hl, .hdesc, .ed h2, .proc h2, .caro h2, .next b, .slide .t, .count b, .quote blockquote, .nf h1 { font-family: var(--display); }
