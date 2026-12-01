@@ -355,7 +355,7 @@ footer { position: relative; z-index: 2; }
    the gradient fades away and the name slides below the media, pushing the meta row down ===== */
 .pgrid .slide { position: relative; z-index: 1; --tf: clamp(26px, 2.6vw, 40px); }
 .pgrid .csm .pxg { position: absolute; left: 0; right: 0; bottom: 0; height: 180px; z-index: 1; pointer-events: none; background: var(--paper);
-  -webkit-mask: var(--pxg) repeat-x left bottom / 576px 180px; mask: var(--pxg) repeat-x left bottom / 576px 180px; transition: transform 0.6s var(--out), opacity 0.5s ease; }
+  -webkit-mask: var(--pxg) repeat-x left bottom / 288px 180px; mask: var(--pxg) repeat-x left bottom / 288px 180px; transition: transform 0.6s var(--out), opacity 0.5s ease; }
 .pgrid .slide .t { position: relative; z-index: 2; margin: 14px 0 0; max-width: calc(100% - 32px); font-size: var(--tf); line-height: 1.05; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   transform: translate(16px, calc(-100% - 30px)); transition: transform 0.6s var(--out); }
 .pgrid .slide .below { transform: translateY(calc(-1.05 * var(--tf) - 14px)); transition: transform 0.6s var(--out); }
