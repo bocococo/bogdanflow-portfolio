@@ -21,7 +21,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#070B24" />
+    <meta name="theme-color" content="#0F0820" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
@@ -38,7 +38,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         d.dataset.theme = t === 'light' ? 'light' : 'dark';
         d.classList.add('js');
         var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute('content', d.dataset.theme === 'light' ? '#EEF1FB' : '#070B24');
+        if (m) m.setAttribute('content', d.dataset.theme === 'light' ? '#F2E8D5' : '#0F0820');
       })();
     </script>
   </head>

@@ -23,7 +23,7 @@ themeBtn?.addEventListener('click', () => {
   const d = document.documentElement, next = d.dataset.theme === 'dark' ? 'light' : 'dark';
   d.dataset.theme = next;
   try { localStorage.setItem('theme', next); } catch { /* private mode */ }
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#EEF1FB' : '#070B24');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#F2E8D5' : '#0F0820');
   refreshPal();
 });
 

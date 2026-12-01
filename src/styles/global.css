@@ -1,12 +1,12 @@
 /* ===== tokens: everything snaps to a 14px layout cell; canvases draw on a 9px pixel ===== */
 :root {
-  /* light theme: blue-white paper, navy ink */
-  --paper: #eef1fb;
+  /* light theme: beige paper, navy ink */
+  --paper: #f2e8d5; /* beige */
   --ink: #0b1446; /* navy (teget) */
   --body: #2b3566;
-  --muted: #7a82ad;
+  --muted: #857c69;
   --line: rgba(11, 20, 70, 0.13);
-  --grid: #e0e5f5;
+  --grid: #e7dbc4;
 
   /* signal palette: navy, Webflow blue, vivid purple, Claude orange, vivid orange. The same in both themes */
   --c1: #1d2f8f; /* navy blue */
@@ -33,13 +33,13 @@
 @media (max-width: 680px) {
   :root { --gutter: 28px; }
 }
-/* dark theme: a navy night, like the sky in the painting */
+/* dark theme: a deep purple night */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #070b24; --ink: #eef0ff; --body: #b9bfe2; --muted: #6f78aa;
-  --line: rgba(238, 240, 255, 0.14); --grid: #0e1538;
-  --inv-bg: #eef0ff; --inv-fg: #070b24;
-  --card-bg: #111a4d; --card-fg: #eef0ff;
+  --paper: #0f0820; --ink: #f2eeff; --body: #c4bce3; --muted: #7c70a6;
+  --line: rgba(242, 238, 255, 0.13); --grid: #1a1033;
+  --inv-bg: #f2eeff; --inv-fg: #0f0820;
+  --card-bg: #1d1242; --card-fg: #f2eeff;
 }
 
 *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
