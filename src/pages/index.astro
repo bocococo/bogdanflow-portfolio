@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import Mark from '../components/Mark.astro';
 import { site, projects, testimonials, allAwards, process, stack } from '../data/site';
 
 const quotes = Object.values(testimonials);
@@ -28,26 +27,10 @@ const ditherSvg = (() => {
 
 <Base>
   <section class="hero" id="hero">
-    <div class="hart" data-art>
-      <p class="plate mono">After Van Gogh · The Starry Night, 1889</p>
-    </div>
-    <div class="hhead">
-      <div class="hgrid">
-        <h1 class="hl" data-frame>
-          <span class="ln"><span>Built to</span></span>
-          <span class="ln"><span>the pixel.</span></span>
-        </h1>
-        <div class="hcol">
-          <p class="hdesc">
-            <span class="ln"><span>Webflow &amp; vibe-code</span></span>
-            <span class="ln"><span>developer for designers</span></span>
-          </p>
-          <div class="hfoot">
-            <Mark />
-            <p class="htag">12 awards across Awwwards, FWA and CSS Design Awards. Based in {site.location}, working worldwide.</p>
-          </div>
-        </div>
-      </div>
+    <div class="hart hart-home" data-art></div>
+    <div class="hhead hmin">
+      <h1 class="hl" data-frame><span class="ln"><span>Built to the pixel.</span></span></h1>
+      <p class="hsub">Webflow and vibe-code developer for designers, with 12 awards across Awwwards, FWA and CSS Design Awards.</p>
     </div>
   </section>
 

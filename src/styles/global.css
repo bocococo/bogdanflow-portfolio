@@ -367,3 +367,13 @@ footer { position: relative; z-index: 2; }
   .pgrid .slide:hover .pxg, .pgrid .slide:focus-visible .pxg { transform: translateY(35%); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .pgrid .slide .t, .pgrid .slide .below, .pgrid .csm .pxg { transition: none; } }
+
+/* ===== home hero: the painting, then one big line and one sentence under it ===== */
+.hhead.hmin { padding: calc(var(--cell) * 1.5) var(--gutter) calc(var(--cell) * 2); }
+.hhead.hmin::after { display: none; }
+.hart.hart-home { height: clamp(300px, 64vh, 720px); }
+@media (max-width: 720px) { .hart.hart-home { height: auto; } }
+.hmin .hl { font-size: calc((100vw - 2 * var(--gutter)) / 6.35); line-height: 0.95; /* the line is ~6.3 font-sizes wide: this fills the width */ letter-spacing: -0.045em; white-space: nowrap; }
+.hmin .hsub { margin-top: calc(var(--cell) * 1); max-width: 46ch; font-size: clamp(16px, 1.5vw, 22px); line-height: 1.4; color: var(--body); animation: stepIn 0.9s steps(6) 0.4s both; }
+@media (min-width: 1100px) { .hmin .hsub { max-width: none; } } /* one line on wide screens */
+@media (prefers-reduced-motion: reduce) { .hmin .hsub { animation: none; } }
