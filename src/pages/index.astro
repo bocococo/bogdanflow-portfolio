@@ -5,21 +5,20 @@ import { site, projects, testimonials, allAwards, process, stack } from '../data
 
 const quotes = Object.values(testimonials);
 
-/* Pixel gradient over the bottom of each project card: page-coloured 9px cells, solid at the bottom and
-   dithering out upwards (Bayer 4x4 plus a little noise), so the media dissolves into the page like the hero. */
+/* Pixel gradient over the bottom of each project card: black pixels (8px squares on the 9px grid), every row
+   full, each row a step more opaque towards the bottom; the gaps between pixels carry a lighter tone of their row. */
 const ditherSvg = (() => {
-  const C = 9, COLS = 32, ROWS = 14, ink = '#0f0820';
-  const bayer = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
-  const rnd = (a: number, b: number) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
-  let rects = '';
+  const C = 9, COLS = 32, ROWS = 14;
+  let rows = '';
   for (let r = 0; r < ROWS; r++) {
-    const fromBottom = ROWS - 1 - r, d = Math.max(0, Math.min(1, 1 - (fromBottom - 2) / (ROWS - 3))) ** 1.4;
-    for (let c = 0; c < COLS; c++) {
-      const th = ((bayer[r % 4][c % 4] + 0.5) / 16) * 0.75 + rnd(c, r) * 0.25;
-      if (d > th) rects += `<rect x="${c * C}" y="${r * C}" width="${C}" height="${C}"/>`;
-    }
+    const k = (r + 1) / ROWS, op = 0.04 + 0.86 * k ** 1.6; /* top row ~0.05, bottom row 0.9 */
+    /* the 1px gaps between pixels get a lighter tone of the same row, so the pixels read without a bright grid */
+    const gap = op * 0.6, cell = 1 - (1 - op) / (1 - gap);
+    let cells = '';
+    for (let c = 0; c < COLS; c++) cells += `<rect x="${c * C}" y="${r * C}" width="${C - 1}" height="${C - 1}"/>`;
+    rows += `<rect x="0" y="${r * C}" width="${COLS * C}" height="${C}" fill-opacity="${gap.toFixed(3)}"/><g fill-opacity="${cell.toFixed(3)}">${cells}</g>`;
   }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${COLS * C}" height="${ROWS * C}" shape-rendering="crispEdges" fill="${ink}">${rects}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${COLS * C}" height="${ROWS * C}" shape-rendering="crispEdges" fill="#000">${rows}</svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 })();
 ---
