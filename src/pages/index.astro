@@ -6,22 +6,32 @@ import { site, projects, testimonials, allAwards, process, stack } from '../data
 const quotes = Object.values(testimonials);
 
 /* Pixel gradient over the bottom of each project card, used as a mask over the page colour: pixels (8px squares
-   on the 9px grid) in full rows, each row a small step more opaque towards the bottom along an ease-in curve, so
-   the media dissolves softly into the page; the lines between pixels fade with them, slightly stronger. */
+   on the 9px grid), solid at the bottom and fading upwards on an ease-in curve. Towards its upper end it breaks up
+   like the hero painting's edge: every column reaches a different height, and loose pixels stick out above the fade.
+   The tile is 64 cells wide (wider than a card), so its repeat doesn't show. */
 const ditherSvg = (() => {
-  const C = 9, COLS = 32, ROWS = 20;
-  let rows = '';
-  for (let r = 0; r < ROWS; r++) {
-    const k = (r + 1) / ROWS, op = 0.98 * k ** 2.1; /* top row ~0, bottom row 0.98 */
-    const line = Math.min(1, op * 1.18 + 0.01);
-    let cells = '', lines = `<rect x="0" y="${r * C + C - 1}" width="${COLS * C}" height="1"/>`;
-    for (let c = 0; c < COLS; c++) {
-      cells += `<rect x="${c * C}" y="${r * C}" width="${C - 1}" height="${C - 1}"/>`;
-      lines += `<rect x="${c * C + C - 1}" y="${r * C}" width="1" height="${C - 1}"/>`;
+  const C = 9, COLS = 64, ROWS = 20;
+  const rnd = (a: number, b: number) => { const n = Math.sin(a * 127.1 + b * 311.7 + 17.3) * 43758.5453; return n - Math.floor(n); };
+  const groups = new Map<string, string>();
+  const add = (op: number, d: string) => { if (op < 0.02) return; const k = Math.min(1, op).toFixed(2); groups.set(k, (groups.get(k) ?? '') + d); };
+  for (let c = 0; c < COLS; c++) {
+    /* a ragged top: neighbouring columns share part of their offset, the rest is random */
+    const reach = 0.1 * Math.sin(c * 0.37 + 1.3) + 0.12 * (rnd(c >> 1, 7) - 0.5) + 0.08 * (rnd(c, 11) - 0.5);
+    for (let r = 0; r < ROWS; r++) {
+      const k = Math.max(0, Math.min(1, (r + 1) / ROWS + reach));
+      let op = 0.98 * k ** 2.1;
+      const loose = Math.max(0, 1 - Math.abs(k - 0.45) / 0.3); /* where the fade is thin, single pixels stand out */
+      const u = rnd(c, r);
+      if (u < loose * 0.22) op = Math.min(0.98, op + 0.35 + 0.4 * rnd(r, c));
+      else if (u > 1 - loose * 0.18) op *= 0.25; /* and a few drop out */
+      const x = c * C, y = r * C;
+      add(op, `M${x} ${y}h8v8h-8z`);
+      add(Math.min(1, op * 1.18 + 0.01), `M${x + 8} ${y}h1v9h-9v-1h8z`); /* the lines right and below the pixel */
     }
-    rows += `<g fill-opacity="${op.toFixed(3)}">${cells}</g><g fill-opacity="${line.toFixed(3)}">${lines}</g>`;
   }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${COLS * C}" height="${ROWS * C}" shape-rendering="crispEdges" fill="#000">${rows}</svg>`;
+  let paths = '';
+  for (const [op, d] of groups) paths += `<path fill-opacity="${op}" d="${d}"/>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${COLS * C}" height="${ROWS * C}" shape-rendering="crispEdges" fill="#000">${paths}</svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 })();
 ---
