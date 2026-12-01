@@ -34,13 +34,6 @@ export function initField() {
   let t = 0, introT = reduce ? 9 : 0, shake = 0, last = 0;
   let mx = -1, my = -1, pmx = -1, pmy = -1, hov = false, lastMove = -9, zone = '', wasStar = false;
   let hoverEl: Element | null = null;
-  /* project cards: the hovered card and how far its pixel field has grown (0..1) */
-  const grid3 = document.querySelector<HTMLElement>('.grid3');
-  let card: HTMLElement | null = null, cardOn = false, cardP = 0, shades: string[] = [];
-  const mixHex = (a: string, b: string, k: number) => {
-    const p = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
-    return '#' + [0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * k).toString(16).padStart(2, '0')).join('');
-  };
   let charging = false, chT0 = 0, chx = 0, chy = 0;
   let idleLine = 0, idleFrom = 0, wasIdle = false;
   let wordUntil = 0;
@@ -171,16 +164,9 @@ export function initField() {
     }, { passive: true });
     document.documentElement.addEventListener('mouseleave', () => { hov = false; pmx = -1; });
     document.querySelectorAll('.csm, .btn:not(.hint), .slide.q').forEach((m) => {
-      if (m.closest('.grid3')) return; /* project cards have their own hover below */
+      if (m.closest('.work')) return; /* project cards have their own hover (projects.ts) */
       m.addEventListener('mouseenter', () => { hoverEl = m; });
       m.addEventListener('mouseleave', () => { if (hoverEl === m) hoverEl = null; });
-    });
-    document.querySelectorAll<HTMLElement>('.grid3 .slide').forEach((el) => {
-      el.addEventListener('mouseenter', () => {
-        if (card !== el) { card = el; cardP = 0; const c = el.dataset.color || PAL.c2; shades = [mixHex(c, PAL.paper, 0.45), mixHex(c, PAL.paper, 0.22), c, c, mixHex(c, '#ffffff', 0.3)]; }
-        cardOn = true;
-      });
-      el.addEventListener('mouseleave', () => { if (card === el) cardOn = false; });
     });
     const inert = 'a,button,input,.track-wrap,.life,.steps';
     addEventListener('pointerdown', (e) => {
@@ -415,34 +401,6 @@ export function initField() {
         };
         for (let c = c0; c <= c1; c++) { edge(c, y0); edge(c, y1); }
         for (let y = y0 + 1; y < y1; y++) { edge(c0, y); edge(c1, y); }
-      }
-    }
-    /* hovered project: pixels in its colour fill the space around the shrunken card, out to the neighbouring cards */
-    if (card && grid3) {
-      cardP = Math.max(0, Math.min(1, cardP + (cardOn ? 1 : -1) / 16));
-      if (cardP <= 0 && !cardOn) card = null;
-      else {
-        const cr = card.getBoundingClientRect(), gs = getComputedStyle(grid3);
-        const gx = parseFloat(gs.columnGap) || 28, gy = parseFloat(gs.rowGap) || 56;
-        const mxC = (cr.left + cr.right) / 2, myC = (cr.top + cr.bottom) / 2, w = card.offsetWidth, h = card.offsetHeight;
-        const L = mxC - w / 2 - gx, R = mxC + w / 2 + gx, T = myC - h / 2 - gy, B = myC + h / 2 + gy; /* up to the neighbours' edges */
-        const iL = cr.left - 4, iR = cr.right + 4, iT = cr.top - 4, iB = cr.bottom + 4; /* the card itself stays clear */
-        const maxd = Math.max(gx, gy) + Math.max(w - cr.width, h - cr.height) / 2;
-        const o = off, base = Math.floor(sy / CELL), p = cardP * cardP * (3 - 2 * cardP);
-        for (let r = Math.floor((T + o) / CELL); r * CELL - o + CELL / 2 < B; r++) {
-          const y = r * CELL - o, cy = y + CELL / 2;
-          if (cy < T || y > H || y + CELL < 0) continue;
-          for (let c = Math.max(0, Math.floor(L / CELL)); c * CELL + CELL / 2 < R && c < cols; c++) {
-            const x = c * CELL, cx = x + CELL / 2;
-            if (cx < L) continue;
-            if (x + s > iL && x < iR && y + s > iT && y < iB) continue;
-            const d = Math.hypot(Math.max(iL - cx, 0, cx - iR), Math.max(iT - cy, 0, cy - iB)) / maxd;
-            const rr = r + base;
-            if (d > p * 1.35 - hash2(c * 1.3, rr * 0.7) * 0.35) continue; /* grows outward from the card, raggedly */
-            ctx!.fillStyle = shades[Math.floor(hash2(c + Math.floor(tick / 2) * 0.37, rr * 1.7) * shades.length)];
-            ctx!.fillRect(x, y, s, s);
-          }
-        }
       }
     }
     if (framed && !touch) drawBadge(framed); /* on phones the badge would sit on the caption under the painting */

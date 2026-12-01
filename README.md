@@ -43,6 +43,7 @@ buttons and tags; change them there; the canvases read the same tokens through `
 | `crumble.ts` | Hovered video crumbles into pixels at the corners. |
 | `flow.ts` | Process visual: Hokusai's Great Wave (`wave-data.ts`) in the site colours. The sea heaves, the cursor parts the pixels, and hovering a step keeps its quarter lit. |
 | `duo.ts` | The two pixel characters. |
+| `projects.ts` | Project grid hover: the other cards pixelate in steps through SVG filters (`#px1`-`#px4` in `Base.astro`). |
 | `life.ts` | Footer: Conway's Game of Life you can draw into. |
 | `buttons.ts` | Pixel flicker on button hover. |
 | `font.ts` | The 3x5 pixel font used by the canvases. |

@@ -3,7 +3,7 @@ import { finePointer, reduced, hash1 } from './util';
 
 export function initCrumble() {
   if (!finePointer() || reduced()) return;
-  const media = [...document.querySelectorAll<HTMLVideoElement | HTMLImageElement>('.csm video, .csm img')].filter((m) => !m.closest('.grid3'));
+  const media = [...document.querySelectorAll<HTMLVideoElement | HTMLImageElement>('.csm video, .csm img')].filter((m) => !m.closest('.work'));
   if (!media.length) return;
   const cv = document.createElement('canvas');
   cv.setAttribute('aria-hidden', 'true');

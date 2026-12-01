@@ -336,16 +336,19 @@ footer { position: relative; z-index: 2; }
 /* headings use the display face, in upper and lower case */
 .hl, .hdesc, .ed h2, .proc h2, .caro h2, .next b, .slide .t, .count b, .quote blockquote, .nf h1 { font-family: var(--display); }
 
-/* ===== work: projects in rows of three, one row under another ===== */
-.work { position: relative; z-index: 2; padding: calc(var(--cell) * 6) var(--gutter) calc(var(--cell) * 7); }
-.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--cell) * 4) 28px; }
-.grid3 .slide { width: auto; }
-@media (hover: hover) and (pointer: fine) { .grid3 a.slide, .grid3 a.slide * { cursor: pointer; } }
-@media (max-width: 1000px) { .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 620px) { .grid3 { grid-template-columns: 1fr; gap: calc(var(--cell) * 3); } .work { padding: calc(var(--cell) * 4) var(--gutter); } }
 
-/* project hover: the card shrinks a little and the field canvas fills the space around it, up to the
-   neighbouring cards, with pixels in the project's colour (field.ts) */
-.grid3 .slide { transform-origin: 50% 50%; transition: transform 0.45s var(--out); }
-@media (hover: hover) and (pointer: fine) { .grid3 .slide:hover { transform: scale(0.92); } }
-@media (prefers-reduced-motion: reduce) { .grid3 .slide { transition: none; } }
+/* ===== work: two per row, staggered; hovering one pixelates the others (projects.ts) ===== */
+.work { position: relative; z-index: 2; padding: calc(var(--cell) * 6) var(--gutter) calc(var(--cell) * 9); }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 5vw; row-gap: calc(var(--cell) * 5); align-items: start; }
+.grid2 .slide { width: var(--w, 100%); margin-top: var(--y, 0); transform-origin: 50% 50%; transition: transform 0.45s var(--out); }
+.grid2 .slide.px1 { filter: url(#px1); } .grid2 .slide.px2 { filter: url(#px2); } .grid2 .slide.px3 { filter: url(#px3); } .grid2 .slide.px4 { filter: url(#px4); }
+@media (hover: hover) and (pointer: fine) {
+  .grid2 a.slide, .grid2 a.slide * { cursor: pointer; }
+  .grid2 .slide:hover { transform: scale(0.96); }
+}
+@media (max-width: 720px) {
+  .grid2 { grid-template-columns: 1fr; row-gap: calc(var(--cell) * 3); }
+  .grid2 .slide { width: 100%; margin-top: 0; justify-self: stretch; }
+  .work { padding: calc(var(--cell) * 4) var(--gutter); }
+}
+@media (prefers-reduced-motion: reduce) { .grid2 .slide { transition: none; } }
