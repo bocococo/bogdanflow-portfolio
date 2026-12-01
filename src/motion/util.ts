@@ -1,5 +1,5 @@
 /* colours come from the CSS tokens in global.css, so the palette is defined in one place */
-export const PAL = { paper: '#061519', grid: '#0c242a', ink: '#f5e6d3', c1: '#14505a', c2: '#146ef5', c3: '#2b9bb0', c4: '#d97757', sig: '#ffffff' };
+export const PAL = { paper: '#070b24', grid: '#0e1538', ink: '#eef0ff', c1: '#1d2f8f', c2: '#146ef5', c3: '#7b5cff', c4: '#d97757', sig: '#ff9a2e' };
 export const RAMP: string[] = [];
 /** Re-reads the colour tokens (call after the theme changes); canvases pick them up on their next frame. */
 export function refreshPal() {

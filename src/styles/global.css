@@ -1,19 +1,19 @@
 /* ===== tokens: everything snaps to a 14px layout cell; canvases draw on a 9px pixel ===== */
 :root {
-  /* the beach seen from above: dry sand is the page, the deep sea is the ink */
-  --paper: #f7e9d8; /* dry sand */
-  --ink: #0e3a42; /* deep sea */
-  --body: #2c4a50;
-  --muted: #8f7b69; /* wet sand */
-  --line: rgba(14, 58, 66, 0.14);
-  --grid: #ecd9c4;
+  /* light theme: blue-white paper, navy ink */
+  --paper: #eef1fb;
+  --ink: #0b1446; /* navy (teget) */
+  --body: #2b3566;
+  --muted: #7a82ad;
+  --line: rgba(11, 20, 70, 0.13);
+  --grid: #e0e5f5;
 
-  /* signal palette: only ever used in pixels, buttons and tags; the same in both themes */
-  --c1: #14505a; /* deep sea */
+  /* signal palette: navy, Webflow blue, vivid purple, Claude orange, vivid orange. The same in both themes */
+  --c1: #1d2f8f; /* navy blue */
   --c2: #146ef5; /* Webflow blue */
-  --c3: #2b9bb0; /* surf */
+  --c3: #7b5cff; /* vivid purple */
   --c4: #d97757; /* Claude orange */
-  --sig: #ffffff; /* foam */
+  --sig: #ff9a2e; /* vivid orange */
 
   /* surfaces that flip with the theme */
   --inv-bg: var(--ink); --inv-fg: #ffffff; /* buttons, slider arrows, hovered rows */
@@ -33,13 +33,13 @@
 @media (max-width: 680px) {
   :root { --gutter: 28px; }
 }
-/* dark theme: the same beach at night. The page is the deep sea, the text is sand */
+/* dark theme: a navy night, like the sky in the painting */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #061519; --ink: #f5e6d3; --body: #b6c3c4; --muted: #6d8288;
-  --line: rgba(245, 230, 211, 0.14); --grid: #0c242a;
-  --inv-bg: #f5e6d3; --inv-fg: #061519;
-  --card-bg: #0b2a31; --card-fg: #f5e6d3;
+  --paper: #070b24; --ink: #eef0ff; --body: #b9bfe2; --muted: #6f78aa;
+  --line: rgba(238, 240, 255, 0.14); --grid: #0e1538;
+  --inv-bg: #eef0ff; --inv-fg: #070b24;
+  --card-bg: #111a4d; --card-fg: #eef0ff;
 }
 
 *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -174,6 +174,8 @@ main { position: relative; z-index: 2; }
 .proc .ph { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--cell) * 2); margin-bottom: calc(var(--cell) * 3); }
 .proc .pd { color: var(--body); font-size: clamp(15px, 1.15vw, 18px); line-height: 1.62; max-width: 46ch; }
 .flow { width: 100%; aspect-ratio: 3 / 1; margin-bottom: clamp(14px, 2.4vh, 26px); }
+/* the whole print fits at 16:9; on phones the upright crop of the sprite is used */
+.flow { aspect-ratio: 16 / 9; }
 @media (max-width: 720px) { .flow { aspect-ratio: 3 / 2; } }
 .flow canvas { width: 100%; height: 100%; display: block; }
 .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
@@ -324,9 +326,19 @@ footer { position: relative; z-index: 2; }
 @media (max-width: 680px) { .theme { left: 12px; bottom: 12px; width: 38px; height: 38px; } }
 
 /* ===== the Starry Night in the process section, with its museum placard ===== */
+/* the whole print fits at 16:9; on phones the upright crop of the sprite is used */
+.flow { aspect-ratio: 16 / 9; }
 @media (max-width: 720px) { .flow { aspect-ratio: 3 / 2; } }
 .flow { position: relative; cursor: crosshair; }
 .plate { color: var(--muted); font-size: 10px; letter-spacing: 0.14em; }
 .plate span { color: var(--c4); }
 .flow .plate { position: absolute; right: 0; bottom: calc(100% + 8px); }
 @media (max-width: 720px) { .flow .plate { position: static; margin: 8px 0 0; } }
+
+/* ===== hero placard for the painting under the header ===== */
+.hero > .plate { position: relative; z-index: 4; display: block; width: fit-content; margin: 14px 0 0 var(--gutter); padding: 6px 10px; background: var(--paper); border: 1px solid var(--line); }
+@media (max-width: 720px) { .hero > .plate { font-size: 9px; padding: 4px 8px; } }
+
+/* the painting fills the whole first screen; the lead paragraph starts below it */
+.intro, .hero.short + .intro { margin-top: 0; }
+@media (max-width: 720px) { .intro, .hero.short + .intro { margin-top: 0; } }

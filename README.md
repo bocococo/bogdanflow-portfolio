@@ -35,11 +35,11 @@ buttons and tags; change them there; the canvases read the same tokens through `
 
 | File | What it does |
 |---|---|
-| `field.ts` | Fixed full-page canvas: an aerial beach under the hero (waves roll in, break and run up the sand; hovering parts the scene around the cursor, like the process visual), cursor heat trail, selection frame + size badge on headlines, idle terminal caret, press-and-hold shockwave, pixel marquee above the CTA, star in the awards section. Type `flow` anywhere. |
+| `field.ts` | Fixed full-page canvas: Van Gogh's Starry Night under the hero, in the site colours (the sky drifts, stars pulse, hovering parts the scene around the cursor), cursor heat trail, selection frame + size badge on headlines, idle terminal caret, press-and-hold shockwave, pixel marquee above the CTA, star in the awards section. Type `flow` anywhere. |
 | `reveal.ts` | Stepped scroll reveals, line-by-line lead paragraph, award count-up. |
 | `carousel.ts` | Drag carousels with momentum, rubber-band ends, arrows, keyboard focus. |
 | `crumble.ts` | Hovered video crumbles into pixels at the corners. |
-| `flow.ts` | Process visual: Van Gogh's Starry Night (`starry-data.ts`) in its own colours. Each step frames a different part of the painting, the cursor parts the pixels, and a click adds a star. |
+| `flow.ts` | Process visual: Hokusai's Great Wave (`wave-data.ts`) in the site colours. The sea heaves, the cursor parts the pixels, and hovering a step keeps its quarter lit. |
 | `duo.ts` | The two pixel characters. |
 | `life.ts` | Footer: Conway's Game of Life you can draw into. |
 | `buttons.ts` | Pixel flicker on button hover. |

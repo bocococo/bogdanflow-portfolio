@@ -1,12 +1,13 @@
 /* The page-wide pixel field: a fixed canvas behind the content.
-   - a beach under the hero, seen from above: the sea, waves breaking and running up the sand, the sand fading into the page;
+   - Van Gogh's Starry Night under the hero (starry-data.ts), drifting and twinkling;
      hovering it parts the scene around the cursor, like the process visual
    - a heat trail that follows the cursor and changes behaviour by context
    - a design-tool selection frame (with live dimensions) around the headline you are near
    - an idle cursor that turns into a terminal caret and types
    - shockwaves on press-and-hold / double click, a pixel marquee above the CTA */
 import { stamp, columns, textCols, GLYPH_W, GLYPH_H } from './font';
-import { PAL, colorOf, hash2, smooth, isDark } from './util';
+import { PAL, colorOf, hash2 } from './util';
+import { STARRY, STARRY_COLORS } from './starry-data';
 
 const CELL = 9;
 const BRUSH = 10;
@@ -23,6 +24,7 @@ export function initField() {
 
   const hero = document.getElementById('hero');
   const hhead = hero?.querySelector<HTMLElement>('.hhead') ?? null;
+  const lead = document.querySelector<HTMLElement>('.intro .lead');
   const gap = document.querySelector<HTMLElement>('.cta .gap');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touch = !matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -277,97 +279,47 @@ export function initField() {
     }
   }
 
-  /* ---------- the beach under the hero: the sea seen from above, breaking on sand ---------- */
-  /* colours taken from the reference photo, pushed a little brighter */
-  const SEA = ['#0f3f48', '#14505a', '#1a6066'], MID = ['#1f6f78', '#26838a'], SHALLOW = ['#2b9bb0', '#46b8cf'];
-  const FOAM = ['#ffffff', '#dcf3fd', '#9ad6f5'], SWASH = ['#86c3d6', '#b4e0ee'];
-  const WET = ['#6a4a39', '#7d5a45', '#93705a'], SAND = ['#c98552', '#dc9a66', '#e9ad7a', '#f5c495'];
-  const SHADE = '#b37848', UMB = '#fff4e6';
-  const T = 6.4; /* seconds per wave; two waves are always on their way in */
-  const frac = (x: number) => x - Math.floor(x);
-  const shore = (u: number) => 0.5 + 0.035 * Math.sin(u * 4.1 + SEED) + 0.016 * Math.sin(u * 11.3 + SEED * 2);
-  const runUp = (u: number, k: number) => 0.055 + 0.035 * (0.5 + 0.5 * Math.sin(u * 5.3 + k * 2.1 + SEED));
-  /* things on the sand: two umbrellas (Claude orange, Webflow blue) and a towel */
-  const ITEMS: { u: number; d: number; kind: 'umb' | 'towel'; col: string }[] = [
-    { u: 0.76, d: 0.215, kind: 'umb', col: '' }, { u: 0.8, d: 0.235, kind: 'towel', col: '' }, { u: 0.21, d: 0.25, kind: 'umb', col: '' },
-  ];
-  let bS = new Float32Array(0), bF = [new Float32Array(0), new Float32Array(0)], bP = [new Float32Array(0), new Float32Array(0)];
-  let isWater = false, night = false;
-  /* hover on the beach: like the process visual, the scene parts around the cursor, leaving a clear hole */
+  /* ---------- the Starry Night under the hero ----------
+     On a wide screen it sits on the right at full height and breaks up into loose pixels on the left;
+     on a tall screen it covers the whole space. The sky drifts, the stars and the moon pulse,
+     the village windows flicker, and the scene parts around the cursor. */
+  const NIGHT = STARRY_COLORS;
   let rep = 0, bTopV = -1e9, bBotV = -1e9;
   const overBeach = () => !touch && hov && mx >= 0 && my >= bTopV && my < bBotV;
-  /* per frame, per column: where the shore is, and where each wave's front has got to */
-  function beachColumns(n: number, tt: number) {
-    if (bS.length !== n) { bS = new Float32Array(n); bF = [new Float32Array(n), new Float32Array(n)]; bP = [new Float32Array(n), new Float32Array(n)]; }
-    for (let c = 0; c < n; c++) {
-      const u = c / n, s = shore(u); bS[c] = s;
-      for (let k = 0; k < 2; k++) {
-        /* the slight lag across the width brings the waves in at an angle, as in the photo */
-        const p = frac(tt / T + k * 0.5 + u * 0.09 + 0.025 * Math.sin(u * 3 + k));
-        bP[k][c] = p;
-        if (p < 0.62) bF[k][c] = 0.03 + (s - 0.06) * Math.pow(p / 0.62, 1.3) + 0.012 * Math.sin(u * 9 + k * 3 + tt * 0.8);
-        else bF[k][c] = s - 0.03 + runUp(u, k) * Math.sin((Math.PI * (p - 0.62)) / 0.38); /* run up the sand, then back */
-      }
-    }
+  let pScale = 1, pX0 = 0, pY0 = 0, pPortrait = false, pRows = 1;
+  function placePainting(n: number, rowsInRegion: number) {
+    pRows = rowsInRegion; pPortrait = n / rowsInRegion < 1.4;
+    pScale = pPortrait ? Math.max(n / STARRY.w, rowsInRegion / STARRY.h) : Math.max(rowsInRegion / STARRY.h, (n * 0.66) / STARRY.w);
+    const pw = STARRY.w * pScale, ph = STARRY.h * pScale;
+    pX0 = pPortrait ? (n - pw) * 0.5 : n - pw; pY0 = (rowsInRegion - ph) * 0.45;
   }
-  function beachAt(c: number, n: number, v: number, dAbs: number, cf: number, tt: number, tick: number): string {
-    const s = bS[c];
-    let col = '';
-    isWater = v < s - 0.03;
-    if (isWater) {
-      const dpt = v / (s - 0.03);
-      const rip = 0.5 + 0.5 * Math.sin(c * 0.55 + dAbs * 0.9 + Math.sin(dAbs * 0.31 - tt * 0.9) * 2.2 - tt * 1.6);
-      if (dpt < 0.5) col = SEA[rip > 0.86 ? 2 : rip < 0.25 ? 0 : 1];
-      else if (dpt < 0.82) col = MID[rip > 0.6 ? 1 : 0];
-      else col = SHALLOW[rip > 0.55 ? 1 : 0];
-      /* lace in the surf: broken, drifting streaks rather than a pattern */
-      if (dpt > 0.5 && Math.sin(c * (0.31 + 0.12 * Math.sin(dAbs * 0.17)) + dAbs * 0.73 - tt * 1.4) > 0.9 && hash2((c >> 2) + tick * 0.05, dAbs >> 1) < 0.4) col = FOAM[2];
-      if (hash2(c + tick * 0.13, dAbs) < 0.005) col = FOAM[1]; /* a glint of sun */
-    } else {
-      /* at night (dark theme) the beach is narrower, so the lead text below sits on the dark page */
-      const d = v - s, k = night ? 0.62 : 1;
-      if (d < 0.17 * k) col = WET[hash2(c, dAbs >> 2) < 0.2 ? 0 : d < 0.08 * k ? 1 : 2]; /* wet sand, with drainage streaks */
-      else if (d < 0.28 * k) col = SAND[d < 0.22 * k ? 0 : 1];
-      else if (d < 0.38 * k) col = SAND[2];
-      else { const f = (d - 0.38 * k) / (0.1 * k); if (f >= 1 || hash2(c + 3.3, dAbs) < f) return ''; col = SAND[3]; } /* dry sand thins out into the page */
-      if (d >= 0.17 * k && hash2(c * 1.7, dAbs * 2.3) < 0.05) col = SAND[Math.max(0, SAND.indexOf(col) - 1)];
-      if (d >= 0.17 * k) {
-        for (const it of ITEMS) {
-          const dx = c - Math.round(it.u * n), dy = Math.round((d - it.d * k) / cf);
-          if (it.kind === 'umb') {
-            const r = Math.hypot(dx, dy);
-            if (r <= 2.3) { const seg = Math.floor(((Math.atan2(dy, dx) + Math.PI) / (2 * Math.PI)) * 6); return seg % 2 ? UMB : it.u > 0.5 ? PAL.c4 : PAL.c2; }
-            if (Math.hypot(dx - 1, dy - 1) <= 2.3) col = SHADE;
-          } else if (dx >= 0 && dx < 2 && dy >= -2 && dy < 2) return dy === 0 ? UMB : PAL.c2;
-        }
-      }
+  function starryAt(c: number, rr: number, dAbs: number, tt: number, tick: number): string {
+    const left = pRows - rr;
+    if (rr < 0 || left <= 0) return '';
+    /* the left edge (wide screens) and the bottom edge break up into loose pixels */
+    if (!pPortrait) {
+      const d = c - pX0, band = 10 + 9 * (0.5 + 0.5 * Math.sin(dAbs * 0.23 + SEED));
+      if (d < 0 || (d < band && hash2(c + 5.5, dAbs * 1.7) < 1 - d / band)) return '';
     }
-    /* the waves */
-    for (let k = 0; k < 2; k++) {
-      const p = bP[k][c], f = bF[k][c];
-      if (p < 0.62) {
-        if (!isWater) continue;
-        const dc = (v - f) / cf, br = smooth((f - 0.2) / 0.16); /* br: how far the wave has broken */
-        if (br < 0.05) { if (dc > -2 && dc < 0.6) col = SHALLOW[0]; continue; } /* still a swell */
-        const ft = 1 + br * 4.5, wl = br * 7;
-        if (dc <= 0.5 && dc > -ft) { if (hash2(c + tick * 0.7, dAbs * 1.3) < 0.92 - (-dc / ft) * 0.35) col = dc > -1.2 ? FOAM[0] : FOAM[1]; }
-        else if (dc <= -ft && dc > -ft - wl) col = hash2(c * 1.3 + tick * 0.4, dAbs) < (1 - (-dc - ft) / wl) * 0.6 ? FOAM[2] : SHALLOW[1];
-      } else {
-        /* the broken wave's whitewater doesn't vanish when it reaches the shore: it thins out over a moment */
-        const q = 1 - (p - 0.62) / 0.24;
-        if (isWater && q > 0) {
-          const dc = (v - (s - 0.03)) / cf, ft = 5.5 * q + 1;
-          if (dc <= 0.5 && dc > -ft && hash2(c + tick * 0.7, dAbs * 1.3) < 0.9 * q + 0.05) col = dc > -1.2 ? FOAM[0] : FOAM[1];
-          else if (dc <= -ft && dc > -ft - 7 * q && hash2(c * 1.3 + tick * 0.4, dAbs) < 0.35 * q) col = FOAM[2];
-        }
-      }
-      if (p >= 0.62 && v >= s - 0.03 && v < f) {
-        const dc = (f - v) / cf;
-        col = dc < 1 ? (hash2(c + tick, dAbs) < 0.75 ? FOAM[0] : FOAM[1]) : hash2(c * 2.1 + tick * 0.3, dAbs) < 0.07 ? FOAM[1] : SWASH[dc < 3 ? 1 : 0];
-        isWater = true;
-      }
+    const edge = 3 + 4 * (0.5 + 0.5 * Math.sin(c * 0.37 + SEED)) + hash2((c >> 1) + 3.3, dAbs >> 2) * 4;
+    if (left < edge && hash2(c + 2.2, dAbs) < 1 - left / edge) return '';
+    let px = (c - pX0) / pScale / STARRY.w, py = (rr - pY0) / pScale / STARRY.h;
+    /* the sky drifts: brush strokes slide along slow crossing waves; the land stays still */
+    const sky = reduce ? 0 : Math.max(0, 1 - py / 0.62);
+    if (sky > 0) {
+      px += (Math.sin(py * 34 + tt * 1.3) * 0.006 + Math.sin(py * 13 - tt * 0.7 + px * 9) * 0.005) * sky;
+      py += Math.cos(px * 27 - tt * 1.1) * 0.005 * sky;
     }
-    return col;
+    const sx = Math.floor(px * STARRY.w), sy = Math.floor(py * STARRY.h);
+    if (sx < 0 || sx >= STARRY.w || sy < 0 || sy >= STARRY.h) return '';
+    let k = STARRY.rows[sy].charCodeAt(sx) - 48;
+    if (!reduce) {
+      if (k === 5) { if (hash2(sx + tick * 0.41, sy * 1.7) < 0.16) k = 4; }       /* stars and moon pulse */
+      else if (k === 4) { if (hash2(sx * 1.3 - tick * 0.29, sy) < 0.05) k = 5; }
+      else if (k === 3) { if (hash2(sx - tick * 0.23, sy * 2.1) < 0.025) k = 4; }
+      else if (k === 9) { if (hash2(sx + tick * 0.7, sy) < 0.3) k = 5; }        /* village windows flicker */
+    }
+    return NIGHT[k];
   }
 
   /* ---------- draw ---------- */
@@ -384,19 +336,19 @@ export function initField() {
     for (let y = -off; y <= H; y += CELL) { ctx!.moveTo(0, y + 0.5); ctx!.lineTo(W, y + 0.5); }
     ctx!.stroke();
 
-    /* the beach fills the hero under the header, in document space */
+    /* the painting fills the hero under the header, and stops above the lead paragraph so the text stays readable */
     const realSy = scrollY, hr = hero?.getBoundingClientRect();
     const heroTop = hr ? hr.top + realSy : 0, heroH = hr ? hr.height : H;
     const top = hhead ? hhead.getBoundingClientRect().bottom + realSy : heroTop + heroH * 0.4;
-    const bh = Math.max(CELL * 8, heroTop + heroH - top), cf = CELL / bh;
+    const leadTop = lead ? lead.getBoundingClientRect().top + realSy - CELL * 2 : heroTop + heroH;
+    const bh = Math.max(CELL * 8, Math.min(heroTop + heroH, leadTop) - top);
     const shift = touch ? realSy : 0; /* on touch the grid is viewport-locked, so offset the field by scroll */
     const beachOn = !!hero && top + bh > realSy;
     const intro = introT / 1.6, s = CELL - 1, tick = Math.floor(t / 110);
     bTopV = top - realSy; bBotV = top + bh - realSy;
     rep += ((overBeach() ? 1 : 0) - rep) * (reduce ? 1 : 0.09);
     const RR = Math.max(120, Math.min(210, H * 0.22));
-    night = isDark();
-    if (beachOn) beachColumns(cols, tt);
+    if (beachOn) placePainting(cols, bh / CELL);
 
     let lastCol = '';
     const r0 = Math.floor(sy / CELL) - 1, r1 = Math.floor((sy + H) / CELL) + 1;
@@ -421,11 +373,11 @@ export function initField() {
               }
             }
           }
-          if (!hole && sc >= 0 && sc < cols && sDoc >= top && sDoc < top + bh) bc = beachAt(sc, cols, (sDoc - top) / bh, Math.floor(sDoc / CELL), cf, tt, tick);
+          if (!hole && sc >= 0 && sc < cols && sDoc >= top && sDoc < top + bh) bc = starryAt(sc, (sDoc - top) / CELL, Math.floor(sDoc / CELL), tt, tick);
         }
         if (bc && hash2(c * 1.7 + 11.3, dAbs * 1.3 + 5.1) >= intro) bc = ''; /* the scene scatters in on load */
         /* the cursor leaves foam on the water and darker, wet marks in the sand */
-        const col = v >= 0.3 && bc ? (isWater ? FOAM[v > 0.62 ? 0 : 1] : WET[v > 0.62 ? 0 : 1]) : colorOf(v) || bc;
+        const col = colorOf(v) || bc;
         if (!col) continue;
         if (col !== lastCol) { ctx!.fillStyle = col; lastCol = col; }
         ctx!.fillRect(c * CELL, vy, s, s);
