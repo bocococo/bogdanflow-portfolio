@@ -27,7 +27,7 @@ export function initDuo() {
     else { rect(sv, 6, 1, PAL.c1, 1, 2); rect(sv, 5, 0, PAL.sig, 3, 1); rect(sv, 0, 6, PAL.c1, 1, 3); rect(sv, 12, 6, PAL.c1, 1, 3); } /* antenna + ears */
 
     const face = document.createElementNS(NS, 'g'); sv.appendChild(face);
-    const ey = 6, eh = kind === 'flow' ? 1 : 2, ink = kind === 'flow' ? '#fff' : PAL.ink;
+    const ey = 6, eh = kind === 'flow' ? 1 : 2, ink = kind === 'flow' ? '#fff' : '#06181c';
     const eyes = [rect(face, 4, ey, ink, 1, eh), rect(face, 8, ey, ink, 1, eh)];
     const mouth = kind === 'flow'
       ? [rect(face, 4, 8, ink), rect(face, 8, 8, ink), rect(face, 5, 9, ink, 3, 1)]

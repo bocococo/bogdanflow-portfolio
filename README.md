@@ -21,6 +21,10 @@ Everything you would normally change lives in one file: `src/data/site.ts`
 - Page copy that is not data (hero, about, section headings) is in `src/pages/index.astro`.
 - The contact block and footer are in `src/layouts/Base.astro`.
 
+## Themes
+
+Dark is the default; the pixel sun/moon button (bottom-left) switches to light and the choice is remembered. A link can force one: `?theme=light` or `?theme=dark`. Both themes are one block of tokens each in `src/styles/global.css` (`:root` and `:root[data-theme='dark']`).
+
 ## Design system
 
 `src/styles/global.css` — tokens at the top. Layout spacing is in multiples of a 14px cell,

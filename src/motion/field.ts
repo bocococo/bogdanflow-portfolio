@@ -5,7 +5,7 @@
    - an idle cursor that turns into a terminal caret and types
    - shockwaves on press-and-hold / double click, a pixel marquee above the CTA */
 import { stamp, columns, textCols, GLYPH_W, GLYPH_H } from './font';
-import { PAL, colorOf, hash2, smooth } from './util';
+import { PAL, colorOf, hash2, smooth, isDark } from './util';
 
 const CELL = 9;
 const BRUSH = 10;
@@ -276,10 +276,11 @@ export function initField() {
   }
 
   /* ---------- the beach under the hero: the sea seen from above, breaking on sand ---------- */
-  const SEA = ['#133a3e', '#1a4448', '#214e54'], MID = ['#235a5d', '#2a686b'], SHALLOW = ['#2f8a85', '#3fa59d'];
-  const FOAM = ['#f6fbfb', '#d8ecf0', '#a9cfe0'], SWASH = ['#9db9be', '#b9d0d2'];
-  const WET = ['#6b5548', '#7a604f', '#8b6d5a'], SAND = ['#b6855f', '#c99269', '#d6ad92', '#e3c3a9'];
-  const SHADE = '#a87b5a', UMB = '#fbeee2';
+  /* colours taken from the reference photo, pushed a little brighter */
+  const SEA = ['#0f3f48', '#14505a', '#1a6066'], MID = ['#1f6f78', '#26838a'], SHALLOW = ['#2b9bb0', '#46b8cf'];
+  const FOAM = ['#ffffff', '#dcf3fd', '#9ad6f5'], SWASH = ['#86c3d6', '#b4e0ee'];
+  const WET = ['#6a4a39', '#7d5a45', '#93705a'], SAND = ['#c98552', '#dc9a66', '#e9ad7a', '#f5c495'];
+  const SHADE = '#b37848', UMB = '#fff4e6';
   const T = 6.4; /* seconds per wave; two waves are always on their way in */
   const frac = (x: number) => x - Math.floor(x);
   const shore = (u: number) => 0.5 + 0.035 * Math.sin(u * 4.1 + SEED) + 0.016 * Math.sin(u * 11.3 + SEED * 2);
@@ -289,7 +290,7 @@ export function initField() {
     { u: 0.76, d: 0.215, kind: 'umb', col: '' }, { u: 0.8, d: 0.235, kind: 'towel', col: '' }, { u: 0.21, d: 0.25, kind: 'umb', col: '' },
   ];
   let bS = new Float32Array(0), bF = [new Float32Array(0), new Float32Array(0)], bP = [new Float32Array(0), new Float32Array(0)];
-  let isWater = false;
+  let isWater = false, night = false;
   /* per frame, per column: where the shore is, and where each wave's front has got to */
   function beachColumns(n: number, tt: number) {
     if (bS.length !== n) { bS = new Float32Array(n); bF = [new Float32Array(n), new Float32Array(n)]; bP = [new Float32Array(n), new Float32Array(n)]; }
@@ -318,15 +319,16 @@ export function initField() {
       if (dpt > 0.5 && Math.sin(c * (0.31 + 0.12 * Math.sin(dAbs * 0.17)) + dAbs * 0.73 - tt * 1.4) > 0.9 && hash2((c >> 2) + tick * 0.05, dAbs >> 1) < 0.4) col = FOAM[2];
       if (hash2(c + tick * 0.13, dAbs) < 0.005) col = FOAM[1]; /* a glint of sun */
     } else {
-      const d = v - s;
-      if (d < 0.17) col = WET[hash2(c, dAbs >> 2) < 0.2 ? 0 : d < 0.08 ? 1 : 2]; /* wet sand, with drainage streaks */
-      else if (d < 0.28) col = SAND[d < 0.22 ? 0 : 1];
-      else if (d < 0.38) col = SAND[2];
-      else { const f = (d - 0.38) / 0.1; if (f >= 1 || hash2(c + 3.3, dAbs) < f) return ''; col = SAND[3]; } /* dry sand thins out into the page */
-      if (d >= 0.17 && hash2(c * 1.7, dAbs * 2.3) < 0.05) col = SAND[Math.max(0, SAND.indexOf(col) - 1)];
-      if (d >= 0.17) {
+      /* at night (dark theme) the beach is narrower, so the lead text below sits on the dark page */
+      const d = v - s, k = night ? 0.62 : 1;
+      if (d < 0.17 * k) col = WET[hash2(c, dAbs >> 2) < 0.2 ? 0 : d < 0.08 * k ? 1 : 2]; /* wet sand, with drainage streaks */
+      else if (d < 0.28 * k) col = SAND[d < 0.22 * k ? 0 : 1];
+      else if (d < 0.38 * k) col = SAND[2];
+      else { const f = (d - 0.38 * k) / (0.1 * k); if (f >= 1 || hash2(c + 3.3, dAbs) < f) return ''; col = SAND[3]; } /* dry sand thins out into the page */
+      if (d >= 0.17 * k && hash2(c * 1.7, dAbs * 2.3) < 0.05) col = SAND[Math.max(0, SAND.indexOf(col) - 1)];
+      if (d >= 0.17 * k) {
         for (const it of ITEMS) {
-          const dx = c - Math.round(it.u * n), dy = Math.round((d - it.d) / cf);
+          const dx = c - Math.round(it.u * n), dy = Math.round((d - it.d * k) / cf);
           if (it.kind === 'umb') {
             const r = Math.hypot(dx, dy);
             if (r <= 2.3) { const seg = Math.floor(((Math.atan2(dy, dx) + Math.PI) / (2 * Math.PI)) * 6); return seg % 2 ? UMB : it.u > 0.5 ? PAL.c4 : PAL.c2; }
@@ -385,6 +387,7 @@ export function initField() {
     const shift = touch ? realSy : 0; /* on touch the grid is viewport-locked, so offset the field by scroll */
     const beachOn = !!hero && top + bh > realSy;
     const intro = introT / 1.6, s = CELL - 1, tick = Math.floor(t / 110);
+    night = isDark();
     if (beachOn) beachColumns(cols, tt);
 
     let lastCol = '';

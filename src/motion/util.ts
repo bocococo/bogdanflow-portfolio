@@ -1,11 +1,14 @@
 /* colours come from the CSS tokens in global.css, so the palette is defined in one place */
-const css = getComputedStyle(document.documentElement);
-const tok = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
-export const PAL = {
-  paper: tok('--paper', '#f3e6d8'), grid: tok('--grid', '#e9d8c5'), ink: tok('--ink', '#10363a'),
-  c1: tok('--c1', '#1a4448'), c2: tok('--c2', '#146ef5'), c3: tok('--c3', '#2f9a92'), c4: tok('--c4', '#d97757'), sig: tok('--sig', '#ffffff'),
-};
-export const RAMP = [PAL.c1, PAL.c2, PAL.c3, PAL.c4, PAL.sig];
+export const PAL = { paper: '#061519', grid: '#0c242a', ink: '#f5e6d3', c1: '#14505a', c2: '#146ef5', c3: '#2b9bb0', c4: '#d97757', sig: '#ffffff' };
+export const RAMP: string[] = [];
+/** Re-reads the colour tokens (call after the theme changes); canvases pick them up on their next frame. */
+export function refreshPal() {
+  const css = getComputedStyle(document.documentElement);
+  for (const k of Object.keys(PAL) as (keyof typeof PAL)[]) PAL[k] = css.getPropertyValue(`--${k}`).trim() || PAL[k];
+  RAMP.splice(0, RAMP.length, PAL.c1, PAL.c2, PAL.c3, PAL.c4, PAL.sig);
+}
+refreshPal();
+export const isDark = () => document.documentElement.dataset.theme === 'dark';
 
 /** Heat value -> one of five flat colours (nothing below 0.30). */
 export function colorOf(v: number): string {
