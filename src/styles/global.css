@@ -374,6 +374,7 @@ footer { position: relative; z-index: 2; }
 .hhead.hmin::after { display: none; }
 .hart.hart-home { height: clamp(300px, 64vh, 720px); }
 .hmin .hl { font-size: var(--hfs); line-height: 0.95; letter-spacing: -0.045em; white-space: nowrap; margin-left: -0.04em; }
-.hmin .hsub { margin-top: calc(var(--cell) * 1.5); max-width: 56ch; font-size: clamp(12.5px, 0.9vw, 14px); font-weight: 300; line-height: 1.6; color: var(--body); animation: stepIn 0.9s steps(6) 0.4s both; }
+.hmin .hsub { margin-top: max(8px, calc(var(--hfs) * 0.04)); /* close under the title */ max-width: 57ch; font-size: clamp(15px, 1.15vw, 18px); font-weight: 300; line-height: 1.55; color: var(--body); animation: stepIn 0.9s steps(6) 0.4s both; }
 @media (max-width: 720px) { .hart.hart-home { height: auto; } }
-@media (prefers-reduced-motion: reduce) { .hmin .hsub { animation: none; } }
+.hmin .hbtn { margin-top: calc(var(--cell) * 2); animation: stepIn 0.9s steps(6) 0.55s both; }
+@media (prefers-reduced-motion: reduce) { .hmin .hsub, .hmin .hbtn { animation: none; } }
