@@ -24,6 +24,7 @@
   --gutter: 56px;
   --maxw: 1176px;
   --sans: 'Geist Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --display: var(--sans); /* the heading face: point this at Archia once its files are in public/fonts */
   --mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --out: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -60,7 +61,7 @@ main { position: relative; z-index: 2; }
 .hhead::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--line); transform-origin: left; transform: scaleX(0); animation: growX 0.9s var(--out) 0.5s both; }
 .hgrid { max-width: var(--maxw); margin: 0 auto; padding: calc(var(--cell) * 2) 0 calc(var(--cell) * 2 + 2px); display: grid; grid-template-columns: 1fr; gap: calc(var(--cell) * 3); align-items: stretch; }
 @media (min-width: 900px) { .hgrid { grid-template-columns: 1.6fr 1fr; } }
-.hl { align-self: start; font-weight: 400; text-transform: uppercase; font-size: clamp(34px, 5.4vw, 86px); line-height: 0.92; letter-spacing: -0.045em; }
+.hl { align-self: start; font-weight: 400; font-size: clamp(36px, 5.8vw, 92px); line-height: 0.95; letter-spacing: -0.04em; }
 .ln { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
 .ln > span { display: block; }
 .hhead .ln > span { transform: translateY(115%); animation: lineUp 0.95s steps(6) both; }
@@ -79,7 +80,7 @@ main { position: relative; z-index: 2; }
   .hcol { padding-left: calc(var(--cell) * 3); }
   .hcol::before { content: ''; position: absolute; left: 0; top: calc(var(--cell) * -2); bottom: calc(var(--cell) * -2); width: 1px; background: var(--line); transform-origin: top; transform: scaleY(0); animation: growY 0.85s var(--out) 0.42s both; }
 }
-.hdesc { font-weight: 400; text-transform: uppercase; font-size: clamp(13px, 1.45vw, 20px); line-height: 1.18; letter-spacing: -0.01em; }
+.hdesc { font-weight: 400; font-size: clamp(14px, 1.5vw, 21px); line-height: 1.2; letter-spacing: -0.01em; }
 .hdesc .ln > span { text-align: justify; text-align-last: justify; }
 .hfoot { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; perspective: 900px; }
 .htag { font-size: 13px; line-height: 1.45; max-width: 36ch; text-align: right; }
@@ -254,7 +255,7 @@ main { position: relative; z-index: 2; }
 .quote .attr { margin-top: 26px; color: color-mix(in srgb, var(--card-fg) 50%, transparent); }
 .next { position: relative; z-index: 2; padding: calc(var(--cell) * 6) var(--gutter) 0; }
 .next a { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; text-decoration: none; border-top: 1px solid var(--line); padding-top: calc(var(--cell) * 2); }
-.next b { font-size: clamp(38px, 8vw, 120px); line-height: 0.95; letter-spacing: -0.05em; font-weight: 400; text-transform: uppercase; }
+.next b { font-size: clamp(38px, 8vw, 120px); line-height: 0.95; letter-spacing: -0.045em; font-weight: 400; }
 .next a:hover b { color: var(--c4); }
 
 /* ===== cta + footer ===== */
@@ -334,3 +335,6 @@ footer { position: relative; z-index: 2; }
 .intro, .hero.short + .intro { margin-top: 0; }
 @media (max-width: 720px) { .intro, .hero.short + .intro { margin-top: 0; } }
 .hart + .hhead .hgrid { padding-top: calc(var(--cell) * 3); } /* room for the caption under the painting */
+
+/* headings use the display face, in upper and lower case */
+.hl, .hdesc, .ed h2, .proc h2, .caro h2, .next b, .slide .t, .count b, .quote blockquote { font-family: var(--display); }
