@@ -322,8 +322,8 @@ footer { position: relative; z-index: 2; }
 
 /* ===== hero: the painting runs full width across the top, the title sits below it ===== */
 .hero, .hero.short { min-height: 0; }
-.hart { position: relative; height: clamp(300px, 54vh, 620px); }
-.hero.short .hart { height: clamp(240px, 42vh, 480px); }
+.hart { position: relative; height: clamp(340px, 70vh, 780px); }
+.hero.short .hart { height: clamp(280px, 56vh, 600px); }
 .hart > .plate { position: absolute; z-index: 4; left: 50%; transform: translateX(-50%); white-space: nowrap; bottom: 12px; padding: 6px 10px; background: var(--paper); border: 1px solid var(--line); }
 @media (max-width: 720px) {
   .hart, .hero.short .hart { height: auto; aspect-ratio: 800 / 642; } /* phones: the whole painting at full width */

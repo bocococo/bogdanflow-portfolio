@@ -288,12 +288,12 @@ export function initField() {
   let pScale = 1, pX0 = 0, pY0 = 0, pRows = 1, pC0 = 0, pC1 = 0, pW = 0, pFade = false;
   /* full width, cover-fitted; the crop keeps the moon and the top of the village */
   /* c0, n: the painting box's first column and width, in cells. The painting (with its synthesized sides) is
-     scaled so at most 12% of its height is cropped, and never so large that the original painting is cut at the
+     scaled so at most 18% of its height is cropped, and never so large that the original painting is cut at the
      sides; it is centred on the original. If the extended picture is still narrower than the box, its outer
      edges break up into loose pixels. */
   function placePainting(c0: number, n: number, rowsInRegion: number) {
     pRows = rowsInRegion; pC0 = c0; pC1 = c0 + n;
-    pScale = Math.min(rowsInRegion / (STARRY.h * 0.88), n / STARRY.w0);
+    pScale = Math.min(rowsInRegion / (STARRY.h * 0.82), n / STARRY.w0);
     const pw = STARRY.w * pScale, ph = STARRY.h * pScale;
     pW = pw; pFade = pw < n - 2;
     pX0 = c0 + n / 2 - (STARRY.x0 + STARRY.w0 / 2) * pScale; pY0 = (rowsInRegion - ph) * (ph > rowsInRegion ? 0.35 : 0.5);
