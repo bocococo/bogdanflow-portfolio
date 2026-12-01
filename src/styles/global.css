@@ -56,7 +56,7 @@ main { position: relative; z-index: 2; }
 /* ===== hero ===== */
 .hero { position: relative; min-height: 100vh; min-height: 100svh; z-index: 1; }
 .hero.short { min-height: 62vh; }
-.hhead { position: relative; z-index: 5; background: var(--paper); padding: 0 var(--gutter); }
+.hhead { position: relative; z-index: 5; background: transparent; padding: 0 var(--gutter); } /* the pixel grid shows through */
 .hhead::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--line); transform-origin: left; transform: scaleX(0); animation: growX 0.9s var(--out) 0.5s both; }
 .hgrid { max-width: var(--maxw); margin: 0 auto; padding: calc(var(--cell) * 2) 0 calc(var(--cell) * 2 + 2px); display: grid; grid-template-columns: 1fr; gap: calc(var(--cell) * 3); align-items: stretch; }
 @media (min-width: 900px) { .hgrid { grid-template-columns: 1.6fr 1fr; } }
@@ -269,7 +269,7 @@ footer { position: relative; z-index: 2; }
 .life canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .life .hint { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; transition: opacity 0.35s, transform 0.35s; }
 .life.drawn .hint { opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(0.86); }
-.fbar { position: relative; z-index: 3; background: var(--paper); border-top: 1px solid var(--line); padding: 14px var(--gutter); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; color: var(--muted); font-size: 10px; }
+.fbar { position: relative; z-index: 3; background: transparent; border-top: 1px solid var(--line); padding: 14px var(--gutter); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; color: var(--muted); font-size: 10px; }
 .fbar a { text-decoration: none; }
 .fbar a:hover { color: var(--ink); }
 .fbar nav { display: flex; gap: 20px; flex-wrap: wrap; }
