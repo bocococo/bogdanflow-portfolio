@@ -43,7 +43,7 @@ const quotes = Object.values(testimonials);
     <div class="wrap grid3">
         {
           projects.map((p) => (
-            <a class="slide reveal" href={`/work/${p.slug}/`}>
+            <a class="slide reveal" href={`/work/${p.slug}/`} data-color={p.color}>
               <div class="csm">
                 <video src={`/media/${p.slug}/card.mp4`} poster={`/media/${p.slug}/card.webp`} autoplay loop muted playsinline preload="none" />
                 <span class="reveal-cta" aria-hidden="true" />

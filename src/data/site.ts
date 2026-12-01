@@ -22,6 +22,7 @@ export type Project = {
   client: string;
   design?: string;
   card: string;
+  color: string; /* the project's colour: the pixel field around its card on hover */
   intro: string;
   body: { h: string; p: string[] }[];
   clips: number;
@@ -32,6 +33,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: 'modden',
+    color: '#b98cff',
     no: '01',
     name: 'MØDDEN',
     domain: 'modden.co',
@@ -71,6 +73,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'muko',
+    color: '#d97757',
     no: '02',
     name: 'Muko',
     domain: 'muko.agency',
@@ -105,6 +108,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'dima-plotnikov',
+    color: '#146ef5',
     no: '03',
     name: 'Dima Plotnikov',
     domain: 'dima-plotnikov.com',
@@ -141,6 +145,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'helio-production',
+    color: '#ff9a2e',
     no: '04',
     name: 'Hélio Production',
     domain: 'helioproduction.fr',
@@ -170,6 +175,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'agro-drony',
+    color: '#3fbf8f',
     no: '05',
     name: 'Agro Drony',
     domain: 'agro-drony.sk',
@@ -198,6 +204,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'oggo',
+    color: '#ef5b5b',
     no: '06',
     name: 'OGGO',
     domain: 'oggo.ch',

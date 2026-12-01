@@ -10,7 +10,10 @@ export function initReveal() {
     /* stagger siblings so the headline leads and the content follows */
     let i = 0, s = el.previousElementSibling;
     while (s) { if (s.classList.contains('reveal')) i++; s = s.previousElementSibling; }
-    if (i) el.style.transitionDelay = `${i * 0.12}s`;
+    if (i) {
+      el.style.transitionDelay = `${i * 0.12}s`;
+      el.addEventListener('transitionend', () => { el.style.transitionDelay = ''; }, { once: true });
+    }
     io.observe(el);
   });
 
