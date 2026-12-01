@@ -2,12 +2,12 @@
 :root {
   /* one theme: a deep purple night */
   color-scheme: dark;
-  --paper: #0f0820;
+  --paper: #07040f;
   --ink: #f2eeff;
   --body: #c4bce3;
   --muted: #7c70a6;
   --line: rgba(242, 238, 255, 0.13);
-  --grid: #1a1033;
+  --grid: #120b23;
 
   /* signal palette: navy, Webflow blue, vivid purple, Claude orange, vivid orange */
   --c1: #1d2f8f; /* navy blue */
@@ -17,8 +17,8 @@
   --sig: #ff9a2e; /* vivid orange */
 
   /* light surfaces on the dark page */
-  --inv-bg: #f2eeff; --inv-fg: #0f0820; /* buttons, slider arrows, hovered rows */
-  --card-bg: #1d1242; --card-fg: #f2eeff; /* quote cards */
+  --inv-bg: #f2eeff; --inv-fg: #07040f; /* buttons, slider arrows, hovered rows */
+  --card-bg: #150d33; --card-fg: #f2eeff; /* quote cards */
 
   --cell: 14px;
   --gutter: clamp(16px, 1.8vw, 28px); /* a slim side padding; the content runs the full width */
@@ -354,7 +354,8 @@ footer { position: relative; z-index: 2; }
 /* ===== project card: the name sits inside the media over a pixel gradient; on hover
    the gradient fades away and the name slides below the media, pushing the meta row down ===== */
 .pgrid .slide { position: relative; z-index: 1; --tf: clamp(26px, 2.6vw, 40px); }
-.pgrid .csm .pxg { position: absolute; left: 0; right: 0; bottom: 0; height: 126px; z-index: 1; pointer-events: none; background: var(--pxg) repeat-x left bottom / 288px 126px; transition: transform 0.6s var(--out), opacity 0.5s ease; }
+.pgrid .csm .pxg { position: absolute; left: 0; right: 0; bottom: 0; height: 180px; z-index: 1; pointer-events: none; background: var(--paper);
+  -webkit-mask: var(--pxg) repeat-x left bottom / 288px 180px; mask: var(--pxg) repeat-x left bottom / 288px 180px; transition: transform 0.6s var(--out), opacity 0.5s ease; }
 .pgrid .slide .t { position: relative; z-index: 2; margin: 14px 0 0; max-width: calc(100% - 32px); font-size: var(--tf); line-height: 1.05; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   transform: translate(16px, calc(-100% - 30px)); transition: transform 0.6s var(--out); }
 .pgrid .slide .below { transform: translateY(calc(-1.05 * var(--tf) - 14px)); transition: transform 0.6s var(--out); }
