@@ -25,13 +25,13 @@ Everything you would normally change lives in one file: `src/data/site.ts`
 
 `src/styles/global.css` — tokens at the top. Layout spacing is in multiples of a 14px cell,
 canvases draw on a 9px pixel. The five signal colours (`--c1` … `--sig`) are only used in pixels,
-buttons and tags; change them there and in `src/motion/util.ts` (`PAL`).
+buttons and tags; change them there; the canvases read the same tokens through `PAL` in `src/motion/util.ts`.
 
 ## Motion modules (`src/motion`)
 
 | File | What it does |
 |---|---|
-| `field.ts` | Fixed full-page canvas: ambient pixel field under the hero, cursor heat trail, selection frame + size badge on headlines, idle terminal caret, press-and-hold shockwave, pixel marquee above the CTA, star in the awards section. Type `flow` anywhere. |
+| `field.ts` | Fixed full-page canvas: an aerial beach under the hero (waves roll in, break and run up the sand; the cursor leaves foam on the water and wet marks in the sand), cursor heat trail, selection frame + size badge on headlines, idle terminal caret, press-and-hold shockwave, pixel marquee above the CTA, star in the awards section. Type `flow` anywhere. |
 | `reveal.ts` | Stepped scroll reveals, line-by-line lead paragraph, award count-up. |
 | `carousel.ts` | Drag carousels with momentum, rubber-band ends, arrows, keyboard focus. |
 | `crumble.ts` | Hovered video crumbles into pixels at the corners. |

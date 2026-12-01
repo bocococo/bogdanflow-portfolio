@@ -1,11 +1,11 @@
 /* The page-wide pixel field: a fixed canvas behind the content.
-   - an ambient colour field under the hero that fades out raggedly down the page
+   - a beach under the hero, seen from above: the sea, waves breaking and running up the sand, the sand fading into the page
    - a heat trail that follows the cursor and changes behaviour by context
    - a design-tool selection frame (with live dimensions) around the headline you are near
    - an idle cursor that turns into a terminal caret and types
    - shockwaves on press-and-hold / double click, a pixel marquee above the CTA */
 import { stamp, columns, textCols, GLYPH_W, GLYPH_H } from './font';
-import { PAL, colorOf, hash2 } from './util';
+import { PAL, colorOf, hash2, smooth } from './util';
 
 const CELL = 9;
 const BRUSH = 10;
@@ -275,16 +275,93 @@ export function initField() {
     }
   }
 
-  /* ---------- ambient field ---------- */
-  function ambient(nx: number, ny: number, tt: number) {
-    const wx = nx + 0.06 * Math.sin(ny * 4.3 + tt * 0.45 + SEED), wy = ny + 0.06 * Math.cos(nx * 3.9 - tt * 0.35 + SEED * 0.5);
-    const v = Math.sin(wx * 4.8 + SEED * 1.1 + tt * 0.27) * Math.cos(wy * 5.3 - SEED * 0.6 + tt * 0.19)
-      + Math.sin((wx * 1.9 - wy * 1.3) * 3.7 + SEED + tt * 0.14)
-      + 0.45 * Math.sin(wy * 8.2 + wx * 2.6 + SEED * 1.9)
-      + 0.25 * Math.sin(wx * 12.4 - SEED * 1.3 - tt * 0.1);
-    return 0.5 + 0.5 * (v / 2.4);
+  /* ---------- the beach under the hero: the sea seen from above, breaking on sand ---------- */
+  const SEA = ['#133a3e', '#1a4448', '#214e54'], MID = ['#235a5d', '#2a686b'], SHALLOW = ['#2f8a85', '#3fa59d'];
+  const FOAM = ['#f6fbfb', '#d8ecf0', '#a9cfe0'], SWASH = ['#9db9be', '#b9d0d2'];
+  const WET = ['#6b5548', '#7a604f', '#8b6d5a'], SAND = ['#b6855f', '#c99269', '#d6ad92', '#e3c3a9'];
+  const SHADE = '#a87b5a', UMB = '#fbeee2';
+  const T = 6.4; /* seconds per wave; two waves are always on their way in */
+  const frac = (x: number) => x - Math.floor(x);
+  const shore = (u: number) => 0.5 + 0.035 * Math.sin(u * 4.1 + SEED) + 0.016 * Math.sin(u * 11.3 + SEED * 2);
+  const runUp = (u: number, k: number) => 0.055 + 0.035 * (0.5 + 0.5 * Math.sin(u * 5.3 + k * 2.1 + SEED));
+  /* things on the sand: two umbrellas (Claude orange, Webflow blue) and a towel */
+  const ITEMS: { u: number; d: number; kind: 'umb' | 'towel'; col: string }[] = [
+    { u: 0.76, d: 0.215, kind: 'umb', col: '' }, { u: 0.8, d: 0.235, kind: 'towel', col: '' }, { u: 0.21, d: 0.25, kind: 'umb', col: '' },
+  ];
+  let bS = new Float32Array(0), bF = [new Float32Array(0), new Float32Array(0)], bP = [new Float32Array(0), new Float32Array(0)];
+  let isWater = false;
+  /* per frame, per column: where the shore is, and where each wave's front has got to */
+  function beachColumns(n: number, tt: number) {
+    if (bS.length !== n) { bS = new Float32Array(n); bF = [new Float32Array(n), new Float32Array(n)]; bP = [new Float32Array(n), new Float32Array(n)]; }
+    for (let c = 0; c < n; c++) {
+      const u = c / n, s = shore(u); bS[c] = s;
+      for (let k = 0; k < 2; k++) {
+        /* the slight lag across the width brings the waves in at an angle, as in the photo */
+        const p = frac(tt / T + k * 0.5 + u * 0.09 + 0.025 * Math.sin(u * 3 + k));
+        bP[k][c] = p;
+        if (p < 0.62) bF[k][c] = 0.03 + (s - 0.06) * Math.pow(p / 0.62, 1.3) + 0.012 * Math.sin(u * 9 + k * 3 + tt * 0.8);
+        else bF[k][c] = s - 0.03 + runUp(u, k) * Math.sin((Math.PI * (p - 0.62)) / 0.38); /* run up the sand, then back */
+      }
+    }
   }
-  const islands = (nx: number, ny: number, tt: number) => 0.5 + 0.5 * Math.sin(nx * 2.3 + tt * 0.11 + SEED * 0.7) * Math.cos(ny * 1.7 - tt * 0.08 + SEED * 0.3);
+  function beachAt(c: number, n: number, v: number, dAbs: number, cf: number, tt: number, tick: number): string {
+    const s = bS[c];
+    let col = '';
+    isWater = v < s - 0.03;
+    if (isWater) {
+      const dpt = v / (s - 0.03);
+      const rip = 0.5 + 0.5 * Math.sin(c * 0.55 + dAbs * 0.9 + Math.sin(dAbs * 0.31 - tt * 0.9) * 2.2 - tt * 1.6);
+      if (dpt < 0.5) col = SEA[rip > 0.86 ? 2 : rip < 0.25 ? 0 : 1];
+      else if (dpt < 0.82) col = MID[rip > 0.6 ? 1 : 0];
+      else col = SHALLOW[rip > 0.55 ? 1 : 0];
+      /* lace in the surf: broken, drifting streaks rather than a pattern */
+      if (dpt > 0.5 && Math.sin(c * (0.31 + 0.12 * Math.sin(dAbs * 0.17)) + dAbs * 0.73 - tt * 1.4) > 0.9 && hash2((c >> 2) + tick * 0.05, dAbs >> 1) < 0.4) col = FOAM[2];
+      if (hash2(c + tick * 0.13, dAbs) < 0.005) col = FOAM[1]; /* a glint of sun */
+    } else {
+      const d = v - s;
+      if (d < 0.17) col = WET[hash2(c, dAbs >> 2) < 0.2 ? 0 : d < 0.08 ? 1 : 2]; /* wet sand, with drainage streaks */
+      else if (d < 0.28) col = SAND[d < 0.22 ? 0 : 1];
+      else if (d < 0.38) col = SAND[2];
+      else { const f = (d - 0.38) / 0.1; if (f >= 1 || hash2(c + 3.3, dAbs) < f) return ''; col = SAND[3]; } /* dry sand thins out into the page */
+      if (d >= 0.17 && hash2(c * 1.7, dAbs * 2.3) < 0.05) col = SAND[Math.max(0, SAND.indexOf(col) - 1)];
+      if (d >= 0.17) {
+        for (const it of ITEMS) {
+          const dx = c - Math.round(it.u * n), dy = Math.round((d - it.d) / cf);
+          if (it.kind === 'umb') {
+            const r = Math.hypot(dx, dy);
+            if (r <= 2.3) { const seg = Math.floor(((Math.atan2(dy, dx) + Math.PI) / (2 * Math.PI)) * 6); return seg % 2 ? UMB : it.u > 0.5 ? PAL.c4 : PAL.c2; }
+            if (Math.hypot(dx - 1, dy - 1) <= 2.3) col = SHADE;
+          } else if (dx >= 0 && dx < 2 && dy >= -2 && dy < 2) return dy === 0 ? UMB : PAL.c2;
+        }
+      }
+    }
+    /* the waves */
+    for (let k = 0; k < 2; k++) {
+      const p = bP[k][c], f = bF[k][c];
+      if (p < 0.62) {
+        if (!isWater) continue;
+        const dc = (v - f) / cf, br = smooth((f - 0.2) / 0.16); /* br: how far the wave has broken */
+        if (br < 0.05) { if (dc > -2 && dc < 0.6) col = SHALLOW[0]; continue; } /* still a swell */
+        const ft = 1 + br * 4.5, wl = br * 7;
+        if (dc <= 0.5 && dc > -ft) { if (hash2(c + tick * 0.7, dAbs * 1.3) < 0.92 - (-dc / ft) * 0.35) col = dc > -1.2 ? FOAM[0] : FOAM[1]; }
+        else if (dc <= -ft && dc > -ft - wl) col = hash2(c * 1.3 + tick * 0.4, dAbs) < (1 - (-dc - ft) / wl) * 0.6 ? FOAM[2] : SHALLOW[1];
+      } else {
+        /* the broken wave's whitewater doesn't vanish when it reaches the shore: it thins out over a moment */
+        const q = 1 - (p - 0.62) / 0.24;
+        if (isWater && q > 0) {
+          const dc = (v - (s - 0.03)) / cf, ft = 5.5 * q + 1;
+          if (dc <= 0.5 && dc > -ft && hash2(c + tick * 0.7, dAbs * 1.3) < 0.9 * q + 0.05) col = dc > -1.2 ? FOAM[0] : FOAM[1];
+          else if (dc <= -ft && dc > -ft - 7 * q && hash2(c * 1.3 + tick * 0.4, dAbs) < 0.35 * q) col = FOAM[2];
+        }
+      }
+      if (p >= 0.62 && v >= s - 0.03 && v < f) {
+        const dc = (f - v) / cf;
+        col = dc < 1 ? (hash2(c + tick, dAbs) < 0.75 ? FOAM[0] : FOAM[1]) : hash2(c * 2.1 + tick * 0.3, dAbs) < 0.07 ? FOAM[1] : SWASH[dc < 3 ? 1 : 0];
+        isWater = true;
+      }
+    }
+    return col;
+  }
 
   /* ---------- draw ---------- */
   function draw(ns: number) {
@@ -300,34 +377,29 @@ export function initField() {
     for (let y = -off; y <= H; y += CELL) { ctx!.moveTo(0, y + 0.5); ctx!.lineTo(W, y + 0.5); }
     ctx!.stroke();
 
-    /* where the ambient field lives, in document space */
+    /* the beach fills the hero under the header, in document space */
     const realSy = scrollY, hr = hero?.getBoundingClientRect();
     const heroTop = hr ? hr.top + realSy : 0, heroH = hr ? hr.height : H;
-    const top = hhead ? hhead.getBoundingClientRect().bottom + realSy : heroTop + heroH * 0.66;
-    const end = hhead ? top + (heroTop + heroH - top) * 0.46 : heroTop + heroH * 0.98;
-    const fade = Math.max(1, heroH * 0.2);
+    const top = hhead ? hhead.getBoundingClientRect().bottom + realSy : heroTop + heroH * 0.4;
+    const bh = Math.max(CELL * 8, heroTop + heroH - top), cf = CELL / bh;
     const shift = touch ? realSy : 0; /* on touch the grid is viewport-locked, so offset the field by scroll */
-    const ambientOn = hero && end + fade + H * 0.2 > realSy;
-    const intro = introT / 1.6, s = CELL - 1;
+    const beachOn = !!hero && top + bh > realSy;
+    const intro = introT / 1.6, s = CELL - 1, tick = Math.floor(t / 110);
+    if (beachOn) beachColumns(cols, tt);
 
     let lastCol = '';
     const r0 = Math.floor(sy / CELL) - 1, r1 = Math.floor((sy + H) / CELL) + 1;
     for (let dr = r0; dr <= r1; dr++) {
       const vy = dr * CELL - sy, vr = Math.floor((vy + CELL * 0.5) / CELL), inRow = vr >= 0 && vr < rows;
-      const docY = dr * CELL + shift, ny = docY / H, rowAmbient = ambientOn && docY >= top - CELL;
-      if (!inRow && !rowAmbient) continue;
-      const dAbs = Math.floor(docY / CELL);
+      const docY = dr * CELL + shift, rowBeach = beachOn && docY >= top && docY < top + bh;
+      if (!inRow && !rowBeach) continue;
+      const dAbs = Math.floor(docY / CELL), bv = (docY - top) / bh;
       for (let c = 0; c < cols; c++) {
-        let v = inRow ? heat[vr * cols + c] * 0.92 : 0;
-        if (rowAmbient) {
-          const rag = (0.5 + 0.5 * Math.sin(c * 0.37 + SEED)) * H * 0.1 + hash2((c >> 1) + 3.3, dAbs >> 2) * H * 0.09;
-          const th = docY + rag <= end ? 0 : Math.min(1, (docY + rag - end) / fade);
-          const nx = (c * CELL) / W;
-          if (islands(nx, ny, tt) > th && hash2(c * 1.7 + 11.3, dAbs * 1.3 + 5.1) < intro) {
-            v += ambient(nx, ny, tt) + (hash2(c, dAbs) - 0.5) * 0.12 + Math.sin(c * 0.6 + dAbs * 0.8 + tt * 1.7) * 0.045;
-          }
-        }
-        const col = colorOf(v);
+        const v = inRow ? heat[vr * cols + c] * 0.92 : 0;
+        let bc = rowBeach ? beachAt(c, cols, bv, dAbs, cf, tt, tick) : '';
+        if (bc && hash2(c * 1.7 + 11.3, dAbs * 1.3 + 5.1) >= intro) bc = ''; /* the scene scatters in on load */
+        /* the cursor leaves foam on the water and darker, wet marks in the sand */
+        const col = v >= 0.3 && bc ? (isWater ? FOAM[v > 0.62 ? 0 : 1] : WET[v > 0.62 ? 0 : 1]) : colorOf(v) || bc;
         if (!col) continue;
         if (col !== lastCol) { ctx!.fillStyle = col; lastCol = col; }
         ctx!.fillRect(c * CELL, vy, s, s);

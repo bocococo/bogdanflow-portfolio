@@ -1,4 +1,10 @@
-export const PAL = { paper: '#faf9f6', grid: '#f2f0eb', ink: '#0b0b0f', c1: '#17132b', c2: '#5a3bff', c3: '#ff4d8d', c4: '#ff6600', sig: '#ffd21f' };
+/* colours come from the CSS tokens in global.css, so the palette is defined in one place */
+const css = getComputedStyle(document.documentElement);
+const tok = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
+export const PAL = {
+  paper: tok('--paper', '#f3e6d8'), grid: tok('--grid', '#e9d8c5'), ink: tok('--ink', '#10363a'),
+  c1: tok('--c1', '#1a4448'), c2: tok('--c2', '#146ef5'), c3: tok('--c3', '#2f9a92'), c4: tok('--c4', '#d97757'), sig: tok('--sig', '#ffffff'),
+};
 export const RAMP = [PAL.c1, PAL.c2, PAL.c3, PAL.c4, PAL.sig];
 
 /** Heat value -> one of five flat colours (nothing below 0.30). */
