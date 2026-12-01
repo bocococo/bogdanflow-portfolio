@@ -164,7 +164,7 @@ export function initField() {
     }, { passive: true });
     document.documentElement.addEventListener('mouseleave', () => { hov = false; pmx = -1; });
     document.querySelectorAll('.csm, .btn:not(.hint), .slide.q').forEach((m) => {
-      if (m.closest('.work')) return; /* project cards have their own hover (projects.ts) */
+      if (m.closest('.work')) return; /* project cards only shrink on hover (global.css) */
       m.addEventListener('mouseenter', () => { hoverEl = m; });
       m.addEventListener('mouseleave', () => { if (hoverEl === m) hoverEl = null; });
     });

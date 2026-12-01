@@ -337,11 +337,10 @@ footer { position: relative; z-index: 2; }
 .hl, .hdesc, .ed h2, .proc h2, .caro h2, .next b, .slide .t, .count b, .quote blockquote, .nf h1 { font-family: var(--display); }
 
 
-/* ===== work: three per row with generous gaps; hovering one pixelates the others (projects.ts) ===== */
+/* ===== work: three per row with generous gaps ===== */
 .work { position: relative; z-index: 2; padding: calc(var(--cell) * 6) var(--gutter) calc(var(--cell) * 9); }
 .pgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(32px, 4.5vw, 84px); row-gap: clamp(56px, 7vw, 126px); align-items: start; }
 .pgrid .slide { width: auto; transform-origin: 50% 50%; transition: transform 0.45s var(--out); }
-.pgrid .slide.px1 { filter: url(#px1); } .pgrid .slide.px2 { filter: url(#px2); } .pgrid .slide.px3 { filter: url(#px3); } .pgrid .slide.px4 { filter: url(#px4); }
 @media (hover: hover) and (pointer: fine) {
   .pgrid a.slide, .pgrid a.slide * { cursor: pointer; }
   .pgrid .slide:hover { transform: scale(0.96); }
