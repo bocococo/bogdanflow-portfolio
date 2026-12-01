@@ -370,13 +370,14 @@ footer { position: relative; z-index: 2; }
 
 /* ===== home hero: the painting, then the title with a short paragraph under it, both on the same left edge ===== */
 .hhead.hmin { --hfs: calc((100vw - 2 * var(--gutter)) / 8.47); /* 75% of the size that would fill the width */
-  padding: 0 var(--gutter) calc(var(--cell) * 2); }
+  padding: 0 var(--gutter) calc(var(--cell) * 11); } /* with the intro's own top padding: twice the old space under the hero */
 .hhead.hmin::after { display: none; }
 .hart.hart-home { height: clamp(300px, 64vh, 720px); }
 .hmin .hl { font-size: var(--hfs); line-height: 0.95; letter-spacing: -0.045em; white-space: nowrap; margin-left: -0.04em; }
 .hmin .hsub { margin-top: max(8px, calc(var(--hfs) * 0.04)); /* close under the title */ max-width: 57ch; font-size: clamp(15px, 1.15vw, 18px); font-weight: 300; line-height: 1.55; color: var(--body); animation: stepIn 0.9s steps(6) 0.4s both; }
 @media (max-width: 720px) { .hart.hart-home { height: auto; } .hhead.hmin { padding-top: calc(var(--cell) * 1.5); } /* the painting runs to the bottom of its box on phones */ }
-.hmin .hbtn { margin-top: calc(var(--cell) * 1.5); padding: 12px 22px; clip-path: none; border-radius: 0; font-family: var(--mono); font-size: 14.3px; font-weight: 500; line-height: 1; letter-spacing: 0.12em; text-transform: uppercase; animation: stepIn 0.9s steps(6) 0.55s both; }
+.hmin .hbtn { margin-top: calc(var(--cell) * 1.5); padding: 12px 22px; clip-path: none; border-radius: 0; font-family: var(--mono); font-size: 14.3px; font-weight: 500; line-height: 1; letter-spacing: 0.12em; text-transform: uppercase; background: #7656fa; color: #fff; animation: stepIn 0.9s steps(6) 0.55s both; } /* the site purple, a touch deeper so white text passes AA */
+.hmin .hbtn:hover { background: var(--c2); }
 @media (min-width: 900px) {
   /* the paragraph tucks up beside the descender of the title's "p", so it stays narrower than the space left of it */
   .hmin .hsub { margin-top: calc(var(--hfs) * -0.1); max-width: min(57ch, calc(var(--hfs) * 4.2)); }
