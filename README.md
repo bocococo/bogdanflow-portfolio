@@ -35,7 +35,7 @@ buttons and tags; change them there; the canvases read the same tokens through `
 
 | File | What it does |
 |---|---|
-| `field.ts` | Fixed full-page canvas: an aerial beach under the hero (waves roll in, break and run up the sand; the cursor leaves foam on the water and wet marks in the sand), cursor heat trail, selection frame + size badge on headlines, idle terminal caret, press-and-hold shockwave, pixel marquee above the CTA, star in the awards section. Type `flow` anywhere. |
+| `field.ts` | Fixed full-page canvas: an aerial beach under the hero (waves roll in, break and run up the sand; hovering parts the scene around the cursor, like the process visual), cursor heat trail, selection frame + size badge on headlines, idle terminal caret, press-and-hold shockwave, pixel marquee above the CTA, star in the awards section. Type `flow` anywhere. |
 | `reveal.ts` | Stepped scroll reveals, line-by-line lead paragraph, award count-up. |
 | `carousel.ts` | Drag carousels with momentum, rubber-band ends, arrows, keyboard focus. |
 | `crumble.ts` | Hovered video crumbles into pixels at the corners. |

@@ -1,5 +1,6 @@
 /* The page-wide pixel field: a fixed canvas behind the content.
-   - a beach under the hero, seen from above: the sea, waves breaking and running up the sand, the sand fading into the page
+   - a beach under the hero, seen from above: the sea, waves breaking and running up the sand, the sand fading into the page;
+     hovering it parts the scene around the cursor, like the process visual
    - a heat trail that follows the cursor and changes behaviour by context
    - a design-tool selection frame (with live dimensions) around the headline you are near
    - an idle cursor that turns into a terminal caret and types
@@ -221,6 +222,7 @@ export function initField() {
         if (!wasStar) for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.2832, s = BRUSH * (0.7 + hash2(i, mx) * 0.7); sparks.push({ x: mx, y: my, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1 }); }
         stampShape(STAR, mx, my, 2); pmx = mx; pmy = my;
       } else if (idle > 1.6) { typeIdle(mx, my, ns); pmx = mx; pmy = my; }
+      else if (overBeach()) { pmx = mx; pmy = my; } /* no trail on the beach: it parts instead */
       else follow(mx, my, my > heroBottom ? BRUSH * 0.5 : BRUSH);
       wasStar = zone === 'star';
     }
@@ -291,6 +293,9 @@ export function initField() {
   ];
   let bS = new Float32Array(0), bF = [new Float32Array(0), new Float32Array(0)], bP = [new Float32Array(0), new Float32Array(0)];
   let isWater = false, night = false;
+  /* hover on the beach: like the process visual, the scene parts around the cursor, leaving a clear hole */
+  let rep = 0, bTopV = -1e9, bBotV = -1e9;
+  const overBeach = () => !touch && hov && mx >= 0 && my >= bTopV && my < bBotV;
   /* per frame, per column: where the shore is, and where each wave's front has got to */
   function beachColumns(n: number, tt: number) {
     if (bS.length !== n) { bS = new Float32Array(n); bF = [new Float32Array(n), new Float32Array(n)]; bP = [new Float32Array(n), new Float32Array(n)]; }
@@ -387,6 +392,9 @@ export function initField() {
     const shift = touch ? realSy : 0; /* on touch the grid is viewport-locked, so offset the field by scroll */
     const beachOn = !!hero && top + bh > realSy;
     const intro = introT / 1.6, s = CELL - 1, tick = Math.floor(t / 110);
+    bTopV = top - realSy; bBotV = top + bh - realSy;
+    rep += ((overBeach() ? 1 : 0) - rep) * (reduce ? 1 : 0.09);
+    const RR = Math.max(120, Math.min(210, H * 0.22));
     night = isDark();
     if (beachOn) beachColumns(cols, tt);
 
@@ -399,7 +407,22 @@ export function initField() {
       const dAbs = Math.floor(docY / CELL), bv = (docY - top) / bh;
       for (let c = 0; c < cols; c++) {
         const v = inRow ? heat[vr * cols + c] * 0.92 : 0;
-        let bc = rowBeach ? beachAt(c, cols, bv, dAbs, cf, tt, tick) : '';
+        let bc = '';
+        if (rowBeach) {
+          let sc = c, sDoc = docY, hole = false;
+          if (rep > 0.01) {
+            const dx = (c + 0.5) * CELL - mx, dy = vy + CELL * 0.5 - my, d = Math.hypot(dx, dy) + 0.001;
+            if (d < RR) {
+              if (d < RR * 0.2 * rep) hole = true;
+              else {
+                /* sample from nearer the cursor, so the water and sand are pushed outward */
+                const f = (1 - d / RR) ** 2 * rep * RR * 0.5;
+                sc = Math.round(c - ((dx / d) * f) / CELL); sDoc = docY - Math.round(((dy / d) * f) / CELL) * CELL;
+              }
+            }
+          }
+          if (!hole && sc >= 0 && sc < cols && sDoc >= top && sDoc < top + bh) bc = beachAt(sc, cols, (sDoc - top) / bh, Math.floor(sDoc / CELL), cf, tt, tick);
+        }
         if (bc && hash2(c * 1.7 + 11.3, dAbs * 1.3 + 5.1) >= intro) bc = ''; /* the scene scatters in on load */
         /* the cursor leaves foam on the water and darker, wet marks in the sand */
         const col = v >= 0.3 && bc ? (isWater ? FOAM[v > 0.62 ? 0 : 1] : WET[v > 0.62 ? 0 : 1]) : colorOf(v) || bc;
