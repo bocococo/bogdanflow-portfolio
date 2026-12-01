@@ -3,7 +3,7 @@
 import { finePointer, reduced } from './util';
 
 export function initProjects() {
-  const cards = [...document.querySelectorAll<HTMLElement>('.grid2 .slide')];
+  const cards = [...document.querySelectorAll<HTMLElement>('.pgrid .slide')];
   if (cards.length < 2 || !finePointer()) return;
   const still = reduced();
   let level = 0, target = 0, active: HTMLElement | null = null, timer = 0;

@@ -337,18 +337,18 @@ footer { position: relative; z-index: 2; }
 .hl, .hdesc, .ed h2, .proc h2, .caro h2, .next b, .slide .t, .count b, .quote blockquote, .nf h1 { font-family: var(--display); }
 
 
-/* ===== work: two per row, staggered; hovering one pixelates the others (projects.ts) ===== */
+/* ===== work: three per row with generous gaps; hovering one pixelates the others (projects.ts) ===== */
 .work { position: relative; z-index: 2; padding: calc(var(--cell) * 6) var(--gutter) calc(var(--cell) * 9); }
-.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 5vw; row-gap: calc(var(--cell) * 5); align-items: start; }
-.grid2 .slide { width: var(--w, 100%); margin-top: var(--y, 0); transform-origin: 50% 50%; transition: transform 0.45s var(--out); }
-.grid2 .slide.px1 { filter: url(#px1); } .grid2 .slide.px2 { filter: url(#px2); } .grid2 .slide.px3 { filter: url(#px3); } .grid2 .slide.px4 { filter: url(#px4); }
+.pgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(32px, 4.5vw, 84px); row-gap: clamp(56px, 7vw, 126px); align-items: start; }
+.pgrid .slide { width: auto; transform-origin: 50% 50%; transition: transform 0.45s var(--out); }
+.pgrid .slide.px1 { filter: url(#px1); } .pgrid .slide.px2 { filter: url(#px2); } .pgrid .slide.px3 { filter: url(#px3); } .pgrid .slide.px4 { filter: url(#px4); }
 @media (hover: hover) and (pointer: fine) {
-  .grid2 a.slide, .grid2 a.slide * { cursor: pointer; }
-  .grid2 .slide:hover { transform: scale(0.96); }
+  .pgrid a.slide, .pgrid a.slide * { cursor: pointer; }
+  .pgrid .slide:hover { transform: scale(0.96); }
 }
-@media (max-width: 720px) {
-  .grid2 { grid-template-columns: 1fr; row-gap: calc(var(--cell) * 3); }
-  .grid2 .slide { width: 100%; margin-top: 0; justify-self: stretch; }
+@media (max-width: 1000px) { .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) {
+  .pgrid { grid-template-columns: 1fr; row-gap: calc(var(--cell) * 4); }
   .work { padding: calc(var(--cell) * 4) var(--gutter); }
 }
-@media (prefers-reduced-motion: reduce) { .grid2 .slide { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pgrid .slide { transition: none; } }

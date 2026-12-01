@@ -4,15 +4,6 @@ import Mark from '../components/Mark.astro';
 import { site, projects, testimonials, allAwards, process, stack } from '../data/site';
 
 const quotes = Object.values(testimonials);
-/* two projects per row, staggered: each card has its own width, side and drop, fixed so the layout is stable */
-const STAGGER = [
-  '--w:88%;--y:0vw;justify-self:start',
-  '--w:70%;--y:11vw;justify-self:end',
-  '--w:74%;--y:3vw;justify-self:center',
-  '--w:84%;--y:13vw;justify-self:start',
-  '--w:80%;--y:0vw;justify-self:end',
-  '--w:68%;--y:9vw;justify-self:center',
-];
 ---
 
 <Base>
@@ -49,10 +40,10 @@ const STAGGER = [
   </section>
 
   <section class="work" id="work" aria-label="Selected work">
-    <div class="wrap grid2">
+    <div class="wrap pgrid">
         {
-          projects.map((p, i) => (
-            <a class="slide reveal" href={`/work/${p.slug}/`} style={STAGGER[i % STAGGER.length]}>
+          projects.map((p) => (
+            <a class="slide reveal" href={`/work/${p.slug}/`}>
               <div class="csm">
                 <video src={`/media/${p.slug}/card.mp4`} poster={`/media/${p.slug}/card.webp`} autoplay loop muted playsinline preload="none" />
                 <span class="reveal-cta" aria-hidden="true" />
