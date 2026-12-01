@@ -279,22 +279,24 @@ export function initField() {
   }
 
   /* ---------- the Starry Night under the hero ----------
-     It sits at the top of the hero, centred above the title, with its sides breaking up into the grid. The sky drifts, the stars and the moon pulse,
+     It runs full width across the top of the hero, above the title; the parts left and right of the original
+     painting were synthesized from it. The sky drifts, the stars and the moon pulse,
      the village windows flicker, and the scene parts around the cursor. */
   const NIGHT = STARRY_COLORS;
   let rep = 0, bTopV = -1e9, bBotV = -1e9, bLeftV = 0;
   const overBeach = () => !touch && hov && mx >= bLeftV && my >= bTopV && my < bBotV;
   let pScale = 1, pX0 = 0, pY0 = 0, pRows = 1, pC0 = 0, pC1 = 0, pW = 0, pFade = false;
   /* full width, cover-fitted; the crop keeps the moon and the top of the village */
-  /* c0, n: the painting box's first column and width, in cells. The painting is scaled so that at most
-     18% of its height is cropped (the moon and the village stay in), never wider than the box, and centred;
-     when it is narrower than the box, its left and right edges break up into loose pixels */
+  /* c0, n: the painting box's first column and width, in cells. The painting (with its synthesized sides) is
+     scaled so at most 12% of its height is cropped, and never so large that the original painting is cut at the
+     sides; it is centred on the original. If the extended picture is still narrower than the box, its outer
+     edges break up into loose pixels. */
   function placePainting(c0: number, n: number, rowsInRegion: number) {
     pRows = rowsInRegion; pC0 = c0; pC1 = c0 + n;
-    pScale = Math.min(rowsInRegion / (STARRY.h * 0.82), n / STARRY.w);
+    pScale = Math.min(rowsInRegion / (STARRY.h * 0.88), n / STARRY.w0);
     const pw = STARRY.w * pScale, ph = STARRY.h * pScale;
     pW = pw; pFade = pw < n - 2;
-    pX0 = c0 + (n - pw) * 0.5; pY0 = (rowsInRegion - ph) * (ph > rowsInRegion ? 0.35 : 0.5);
+    pX0 = c0 + n / 2 - (STARRY.x0 + STARRY.w0 / 2) * pScale; pY0 = (rowsInRegion - ph) * (ph > rowsInRegion ? 0.35 : 0.5);
   }
   function starryAt(c: number, rr: number, dAbs: number, tt: number, tick: number): string {
     const left = pRows - rr;
