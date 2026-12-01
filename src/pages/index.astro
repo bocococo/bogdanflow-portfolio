@@ -6,17 +6,20 @@ import { site, projects, testimonials, allAwards, process, stack } from '../data
 const quotes = Object.values(testimonials);
 
 /* Pixel gradient over the bottom of each project card: black pixels (8px squares on the 9px grid), every row
-   full, each row a step more opaque towards the bottom; the gaps between pixels carry a lighter tone of their row. */
+   full, each row a step more opaque towards the bottom; the lines between pixels are darker than the pixels. */
 const ditherSvg = (() => {
   const C = 9, COLS = 32, ROWS = 14;
   let rows = '';
   for (let r = 0; r < ROWS; r++) {
     const k = (r + 1) / ROWS, op = 0.04 + 0.86 * k ** 1.6; /* top row ~0.05, bottom row 0.9 */
-    /* the 1px gaps between pixels get a lighter tone of the same row, so the pixels read without a bright grid */
-    const gap = op * 0.6, cell = 1 - (1 - op) / (1 - gap);
-    let cells = '';
-    for (let c = 0; c < COLS; c++) cells += `<rect x="${c * C}" y="${r * C}" width="${C - 1}" height="${C - 1}"/>`;
-    rows += `<rect x="0" y="${r * C}" width="${COLS * C}" height="${C}" fill-opacity="${gap.toFixed(3)}"/><g fill-opacity="${cell.toFixed(3)}">${cells}</g>`;
+    /* the 1px lines between pixels are darker than the pixels themselves */
+    const line = Math.min(0.96, op * 1.15 + 0.22);
+    let cells = '', lines = `<rect x="0" y="${r * C + C - 1}" width="${COLS * C}" height="1"/>`;
+    for (let c = 0; c < COLS; c++) {
+      cells += `<rect x="${c * C}" y="${r * C}" width="${C - 1}" height="${C - 1}"/>`;
+      lines += `<rect x="${c * C + C - 1}" y="${r * C}" width="1" height="${C - 1}"/>`;
+    }
+    rows += `<g fill-opacity="${op.toFixed(3)}">${cells}</g><g fill-opacity="${line.toFixed(3)}">${lines}</g>`;
   }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${COLS * C}" height="${ROWS * C}" shape-rendering="crispEdges" fill="#000">${rows}</svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
