@@ -279,27 +279,29 @@ export function initField() {
   }
 
   /* ---------- the Starry Night under the hero ----------
-     On wide screens it fills the right of the hero beside the title, whole and breaking up on its left;
-     on phones it runs full width above the title. The sky drifts, the stars and the moon pulse,
+     It sits at the top of the hero, centred above the title, with its sides breaking up into the grid. The sky drifts, the stars and the moon pulse,
      the village windows flicker, and the scene parts around the cursor. */
   const NIGHT = STARRY_COLORS;
   let rep = 0, bTopV = -1e9, bBotV = -1e9, bLeftV = 0;
   const overBeach = () => !touch && hov && mx >= bLeftV && my >= bTopV && my < bBotV;
-  let pScale = 1, pX0 = 0, pY0 = 0, pRows = 1, pC0 = 0, pC1 = 0, pFade = false;
+  let pScale = 1, pX0 = 0, pY0 = 0, pRows = 1, pC0 = 0, pC1 = 0, pW = 0, pFade = false;
   /* full width, cover-fitted; the crop keeps the moon and the top of the village */
-  /* c0, n: the painting box's first column and width, in cells; it is cover-fitted to that box */
+  /* c0, n: the painting box's first column and width, in cells. The painting is scaled so that at most
+     18% of its height is cropped (the moon and the village stay in), never wider than the box, and centred;
+     when it is narrower than the box, its left and right edges break up into loose pixels */
   function placePainting(c0: number, n: number, rowsInRegion: number) {
-    pRows = rowsInRegion; pC0 = c0; pC1 = c0 + n; pFade = c0 > 2; /* a box that doesn't start at the edge breaks up on its left */
-    pScale = Math.max(n / STARRY.w, rowsInRegion / STARRY.h);
+    pRows = rowsInRegion; pC0 = c0; pC1 = c0 + n;
+    pScale = Math.min(rowsInRegion / (STARRY.h * 0.82), n / STARRY.w);
     const pw = STARRY.w * pScale, ph = STARRY.h * pScale;
-    pX0 = c0 + (n - pw) * 0.5; pY0 = (rowsInRegion - ph) * 0.3;
+    pW = pw; pFade = pw < n - 2;
+    pX0 = c0 + (n - pw) * 0.5; pY0 = (rowsInRegion - ph) * (ph > rowsInRegion ? 0.35 : 0.5);
   }
   function starryAt(c: number, rr: number, dAbs: number, tt: number, tick: number): string {
     const left = pRows - rr;
     if (rr < 0 || left <= 0 || c < pC0 || c >= pC1) return '';
     if (pFade) {
-      const d = c - pC0, band = 6 + 6 * (0.5 + 0.5 * Math.sin(dAbs * 0.23 + SEED));
-      if (d < band && hash2(c + 5.5, dAbs * 1.7) < 1 - d / band) return '';
+      const d = Math.min(c - pX0, pX0 + pW - c), band = 6 + 6 * (0.5 + 0.5 * Math.sin(dAbs * 0.23 + (c > pX0 + pW / 2 ? 2.1 : 0) + SEED));
+      if (d < 0 || (d < band && hash2(c + 5.5, dAbs * 1.7) < 1 - d / band)) return '';
     }
     /* the bottom edge breaks up into loose pixels above the title */
     const edge = 3 + 4 * (0.5 + 0.5 * Math.sin(c * 0.37 + SEED)) + hash2((c >> 1) + 3.3, dAbs >> 2) * 4;
