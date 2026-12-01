@@ -3,15 +3,13 @@
      hovering it parts the scene around the cursor, like the process visual
    - a heat trail that follows the cursor and changes behaviour by context
    - a design-tool selection frame (with live dimensions) around the headline you are near
-   - an idle cursor that turns into a terminal caret and types
    - shockwaves on press-and-hold / double click, a pixel marquee above the CTA */
-import { stamp, columns, textCols, GLYPH_W, GLYPH_H } from './font';
+import { stamp, columns, textCols, GLYPH_H } from './font';
 import { PAL, colorOf, hash2 } from './util';
 import { STARRY, STARRY_COLORS } from './starry-data';
 
 const CELL = 9;
 const BRUSH = 10;
-const IDLE_LINES = ['HELLO.', 'BUILT TO THE PIXEL', 'SEND THE FIGMA FILE', '12 AWARDS', 'KEEP SCROLLING', 'HOLD TO CHARGE'];
 const STAR = ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..##.##..', '.##...##.', '.#.....#.'];
 
 type Wave = { x: number; y: number; t0: number; pow: number };
@@ -32,10 +30,9 @@ export function initField() {
 
   let W = 0, H = 0, cols = 0, rows = 0, heat = new Float32Array(0);
   let t = 0, introT = reduce ? 9 : 0, shake = 0, last = 0;
-  let mx = -1, my = -1, pmx = -1, pmy = -1, hov = false, lastMove = -9, zone = '', wasStar = false;
+  let mx = -1, my = -1, pmx = -1, pmy = -1, hov = false, zone = '', wasStar = false;
   let hoverEl: Element | null = null;
   let charging = false, chT0 = 0, chx = 0, chy = 0;
-  let idleLine = 0, idleFrom = 0, wasIdle = false;
   let wordUntil = 0;
   const waves: Wave[] = [];
   const sparks: Spark[] = [];
@@ -125,25 +122,6 @@ export function initField() {
     stamp(text, 0, 0, 1, (c, rr) => ctx!.fillRect(x + 5 + c * P, y + 4 + rr * P, P, P));
   }
 
-  /* ---------- idle: the blob becomes a terminal caret and types ---------- */
-  function typeIdle(x: number, y: number, ns: number) {
-    if (!wasIdle) { idleFrom = ns; wasIdle = true; }
-    const line = IDLE_LINES[idleLine % IDLE_LINES.length], el = ns - idleFrom;
-    const typed = Math.min(line.length, Math.floor(el * 11));
-    const hold = line.length / 11 + 2.4;
-    const erased = el > hold ? Math.floor((el - hold) * 30) : 0;
-    const n = Math.max(0, typed - erased);
-    if (el > hold && n === 0) { idleLine++; idleFrom = ns + 0.35; }
-    const width = textCols(line) + GLYPH_W + 2;
-    const c0 = Math.max(1, Math.min(cols - width - 1, Math.round(x / CELL) + 2));
-    const r0 = Math.max(1, Math.min(rows - GLYPH_H - 1, Math.round(y / CELL) - 2));
-    if (n > 0) stamp(line.slice(0, n), c0, r0, 1, (c, r) => put(c, r, 0.52));
-    if (Math.floor(ns * 2.4) % 2 === 0 || el < 0) {
-      const cc = c0 + n * GLYPH_W;
-      for (let j = 0; j < GLYPH_H; j++) for (let i = 0; i < 3; i++) put(cc + i, r0 + j, 0.84);
-    }
-  }
-
   function burst(n: number, pow: number) {
     const now = performance.now() / 1000;
     for (let i = 0; i < n; i++) waves.push({ x: Math.random() * W, y: Math.random() * H, t0: now, pow: pow * (0.6 + Math.random()) });
@@ -154,12 +132,10 @@ export function initField() {
   const zoneOf = (el: Element | null) => (el?.closest?.('[data-zone]') as HTMLElement | null)?.dataset.zone || '';
   if (!touch && !reduce) {
     addEventListener('pointermove', (e) => {
-      lastMove = performance.now() / 1000; wasIdle = false;
       mx = e.clientX; my = e.clientY; hov = true; zone = zoneOf(e.target as Element);
     }, { passive: true });
     addEventListener('scroll', () => {
       if (!hov || mx < 0) return;
-      lastMove = performance.now() / 1000; wasIdle = false;
       zone = zoneOf(document.elementFromPoint(mx, my));
     }, { passive: true });
     document.documentElement.addEventListener('mouseleave', () => { hov = false; pmx = -1; });
@@ -217,14 +193,12 @@ export function initField() {
       mx += (bx - mx) * 0.11; my += (by - my) * 0.11;
       follow(mx, my, BRUSH * 0.55);
     } else if (hov && mx >= 0) {
-      const idle = ns - lastMove;
       const fr = nearFrame(mx, my, 90);
       if (fr) stampFrame(fr);
       if (zone === 'star') {
         if (!wasStar) for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.2832, s = BRUSH * (0.7 + hash2(i, mx) * 0.7); sparks.push({ x: mx, y: my, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1 }); }
         stampShape(STAR, mx, my, 2); pmx = mx; pmy = my;
-      } else if (idle > 1.6) { typeIdle(mx, my, ns); pmx = mx; pmy = my; }
-      else if (overBeach()) { pmx = mx; pmy = my; } /* no trail on the painting: it parts instead */
+      } else if (overBeach()) { pmx = mx; pmy = my; } /* no trail on the painting: it parts instead */
       else follow(mx, my, my > heroBottom ? BRUSH * 0.5 : BRUSH);
       wasStar = zone === 'star';
     }
@@ -262,7 +236,6 @@ export function initField() {
     }
 
     if (charging) {
-      lastMove = ns; wasIdle = false; /* holding is not idling */
       const ch = Math.min((ns - chT0) / 2.2, 1);
       splat(chx, chy, 0.45 + ch * 0.5, BRUSH * (2 + ch * 8));
       shake = Math.max(shake, 0.12 + ch * 0.35);
