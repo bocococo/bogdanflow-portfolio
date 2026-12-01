@@ -3,6 +3,18 @@ import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import '../styles/global.css';
 import { site } from '../data/site';
+import fs from 'node:fs';
+import path from 'node:path';
+
+/* Heading font trials: build with PUBLIC_DISPLAY=archia | heming | mersad once that font's WOFF2 is in public/fonts.
+   Without the file (or the variable) the headings stay in Geist. */
+const DISPLAY: Record<string, { family: string; file: string; weight: string }> = {
+  archia: { family: 'Archia', file: 'archia.woff2', weight: '400' },
+  heming: { family: 'Heming', file: 'heming.woff2', weight: '100 900' },
+  mersad: { family: 'Mersad', file: 'mersad.woff2', weight: '100 900' },
+};
+const pick = DISPLAY[import.meta.env.PUBLIC_DISPLAY ?? ''];
+const display = pick && fs.existsSync(path.join(process.cwd(), 'public/fonts', pick.file)) ? pick : null;
 
 interface Props {
   title?: string;
@@ -31,6 +43,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta name="twitter:card" content="summary" />
     <script is:inline>document.documentElement.classList.add("js");</script>
+    {display && <link rel="preload" href={`/fonts/${display.file}`} as="font" type="font/woff2" crossorigin />}
+    {display && <style set:html={`@font-face{font-family:'${display.family}';src:url('/fonts/${display.file}') format('woff2');font-weight:${display.weight};font-display:swap}:root{--display:'${display.family}',var(--sans)}`} />}
   </head>
   <body data-marquee={marquee}>
     <canvas id="field" aria-hidden="true"></canvas>

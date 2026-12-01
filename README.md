@@ -21,6 +21,11 @@ Everything you would normally change lives in one file: `src/data/site.ts`
 - Page copy that is not data (hero, about, section headings) is in `src/pages/index.astro`.
 - The contact block and footer are in `src/layouts/Base.astro`.
 
+## Heading font trials
+
+Put a font's WOFF2 in `public/fonts/` (`archia.woff2`, `heming.woff2` or `mersad.woff2`) and build with
+`PUBLIC_DISPLAY=heming npm run build`: every heading switches to that face. Without the file the headings stay in Geist.
+
 ## Design system
 
 `src/styles/global.css` — tokens at the top. Layout spacing is in multiples of a 14px cell,
