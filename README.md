@@ -39,7 +39,7 @@ buttons and tags; change them there; the canvases read the same tokens through `
 | `reveal.ts` | Stepped scroll reveals, line-by-line lead paragraph, award count-up. |
 | `carousel.ts` | Drag carousels with momentum, rubber-band ends, arrows, keyboard focus. |
 | `crumble.ts` | Hovered video crumbles into pixels at the corners. |
-| `flow.ts` | Process visual, linked to the four steps below it. |
+| `flow.ts` | Process visual: Van Gogh's Starry Night (`starry-data.ts`) in its own colours. Each step frames a different part of the painting, the cursor parts the pixels, and a click adds a star. |
 | `duo.ts` | The two pixel characters. |
 | `life.ts` | Footer: Conway's Game of Life you can draw into. |
 | `buttons.ts` | Pixel flicker on button hover. |

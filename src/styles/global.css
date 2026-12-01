@@ -322,3 +322,11 @@ footer { position: relative; z-index: 2; }
 :root[data-theme='dark'] .theme .sun { display: none; }
 :root[data-theme='dark'] .theme .moon { display: block; }
 @media (max-width: 680px) { .theme { left: 12px; bottom: 12px; width: 38px; height: 38px; } }
+
+/* ===== the Starry Night in the process section, with its museum placard ===== */
+@media (max-width: 720px) { .flow { aspect-ratio: 3 / 2; } }
+.flow { position: relative; cursor: crosshair; }
+.plate { color: var(--muted); font-size: 10px; letter-spacing: 0.14em; }
+.plate span { color: var(--c4); }
+.flow .plate { position: absolute; right: 0; bottom: calc(100% + 8px); }
+@media (max-width: 720px) { .flow .plate { position: static; margin: 8px 0 0; } }

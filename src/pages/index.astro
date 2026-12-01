@@ -119,9 +119,12 @@ const quotes = Object.values(testimonials);
     <div class="wrap">
       <div class="ph reveal">
         <h2 data-frame>Read. Build.<br />Animate. Hand over.</h2>
-        <p class="pd">Every project runs through the same four steps. Loose pixels go in on the left, a finished layout comes out on the right.</p>
+        <p class="pd">Van Gogh painted The Starry Night from memory: a thought, carried onto canvas one stroke at a time. A build goes the same way, in four steps. Pick one to look closer at its part of the night.</p>
       </div>
-      <div class="flow reveal"><canvas id="flow" aria-hidden="true"></canvas></div>
+      <div class="flow reveal">
+        <canvas id="flow" aria-hidden="true"></canvas>
+        <p class="plate mono">After Van Gogh · The Starry Night, 1889 · <span>click the sky to add a star</span></p>
+      </div>
       <div class="steps reveal">
         {
           process.map((s) => (
