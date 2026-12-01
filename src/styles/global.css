@@ -21,8 +21,8 @@
   --card-bg: #1d1242; --card-fg: #f2eeff; /* quote cards */
 
   --cell: 14px;
-  --gutter: 56px;
-  --maxw: 1176px;
+  --gutter: clamp(16px, 1.8vw, 28px); /* a slim side padding; the content runs the full width */
+  --maxw: 100vw;
   --sans: 'Geist Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --display: var(--sans); /* the heading face: point this at Archia once its files are in public/fonts */
   --mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
@@ -31,9 +31,6 @@
   /* pixel-stepped corners (two 5px steps) */
   --px: polygon(10px 0, calc(100% - 10px) 0, calc(100% - 10px) 5px, calc(100% - 5px) 5px, calc(100% - 5px) 10px, 100% 10px, 100% calc(100% - 10px), calc(100% - 5px) calc(100% - 10px), calc(100% - 5px) calc(100% - 5px), calc(100% - 10px) calc(100% - 5px), calc(100% - 10px) 100%, 10px 100%, 10px calc(100% - 5px), 5px calc(100% - 5px), 5px calc(100% - 10px), 0 calc(100% - 10px), 0 10px, 5px 10px, 5px 5px, 10px 5px);
   --px-s: polygon(6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px), 0 6px, 3px 6px, 3px 3px, 6px 3px);
-}
-@media (max-width: 680px) {
-  :root { --gutter: 28px; }
 }
 
 *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -95,7 +92,7 @@ main { position: relative; z-index: 2; }
 /* ===== lead ===== */
 .intro { position: relative; z-index: 2; padding: calc(var(--cell) * 7) var(--gutter) 0; margin-top: -24vh; }
 .hero.short + .intro { margin-top: -3vh; }
-.lead { font-size: clamp(26px, 3.4vw, 46px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 400; }
+.lead { font-size: clamp(26px, 3.4vw, 46px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 400; max-width: 26em; } /* readable line length on wide screens */
 .js .lead { opacity: 0; }
 .js .lead.ready { opacity: 1; }
 .lead .ln { padding-bottom: 0.1em; margin-bottom: -0.1em; }
@@ -117,7 +114,7 @@ main { position: relative; z-index: 2; }
 .kick, .ed p.kick { color: var(--muted); margin: 14px 0 0; font-size: 10px; line-height: 1.5; }
 .ed h2, .proc h2, .caro h2 { font-size: clamp(26px, 3.4vw, 46px); line-height: 1.06; letter-spacing: -0.03em; font-weight: 400; }
 .ed h2 { max-width: 16ch; }
-.ed p { font-size: clamp(15px, 1.15vw, 18px); line-height: 1.62; margin: 0 0 1.05em; color: var(--body); }
+.ed p { font-size: clamp(15px, 1.15vw, 18px); line-height: 1.62; margin: 0 0 1.05em; color: var(--body); max-width: 68ch; }
 .ed p:last-child { margin-bottom: 0; }
 .ed strong { font-weight: 500; color: var(--ink); }
 .ed .lnk, .cta .meta a { color: var(--ink); text-decoration: none; background: repeating-linear-gradient(90deg, var(--ink) 0 4px, transparent 4px 7px) left bottom / 100% 2px no-repeat; padding-bottom: 3px; transition: background-size 0.45s var(--out); }
