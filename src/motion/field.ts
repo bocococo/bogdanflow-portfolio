@@ -279,22 +279,28 @@ export function initField() {
   }
 
   /* ---------- the Starry Night under the hero ----------
-     It runs full width across the top of the page, with the title below it. The sky drifts, the stars and the moon pulse,
+     On wide screens it fills the right of the hero beside the title, whole and breaking up on its left;
+     on phones it runs full width above the title. The sky drifts, the stars and the moon pulse,
      the village windows flicker, and the scene parts around the cursor. */
   const NIGHT = STARRY_COLORS;
-  let rep = 0, bTopV = -1e9, bBotV = -1e9;
-  const overBeach = () => !touch && hov && mx >= 0 && my >= bTopV && my < bBotV;
-  let pScale = 1, pX0 = 0, pY0 = 0, pRows = 1;
+  let rep = 0, bTopV = -1e9, bBotV = -1e9, bLeftV = 0;
+  const overBeach = () => !touch && hov && mx >= bLeftV && my >= bTopV && my < bBotV;
+  let pScale = 1, pX0 = 0, pY0 = 0, pRows = 1, pC0 = 0, pC1 = 0, pFade = false;
   /* full width, cover-fitted; the crop keeps the moon and the top of the village */
-  function placePainting(n: number, rowsInRegion: number) {
-    pRows = rowsInRegion;
+  /* c0, n: the painting box's first column and width, in cells; it is cover-fitted to that box */
+  function placePainting(c0: number, n: number, rowsInRegion: number) {
+    pRows = rowsInRegion; pC0 = c0; pC1 = c0 + n; pFade = c0 > 2; /* a box that doesn't start at the edge breaks up on its left */
     pScale = Math.max(n / STARRY.w, rowsInRegion / STARRY.h);
     const pw = STARRY.w * pScale, ph = STARRY.h * pScale;
-    pX0 = (n - pw) * 0.5; pY0 = (rowsInRegion - ph) * 0.3;
+    pX0 = c0 + (n - pw) * 0.5; pY0 = (rowsInRegion - ph) * 0.3;
   }
   function starryAt(c: number, rr: number, dAbs: number, tt: number, tick: number): string {
     const left = pRows - rr;
-    if (rr < 0 || left <= 0) return '';
+    if (rr < 0 || left <= 0 || c < pC0 || c >= pC1) return '';
+    if (pFade) {
+      const d = c - pC0, band = 6 + 6 * (0.5 + 0.5 * Math.sin(dAbs * 0.23 + SEED));
+      if (d < band && hash2(c + 5.5, dAbs * 1.7) < 1 - d / band) return '';
+    }
     /* the bottom edge breaks up into loose pixels above the title */
     const edge = 3 + 4 * (0.5 + 0.5 * Math.sin(c * 0.37 + SEED)) + hash2((c >> 1) + 3.3, dAbs >> 2) * 4;
     if (left < edge && hash2(c + 2.2, dAbs) < 1 - left / edge) return '';
@@ -339,10 +345,10 @@ export function initField() {
     const shift = touch ? realSy : 0; /* on touch the grid is viewport-locked, so offset the field by scroll */
     const beachOn = !!artEl && top + bh > realSy;
     const intro = introT / 1.6, s = CELL - 1, tick = Math.floor(t / 110);
-    bTopV = top - realSy; bBotV = top + bh - realSy;
+    bTopV = top - realSy; bBotV = top + bh - realSy; bLeftV = ar ? ar.left : 0;
     rep += ((overBeach() ? 1 : 0) - rep) * (reduce ? 1 : 0.09);
     const RR = Math.max(120, Math.min(210, H * 0.22));
-    if (beachOn) placePainting(cols, bh / CELL);
+    if (beachOn) placePainting(ar ? Math.round(ar.left / CELL) : 0, ar ? Math.max(4, Math.round(ar.width / CELL)) : cols, bh / CELL);
 
     let lastCol = '';
     const r0 = Math.floor(sy / CELL) - 1, r1 = Math.floor((sy + H) / CELL) + 1;

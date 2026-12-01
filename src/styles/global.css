@@ -334,3 +334,14 @@ footer { position: relative; z-index: 2; }
 /* the painting fills the whole first screen; the lead paragraph starts below it */
 .intro, .hero.short + .intro { margin-top: 0; }
 @media (max-width: 720px) { .intro, .hero.short + .intro { margin-top: 0; } }
+
+/* ===== hero on wide screens: the title on the left, the whole painting on the right ===== */
+@media (min-width: 900px) {
+  .hero, .hero.short { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.5fr); align-items: center; }
+  .hero .hart, .hero.short .hart { grid-column: 2; grid-row: 1; align-self: start; height: auto; aspect-ratio: 800 / 642; max-height: 100svh; }
+  .hero .hhead { grid-column: 1; grid-row: 1; }
+  .hero .hhead::after, .hero .hcol::before { display: none; }
+  .hero .hgrid { grid-template-columns: 1fr; padding: calc(var(--cell) * 3) 0; }
+  .hero .hcol { padding-left: 0; }
+  .hero .hl { font-size: clamp(40px, 5.6vw, 120px); }
+}
