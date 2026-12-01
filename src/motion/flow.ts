@@ -37,9 +37,7 @@ export function initFlow() {
     pstr += (ptgt - pstr) * 0.09;
     for (let e = 0; e < 4; e++) EM[e] += ((ST < 0 || ST === e ? 1 : 0.16) - EM[e]) * 0.07;
     const t = clk * 0.02, tick = Math.floor(clk / 8), fall = Math.floor(clk / 5), R = H * 0.3;
-    /* on the light page the foam needs a tint to show, and the dusk is kept faint */
-    const light = document.documentElement.dataset.theme === 'light';
-    const colors = light ? ['', INK[1], INK[2], INK[3], '#c3d1ff', INK[5], INK[6]] : INK;
+    const colors = INK;
 
     for (let c = 0; c < cols; c++) {
       const u = c / cols, a = emph(u), heave = Math.sin(c * 0.075 - t * 1.4) * 1.25 + Math.sin(c * 0.021 + t * 0.6) * 0.8;
@@ -62,7 +60,7 @@ export function initFlow() {
           if (h > 0.3 && h < 0.72 && v > 0.12 && v < 0.72 && hash2(c * 3.7, r - fall + c * 0.31) < 0.014) { k = 4; al = 0.75; } else continue;
         } else if (k === 4) { if (hash2(c + tick * 0.37, r * 1.3) < 0.05) k = 3; }
         else if (k === 1) { if (hash2(c * 1.9 - tick * 0.21, r * 2.3) < 0.02) k = 4; }
-        else if (k === 6) al = light ? 0.22 : 0.45;
+        else if (k === 6) al = 0.45;
         ctx.globalAlpha = a * al; ctx.fillStyle = colors[k];
         ctx.fillRect(c * C, r * C, C - 1, C - 1);
       }

@@ -6,7 +6,7 @@ import { initCrumble } from './crumble';
 import { initFlow } from './flow';
 import { initDuo } from './duo';
 import { initLife } from './life';
-import { reduced, refreshPal } from './util';
+import { reduced } from './util';
 
 initField();
 initReveal();
@@ -16,16 +16,6 @@ initCrumble();
 initFlow();
 initDuo();
 initLife();
-
-/* light / dark switch: remembered per visitor */
-const themeBtn = document.getElementById('theme');
-themeBtn?.addEventListener('click', () => {
-  const d = document.documentElement, next = d.dataset.theme === 'dark' ? 'light' : 'dark';
-  d.dataset.theme = next;
-  try { localStorage.setItem('theme', next); } catch { /* private mode */ }
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#F2E8D5' : '#0F0820');
-  refreshPal();
-});
 
 /* contact tab slides in once the hero header has scrolled away */
 const tab = document.getElementById('toplink'), hero = document.getElementById('hero');

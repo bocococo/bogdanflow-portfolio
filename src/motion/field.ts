@@ -23,8 +23,7 @@ export function initField() {
   if (!cv || !ctx) return;
 
   const hero = document.getElementById('hero');
-  const hhead = hero?.querySelector<HTMLElement>('.hhead') ?? null;
-  const lead = document.querySelector<HTMLElement>('.intro .lead');
+  const artEl = hero?.querySelector<HTMLElement>('[data-art]') ?? null; /* the painting's box, at the top of the hero */
   const gap = document.querySelector<HTMLElement>('.cta .gap');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touch = !matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -280,27 +279,23 @@ export function initField() {
   }
 
   /* ---------- the Starry Night under the hero ----------
-     On a wide screen it sits on the right at full height and breaks up into loose pixels on the left;
-     on a tall screen it covers the whole space. The sky drifts, the stars and the moon pulse,
+     It runs full width across the top of the page, with the title below it. The sky drifts, the stars and the moon pulse,
      the village windows flicker, and the scene parts around the cursor. */
   const NIGHT = STARRY_COLORS;
   let rep = 0, bTopV = -1e9, bBotV = -1e9;
   const overBeach = () => !touch && hov && mx >= 0 && my >= bTopV && my < bBotV;
-  let pScale = 1, pX0 = 0, pY0 = 0, pPortrait = false, pRows = 1;
+  let pScale = 1, pX0 = 0, pY0 = 0, pRows = 1;
+  /* full width, cover-fitted; the crop keeps the moon and the top of the village */
   function placePainting(n: number, rowsInRegion: number) {
-    pRows = rowsInRegion; pPortrait = n / rowsInRegion < 1.4;
-    pScale = pPortrait ? Math.max(n / STARRY.w, rowsInRegion / STARRY.h) : Math.max(rowsInRegion / STARRY.h, (n * 0.66) / STARRY.w);
+    pRows = rowsInRegion;
+    pScale = Math.max(n / STARRY.w, rowsInRegion / STARRY.h);
     const pw = STARRY.w * pScale, ph = STARRY.h * pScale;
-    pX0 = pPortrait ? (n - pw) * 0.5 : n - pw; pY0 = (rowsInRegion - ph) * 0.45;
+    pX0 = (n - pw) * 0.5; pY0 = (rowsInRegion - ph) * 0.3;
   }
   function starryAt(c: number, rr: number, dAbs: number, tt: number, tick: number): string {
     const left = pRows - rr;
     if (rr < 0 || left <= 0) return '';
-    /* the left edge (wide screens) and the bottom edge break up into loose pixels */
-    if (!pPortrait) {
-      const d = c - pX0, band = 10 + 9 * (0.5 + 0.5 * Math.sin(dAbs * 0.23 + SEED));
-      if (d < 0 || (d < band && hash2(c + 5.5, dAbs * 1.7) < 1 - d / band)) return '';
-    }
+    /* the bottom edge breaks up into loose pixels above the title */
     const edge = 3 + 4 * (0.5 + 0.5 * Math.sin(c * 0.37 + SEED)) + hash2((c >> 1) + 3.3, dAbs >> 2) * 4;
     if (left < edge && hash2(c + 2.2, dAbs) < 1 - left / edge) return '';
     let px = (c - pX0) / pScale / STARRY.w, py = (rr - pY0) / pScale / STARRY.h;
@@ -336,14 +331,13 @@ export function initField() {
     for (let y = -off; y <= H; y += CELL) { ctx!.moveTo(0, y + 0.5); ctx!.lineTo(W, y + 0.5); }
     ctx!.stroke();
 
-    /* the painting fills the hero under the header, and stops above the lead paragraph so the text stays readable */
+    /* the painting fills its box at the top of the hero */
     const realSy = scrollY, hr = hero?.getBoundingClientRect();
     const heroTop = hr ? hr.top + realSy : 0, heroH = hr ? hr.height : H;
-    const top = hhead ? hhead.getBoundingClientRect().bottom + realSy : heroTop + heroH * 0.4;
-    const leadTop = lead ? lead.getBoundingClientRect().top + realSy - CELL * 2 : heroTop + heroH;
-    const bh = Math.max(CELL * 8, Math.min(heroTop + heroH, leadTop) - top);
+    const ar = artEl?.getBoundingClientRect();
+    const top = ar ? ar.top + realSy : heroTop, bh = Math.max(CELL * 8, ar ? ar.height : heroH * 0.6);
     const shift = touch ? realSy : 0; /* on touch the grid is viewport-locked, so offset the field by scroll */
-    const beachOn = !!hero && top + bh > realSy;
+    const beachOn = !!artEl && top + bh > realSy;
     const intro = introT / 1.6, s = CELL - 1, tick = Math.floor(t / 110);
     bTopV = top - realSy; bBotV = top + bh - realSy;
     rep += ((overBeach() ? 1 : 0) - rep) * (reduce ? 1 : 0.09);

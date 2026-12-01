@@ -30,17 +30,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta name="twitter:card" content="summary" />
-    <script is:inline>
-      /* theme before first paint: ?theme= in the link, then the visitor's last choice, then dark */
-      (function () {
-        var d = document.documentElement, t = null;
-        try { t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('theme'); } catch (e) {}
-        d.dataset.theme = t === 'light' ? 'light' : 'dark';
-        d.classList.add('js');
-        var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute('content', d.dataset.theme === 'light' ? '#F2E8D5' : '#0F0820');
-      })();
-    </script>
+    <script is:inline>document.documentElement.classList.add("js");</script>
   </head>
   <body data-marquee={marquee}>
     <canvas id="field" aria-hidden="true"></canvas>
@@ -49,11 +39,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       Get in touch
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>
     </a>
-
-    <button class="theme" id="theme" type="button" aria-label="Switch between light and dark theme">
-      <svg class="sun" viewBox="0 0 11 11" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M5 0h1v2H5zM5 9h1v2H5zM0 5h2v1H0zM9 5h2v1H9zM1 1h1v1H1zM9 1h1v1H9zM1 9h1v1H1zM9 9h1v1H9zM4 3h3v1h1v3H7v1H4V7H3V4h1z" /></svg>
-      <svg class="moon" viewBox="0 0 11 11" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h3v1H5v1H4v5h1v1h2v1H4V9H3V8H2V3h1V2h1z" /><path fill="currentColor" d="M8 2h1v1H8zM9 5h1v1H9z" /></svg>
-    </button>
 
     <main id="top">
       <slot />

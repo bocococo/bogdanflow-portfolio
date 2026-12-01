@@ -1,23 +1,24 @@
 /* ===== tokens: everything snaps to a 14px layout cell; canvases draw on a 9px pixel ===== */
 :root {
-  /* light theme: beige paper, navy ink */
-  --paper: #f2e8d5; /* beige */
-  --ink: #0b1446; /* navy (teget) */
-  --body: #2b3566;
-  --muted: #857c69;
-  --line: rgba(11, 20, 70, 0.13);
-  --grid: #e7dbc4;
+  /* one theme: a deep purple night */
+  color-scheme: dark;
+  --paper: #0f0820;
+  --ink: #f2eeff;
+  --body: #c4bce3;
+  --muted: #7c70a6;
+  --line: rgba(242, 238, 255, 0.13);
+  --grid: #1a1033;
 
-  /* signal palette: navy, Webflow blue, vivid purple, Claude orange, vivid orange. The same in both themes */
+  /* signal palette: navy, Webflow blue, vivid purple, Claude orange, vivid orange */
   --c1: #1d2f8f; /* navy blue */
   --c2: #146ef5; /* Webflow blue */
   --c3: #7b5cff; /* vivid purple */
   --c4: #d97757; /* Claude orange */
   --sig: #ff9a2e; /* vivid orange */
 
-  /* surfaces that flip with the theme */
-  --inv-bg: var(--ink); --inv-fg: #ffffff; /* buttons, slider arrows, hovered rows */
-  --card-bg: var(--ink); --card-fg: var(--paper); /* quote cards */
+  /* light surfaces on the dark page */
+  --inv-bg: #f2eeff; --inv-fg: #0f0820; /* buttons, slider arrows, hovered rows */
+  --card-bg: #1d1242; --card-fg: #f2eeff; /* quote cards */
 
   --cell: 14px;
   --gutter: 56px;
@@ -32,14 +33,6 @@
 }
 @media (max-width: 680px) {
   :root { --gutter: 28px; }
-}
-/* dark theme: a deep purple night */
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --paper: #0f0820; --ink: #f2eeff; --body: #c4bce3; --muted: #7c70a6;
-  --line: rgba(242, 238, 255, 0.13); --grid: #1a1033;
-  --inv-bg: #f2eeff; --inv-fg: #0f0820;
-  --card-bg: #1d1242; --card-fg: #f2eeff;
 }
 
 *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -316,14 +309,6 @@ footer { position: relative; z-index: 2; }
   .reveal-cta, .rc-i { transition: none; }
 }
 
-/* ===== theme switch: a pixel sun / moon, fixed bottom-left ===== */
-.theme { position: fixed; left: 16px; bottom: 16px; z-index: 70; width: 42px; height: 42px; border: 0; padding: 0; cursor: pointer; display: grid; place-items: center; background: var(--inv-bg); color: var(--inv-fg); clip-path: var(--px); transition: background 0.2s; }
-.theme:hover { background: var(--c2); color: #fff; }
-.theme svg { width: 22px; height: 22px; display: block; }
-.theme .moon { display: none; }
-:root[data-theme='dark'] .theme .sun { display: none; }
-:root[data-theme='dark'] .theme .moon { display: block; }
-@media (max-width: 680px) { .theme { left: 12px; bottom: 12px; width: 38px; height: 38px; } }
 
 /* ===== the Starry Night in the process section, with its museum placard ===== */
 /* the whole print fits at 16:9; on phones the upright crop of the sprite is used */
@@ -335,9 +320,16 @@ footer { position: relative; z-index: 2; }
 .flow .plate { position: absolute; right: 0; bottom: calc(100% + 8px); }
 @media (max-width: 720px) { .flow .plate { position: static; margin: 8px 0 0; } }
 
-/* ===== hero placard for the painting under the header ===== */
-.hero > .plate { position: relative; z-index: 4; display: block; width: fit-content; margin: 14px 0 0 var(--gutter); padding: 6px 10px; background: var(--paper); border: 1px solid var(--line); }
-@media (max-width: 720px) { .hero > .plate { font-size: 9px; padding: 4px 8px; } }
+/* ===== hero: the painting runs full width across the top, the title sits below it ===== */
+.hero, .hero.short { min-height: 0; }
+.hart { position: relative; height: clamp(380px, 76vh, 880px); }
+.hero.short .hart { height: clamp(300px, 56vh, 620px); }
+.hart > .plate { position: absolute; z-index: 4; left: var(--gutter); bottom: 16px; padding: 6px 10px; background: var(--paper); border: 1px solid var(--line); }
+@media (max-width: 720px) {
+  .hart { height: 58svh; }
+  .hero.short .hart { height: 44svh; }
+  .hart > .plate { font-size: 9px; padding: 4px 8px; bottom: 10px; }
+}
 
 /* the painting fills the whole first screen; the lead paragraph starts below it */
 .intro, .hero.short + .intro { margin-top: 0; }
