@@ -335,3 +335,13 @@ footer { position: relative; z-index: 2; }
 
 /* headings use the display face, in upper and lower case */
 .hl, .hdesc, .ed h2, .proc h2, .caro h2, .next b, .slide .t, .count b, .quote blockquote, .nf h1 { font-family: var(--display); }
+
+/* ===== work: projects in rows of three, one row under another ===== */
+.work { position: relative; z-index: 2; padding: calc(var(--cell) * 6) var(--gutter) calc(var(--cell) * 7); }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--cell) * 4) 28px; }
+.grid3 .slide { width: auto; }
+.grid3 .slide:nth-child(3n + 2) { transition-delay: 0.08s; }
+.grid3 .slide:nth-child(3n) { transition-delay: 0.16s; }
+@media (hover: hover) and (pointer: fine) { .grid3 a.slide, .grid3 a.slide * { cursor: pointer; } }
+@media (max-width: 1000px) { .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .grid3 { grid-template-columns: 1fr; gap: calc(var(--cell) * 3); } .work { padding: calc(var(--cell) * 4) var(--gutter); } }

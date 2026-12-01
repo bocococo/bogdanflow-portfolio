@@ -39,14 +39,15 @@ const quotes = Object.values(testimonials);
     </div>
   </section>
 
-  <section class="caro" id="work" aria-label="Selected work">
-    <div class="track-wrap" data-slider data-label="View project">
-      <div class="track">
+  <section class="work" id="work" aria-label="Selected work">
+    <div class="wrap grid3">
         {
           projects.map((p) => (
-            <a class="slide" href={`/work/${p.slug}/`}>
+            <a class="slide reveal" href={`/work/${p.slug}/`}>
               <div class="csm">
                 <video src={`/media/${p.slug}/card.mp4`} poster={`/media/${p.slug}/card.webp`} autoplay loop muted playsinline preload="none" />
+                <span class="reveal-cta" aria-hidden="true" />
+                <span class="rc-clip" aria-hidden="true"><span class="rc-i">View project</span></span>
               </div>
               <div class="meta mono">
                 <span>{p.no} · {p.domain}</span>
@@ -62,7 +63,6 @@ const quotes = Object.values(testimonials);
             </a>
           ))
         }
-      </div>
     </div>
   </section>
 
