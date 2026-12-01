@@ -324,12 +324,13 @@ footer { position: relative; z-index: 2; }
 .hero, .hero.short { min-height: 0; }
 .hart { position: relative; height: clamp(340px, 70vh, 780px); }
 .hero.short .hart { height: clamp(280px, 56vh, 600px); }
-.hart > .plate { position: absolute; z-index: 4; left: 50%; transform: translateX(-50%); white-space: nowrap; bottom: 12px; padding: 6px 10px; background: var(--paper); border: 1px solid var(--line); }
+.hart > .plate { position: absolute; z-index: 6; left: var(--gutter); top: calc(100% + 8px); margin: 0; font-size: 9px; letter-spacing: 0.14em; white-space: nowrap; } /* small caption under the painting, left */
 @media (max-width: 720px) {
   .hart, .hero.short .hart { height: auto; aspect-ratio: 800 / 642; } /* phones: the whole painting at full width */
-  .hart > .plate { font-size: 9px; padding: 4px 8px; bottom: 10px; }
+  .hart > .plate { font-size: 8px; top: calc(100% + 6px); }
 }
 
 /* the painting fills the whole first screen; the lead paragraph starts below it */
 .intro, .hero.short + .intro { margin-top: 0; }
 @media (max-width: 720px) { .intro, .hero.short + .intro { margin-top: 0; } }
+.hart + .hhead .hgrid { padding-top: calc(var(--cell) * 3); } /* room for the caption under the painting */

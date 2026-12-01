@@ -402,7 +402,7 @@ export function initField() {
         for (let y = y0 + 1; y < y1; y++) { edge(c0, y); edge(c1, y); }
       }
     }
-    if (framed) drawBadge(framed);
+    if (framed && !touch) drawBadge(framed); /* on phones the badge would sit on the caption under the painting */
     ctx!.restore();
     void ns;
   }
