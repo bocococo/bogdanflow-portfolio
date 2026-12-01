@@ -23,8 +23,10 @@ Everything you would normally change lives in one file: `src/data/site.ts`
 
 ## Heading font trials
 
-Put a font's WOFF2 in `public/fonts/` (`archia.woff2`, `heming.woff2` or `mersad.woff2`) and build with
-`PUBLIC_DISPLAY=heming npm run build`: every heading switches to that face. Without the file the headings stay in Geist.
+Build with `PUBLIC_DISPLAY=<name> npm run build` and every heading switches to that face:
+`heming` (self-hosted, `public/fonts/heming.woff2`), `clash` and `cabinet` (Clash Display and Cabinet Grotesk, loaded
+from Fontshare under the ITF Free Font License), or `archia` / `mersad` once their WOFF2 is in `public/fonts/`.
+Without the variable the headings stay in Geist.
 
 ## Design system
 

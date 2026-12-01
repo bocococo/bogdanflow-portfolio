@@ -6,15 +6,24 @@ import { site } from '../data/site';
 import fs from 'node:fs';
 import path from 'node:path';
 
-/* Heading font trials: build with PUBLIC_DISPLAY=archia | heming | mersad once that font's WOFF2 is in public/fonts.
-   Without the file (or the variable) the headings stay in Geist. */
-const DISPLAY: Record<string, { family: string; file: string; weight: string }> = {
+/* Heading font trials: build with PUBLIC_DISPLAY=<name>. Self-hosted faces need their WOFF2 in public/fonts;
+   Fontshare faces (ITF Free Font License: free for commercial use, files not redistributed) load from Fontshare.
+   Without the variable, or a missing file, the headings stay in Geist. */
+type Face = { family: string; file?: string; css?: string; weight?: string; tune?: string };
+const H = ['.hl', '.hdesc', '.ed h2', '.proc h2', '.caro h2', '.next b', '.slide .t', '.count b'].map((x) => `html ${x}`).join(','); /* html prefix: wins over the stylesheet loaded after it */
+const DISPLAY: Record<string, Face> = {
   archia: { family: 'Archia', file: 'archia.woff2', weight: '400' },
   heming: { family: 'Heming', file: 'heming.woff2', weight: '300 700' },
   mersad: { family: 'Mersad', file: 'mersad.woff2', weight: '100 900' },
+  clash: { family: 'Clash Display', css: 'https://api.fontshare.com/v2/css?f[]=clash-display@1&display=swap', tune: `${H}{font-weight:500;letter-spacing:-0.02em}` },
+  cabinet: { family: 'Cabinet Grotesk', css: 'https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@1&display=swap', tune: `${H}{font-weight:500;letter-spacing:-0.03em}` },
 };
 const pick = DISPLAY[import.meta.env.PUBLIC_DISPLAY ?? ''];
-const display = pick && fs.existsSync(path.join(process.cwd(), 'public/fonts', pick.file)) ? pick : null;
+const display = pick && (pick.css || (pick.file && fs.existsSync(path.join(process.cwd(), 'public/fonts', pick.file)))) ? pick : null;
+const displayCss = display
+  ? (display.file ? `@font-face{font-family:'${display.family}';src:url('/fonts/${display.file}') format('woff2');font-weight:${display.weight};font-display:swap}` : '') +
+    `html:root{--display:'${display.family}',var(--sans)}` + (display.tune ?? '')
+  : '';
 
 interface Props {
   title?: string;
@@ -43,8 +52,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta name="twitter:card" content="summary" />
     <script is:inline>document.documentElement.classList.add("js");</script>
-    {display && <link rel="preload" href={`/fonts/${display.file}`} as="font" type="font/woff2" crossorigin />}
-    {display && <style set:html={`@font-face{font-family:'${display.family}';src:url('/fonts/${display.file}') format('woff2');font-weight:${display.weight};font-display:swap}html:root{--display:'${display.family}',var(--sans)}`} />}
+    {display?.file && <link rel="preload" href={`/fonts/${display.file}`} as="font" type="font/woff2" crossorigin />}
+    {display?.css && <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />}
+    {display?.css && <link rel="stylesheet" href={display.css} />}
+    {display && <style set:html={displayCss} />}
   </head>
   <body data-marquee={marquee}>
     <canvas id="field" aria-hidden="true"></canvas>
