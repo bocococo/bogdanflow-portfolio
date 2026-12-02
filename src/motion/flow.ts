@@ -51,15 +51,19 @@ export function initFlow() {
 
   cv.addEventListener('pointermove', (e) => { const r = cv.getBoundingClientRect(); pmx = e.clientX - r.left; pmy = e.clientY - r.top; ptgt = 1; }, { passive: true });
   cv.addEventListener('pointerleave', () => { ptgt = 0; });
+  /* the column's pixel line follows the cursor up and down on the 9px grid; CSS eases it between positions */
+  panel?.addEventListener('pointermove', (e) => {
+    const r = panel.getBoundingClientRect(), y = Math.max(0, Math.min(r.height - 62, e.clientY - r.top - 31));
+    panel.style.setProperty('--ry', `${Math.round(y / 9) * 9}px`);
+  }, { passive: true });
   document.querySelectorAll<HTMLElement>('#process .step').forEach((el, i) => {
     el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') { ST = i; if (still) requestAnimationFrame(settle); } });
     el.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch' && ST === i) { ST = -1; if (still) requestAnimationFrame(settle); } });
     el.addEventListener('click', () => { if (!matchMedia('(hover: hover)').matches) { ST = ST === i ? -1 : i; if (still) requestAnimationFrame(settle); } });
     el.addEventListener('pointermove', (e) => {
-      /* the pixel line tracks the cursor on the 9px grid: along the bottom of a step in a row, down the side of a step in the column */
-      const r = el.getBoundingClientRect(), x = Math.max(0, Math.min(r.width - 62, e.clientX - r.left - 31)), y = Math.max(0, Math.min(r.height - 62, e.clientY - r.top - 31));
+      /* in a row, the pixel line under the step tracks the cursor on the 9px grid */
+      const r = el.getBoundingClientRect(), x = Math.max(0, Math.min(r.width - 62, e.clientX - r.left - 31));
       el.style.setProperty('--lx', `${Math.round(x / 9) * 9}px`);
-      el.style.setProperty('--ly', `${Math.round(y / 9) * 9}px`);
     }, { passive: true });
   });
 

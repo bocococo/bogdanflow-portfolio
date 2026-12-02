@@ -9,6 +9,9 @@ import { PAL, colorOf, hash2 } from './util';
 import { STARRY, STARRY_COLORS } from './starry-data';
 
 const CELL = 9;
+/* the cursor trail in deep blues and violets, dark enough that text over it stays readable */
+const DARK = ['#141a4a', '#1b1f5e', '#251f6e', '#2f2379', '#392884'];
+const darkOf = (v: number) => (v < 0.3 ? '' : v < 0.46 ? DARK[0] : v < 0.62 ? DARK[1] : v < 0.78 ? DARK[2] : v < 0.9 ? DARK[3] : DARK[4]);
 const BRUSH = 10;
 const STAR = ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..##.##..', '.##...##.', '.#.....#.'];
 
@@ -28,7 +31,7 @@ export function initField() {
   const DPR = Math.min(devicePixelRatio || 1, 2);
   const SEED = Math.random() * 1000;
 
-  let W = 0, H = 0, cols = 0, rows = 0, heat = new Float32Array(0);
+  let W = 0, H = 0, cols = 0, rows = 0, heat = new Float32Array(0), trail = new Float32Array(0); /* trail: the cursor's own, drawn in dark tones */
   let t = 0, introT = reduce ? 9 : 0, shake = 0, last = 0;
   let mx = -1, my = -1, pmx = -1, pmy = -1, hov = false, zone = '', wasStar = false;
   let hoverEl: Element | null = null;
@@ -47,7 +50,7 @@ export function initField() {
     W = innerWidth; H = innerHeight;
     cv!.width = Math.round(W * DPR); cv!.height = Math.round(H * DPR);
     cols = Math.ceil(W / CELL) + 1; rows = Math.ceil(H / CELL) + 1;
-    heat = new Float32Array(cols * rows);
+    heat = new Float32Array(cols * rows); trail = new Float32Array(cols * rows);
     frames = [...document.querySelectorAll<HTMLElement>('[data-frame]')];
   }
   let lastW = innerWidth;
@@ -60,7 +63,7 @@ export function initField() {
     const i = r * cols + c;
     if (v > heat[i]) heat[i] = v;
   };
-  function splat(x: number, y: number, amt: number, radius: number) {
+  function splat(x: number, y: number, amt: number, radius: number, buf = heat) {
     const cc = x / CELL, cr = y / CELL, rad = Math.ceil(radius * 1.6), k = 1 / (2 * radius * radius * 0.18);
     for (let dr = -rad; dr <= rad; dr++) for (let dc = -rad; dc <= rad; dc++) {
       const c = (cc + dc) | 0, r = (cr + dr) | 0;
@@ -68,14 +71,14 @@ export function initField() {
       const dx = c + 0.5 - cc, dy = r + 0.5 - cr, w = Math.exp(-(dx * dx + dy * dy) * k);
       if (w < 0.02) continue;
       const i = r * cols + c;
-      heat[i] = Math.min(1, heat[i] + amt * w);
+      buf[i] = Math.min(1, buf[i] + amt * w);
     }
   }
   /* stamp along the path so a fast flick leaves a continuous trail */
   function follow(x: number, y: number, radius: number) {
     if (pmx < 0) { pmx = x; pmy = y; }
     const dx = x - pmx, dy = y - pmy, n = Math.max(1, Math.min(48, Math.round(Math.hypot(dx, dy) / (CELL * 0.8))));
-    for (let s = 1; s <= n; s++) splat(pmx + (dx * s) / n, pmy + (dy * s) / n, 0.16, radius);
+    for (let s = 1; s <= n; s++) splat(pmx + (dx * s) / n, pmy + (dy * s) / n, 0.16, radius, trail);
     pmx = x; pmy = y;
   }
   function stampShape(shape: string[], x: number, y: number, scale: number) {
@@ -178,7 +181,7 @@ export function initField() {
   /* ---------- simulation step ---------- */
   function step(ns: number) {
     const decay = touch ? 0.85 : 0.878;
-    for (let i = 0; i < heat.length; i++) { const v = heat[i] * decay; heat[i] = v < 0.004 ? 0 : v; }
+    for (let i = 0; i < heat.length; i++) { const v = heat[i] * decay; heat[i] = v < 0.004 ? 0 : v; const u = trail[i] * decay; trail[i] = u < 0.004 ? 0 : u; }
 
     const heroBottom = (artEl ?? hero)?.getBoundingClientRect().bottom ?? 0; /* below the painting the trail is the same as on the rest of the site */
     framed = null;
@@ -360,8 +363,8 @@ export function initField() {
           if (!hole && sc >= 0 && sc < cols && sDoc >= top && sDoc < top + bh) bc = starryAt(sc, (sDoc - top) / CELL, Math.floor(sDoc / CELL), tt, tick);
         }
         if (bc && hash2(c * 1.7 + 11.3, dAbs * 1.3 + 5.1) >= intro) bc = ''; /* the scene scatters in on load */
-        /* the cursor leaves foam on the water and darker, wet marks in the sand */
-        const col = colorOf(v) || bc;
+        /* the palette effects first, then the cursor's dark trail, then the painting */
+        const col = colorOf(v) || darkOf(inRow ? trail[vr * cols + c] * 0.92 : 0) || bc;
         if (!col) continue;
         if (col !== lastCol) { ctx!.fillStyle = col; lastCol = col; }
         ctx!.fillRect(c * CELL, vy, s, s);
@@ -390,7 +393,7 @@ export function initField() {
 
   if (reduce) {
     /* static: no loop, no cursor effects; redraw only when the page moves */
-    const once = () => { for (let i = 0; i < heat.length; i++) heat[i] = 0; step(0); draw(0); };
+    const once = () => { heat.fill(0); trail.fill(0); step(0); draw(0); };
     once();
     addEventListener('scroll', once, { passive: true });
     document.fonts?.ready.then(once);
