@@ -260,7 +260,10 @@ export function initField() {
   let rep = 0, bTopV = -1e9, bBotV = -1e9, bLeftV = 0;
   const overBeach = () => !touch && hov && mx >= bLeftV && my >= bTopV && my < bBotV;
   const waveEl = document.getElementById('flow');
-  const overWave = () => { if (!waveEl) return false; const r = waveEl.getBoundingClientRect(); return mx >= r.left && mx <= r.right && my >= r.top && my <= r.bottom; };
+  const wavePanel = document.querySelector<HTMLElement>('#process .steps');
+  const inRect = (r: DOMRect) => mx >= r.left && mx <= r.right && my >= r.top && my <= r.bottom;
+  /* over the wave (it parts instead), but not over the steps standing on it: they get the trail like the rest of the page */
+  const overWave = () => !!waveEl && inRect(waveEl.getBoundingClientRect()) && !(wavePanel && inRect(wavePanel.getBoundingClientRect()));
   let pScale = 1, pX0 = 0, pY0 = 0, pRows = 1, pC0 = 0, pC1 = 0, pW = 0, pFade = false;
   /* full width, cover-fitted; the crop keeps the moon and the top of the village */
   /* c0, n: the painting box's first column and width, in cells. The painting (with its synthesized sides) is
