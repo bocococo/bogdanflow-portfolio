@@ -215,7 +215,7 @@ main { position: relative; z-index: 2; }
 .track-wrap a { -webkit-user-drag: none; }
 .track { display: flex; gap: 28px; width: max-content; padding: 0 max(var(--gutter), calc((100vw - var(--maxw)) / 2)); will-change: transform; }
 .slide { flex: 0 0 auto; width: min(86vw, 518px); display: flex; flex-direction: column; text-decoration: none; color: inherit; }
-.csm { position: relative; width: 100%; aspect-ratio: 518 / 308; overflow: hidden; background: var(--c1); }
+.csm { position: relative; width: 100%; aspect-ratio: 518 / 308; overflow: hidden; background: var(--paper); } /* the page colour, so no coloured hairline shows at a fractional edge */
 .csm video, .csm img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; pointer-events: none; }
 .slide .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 18px; color: var(--muted); }
 .slide .t { font-size: clamp(22px, 2.2vw, 30px); font-weight: 500; letter-spacing: -0.03em; margin-top: 8px; }
@@ -371,12 +371,11 @@ footer { position: relative; z-index: 2; }
    the gradient fades away and the name slides below the media, pushing the meta row down ===== */
 .pgrid .slide { position: relative; z-index: 1; --tf: clamp(26px, 2.6vw, 40px); }
 .pgrid .csm { width: round(down, 100%, 9px); overflow: visible; } /* a whole number of cells wide, so the pixel gradient ends on a whole cell */
-/* the award count sits in the media's top-right corner; with a mouse it waits just above that corner and slides in
-   over the project on hover */
+/* the award count sits in the media's top-right corner; with a mouse, on hover it slides out to just above that corner */
 .pgrid .csm .ctag { position: absolute; z-index: 2; top: 12px; right: 12px; transition: transform 0.6s var(--out); }
 @media (hover: hover) and (pointer: fine) {
-  .pgrid .csm .ctag { top: 0; right: 0; transform: translateY(calc(-100% - 8px)); }
-  .pgrid .slide:hover .csm .ctag, .pgrid .slide:focus-visible .csm .ctag { transform: translate(-12px, 12px); }
+  .pgrid .csm .ctag { top: 0; right: 0; transform: translate(-12px, 12px); }
+  .pgrid .slide:hover .csm .ctag, .pgrid .slide:focus-visible .csm .ctag { transform: translateY(calc(-100% - 8px)); }
 }
 .pgrid .csm .pxg { position: absolute; left: 0; right: 0; bottom: 0; height: 180px; z-index: 1; pointer-events: none; background: var(--paper);
   -webkit-mask: var(--pxg) repeat-x left bottom / 288px 180px; mask: var(--pxg) repeat-x left bottom / 288px 180px; transition: transform 0.6s var(--out), opacity 0.5s ease; }
