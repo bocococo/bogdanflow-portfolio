@@ -2,7 +2,8 @@
    The sea heaves, foam flickers, spray falls under the claw and through the grey sky, the sky darkens towards
    the horizon as in the print, and the cursor pushes the pixels apart. Each step below frames its own part of
    the print: hover (or tap) a step and the view glides in on it, like a loupe over the woodblock. On wide screens
-   the steps stand in a column over the right end of the print, and the wave breaks up into pixels before them. */
+   the steps stand in a column over the right end of the print, and the wave breaks up into pixels before them;
+   its bottom edge breaks up too, like the hero painting's. */
 import { fit, hash2, reduced } from './util';
 import { WAVE } from './wave-data';
 import type { Sprite } from './wave-data';
@@ -99,6 +100,9 @@ export function initFlow() {
           const left = vis - c, edge = 3 + 4 * (0.5 + 0.5 * Math.sin(r * 0.37 + 1.3)) + hash2((r >> 1) + 3.3, c >> 2) * 4;
           if (left <= 0 || (left < edge && hash2(r + 2.2, c) < 1 - left / edge)) continue;
         }
+        /* the bottom edge breaks up the same way, as under the hero painting */
+        const below = rows - r, bedge = 3 + 4 * (0.5 + 0.5 * Math.sin(c * 0.37 + 0.7)) + hash2((c >> 1) + 3.3, r >> 2) * 4;
+        if (below < bedge && hash2(c + 2.2, r + 0.5) < 1 - below / bedge) continue;
         let fc = c, fr = r + heave;
         if (pstr > 0.01) {
           const dx = (c + 0.5) * C - pmx, dy = (r + 0.5) * C - pmy, d = Math.hypot(dx, dy) + 0.001;
