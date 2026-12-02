@@ -1,7 +1,8 @@
 /* Process visual: Hokusai's Great Wave on the page's 9px grid (wave-data.ts), the full width of the screen.
    The sea heaves, foam flickers, spray falls under the claw and through the grey sky, the sky darkens towards
    the horizon as in the print, and the cursor pushes the pixels apart. Each step below frames its own part of
-   the print: hover (or tap) a step and the view glides in on it, like a loupe over the woodblock. */
+   the print: hover (or tap) a step and the view glides in on it, like a loupe over the woodblock. On wide screens
+   the steps stand in a column over the right end of the print, and the wave breaks up into pixels before them. */
 import { fit, hash2, reduced } from './util';
 import { WAVE } from './wave-data';
 import type { Sprite } from './wave-data';
@@ -25,6 +26,7 @@ export function initFlow() {
   let clk = 0, pmx = 0, pmy = 0, pstr = 0, ptgt = 0, ST = -1;
   const view = [0, 0, 0]; /* current view: left, top and width in WAVE cells (height follows the canvas shape) */
   const settle = () => { if (st.w) frame(); };
+  const panel = document.querySelector<HTMLElement>('#process .steps');
 
   /* the strip resampled to the canvas's own row count, so at rest each canvas cell is one cell of the print.
      Each cell takes the weighted majority of nine samples, which keeps thin lines and the boats from dropping out. */
@@ -60,28 +62,28 @@ export function initFlow() {
 
   /* where the view should be: the whole height with the extra sea split two parts left to one part right,
      or a step's close-up; always inside the strip */
-  function target(cols: number, rows: number) {
+  function target(cols: number, rows: number, vis: number) {
     const { w: EW, h: EH, x0, w0 } = WAVE, asp = cols / rows;
-    let vw: number, vx: number, vy: number;
     if (ST < 0) {
-      vw = Math.min(EW, EH * asp);
-      vx = vw >= w0 ? x0 - ((vw - w0) * 2) / 3 : x0 + (w0 - vw) * 0.3; /* narrow screens keep the great wave in view */
-      vy = 0;
-    } else {
-      const [cx, cy, z] = VIEWS[ST];
-      vw = (EH / z) * asp;
-      vx = x0 + cx * w0 - vw / 2;
-      vy = cy * EH - EH / z / 2;
+      /* at rest the print spans the whole canvas; where the steps sit over its right end it is simply not drawn */
+      const vw = Math.min(EW, EH * asp), vx = vw >= w0 ? x0 - ((vw - w0) * 2) / 3 : x0 + (w0 - vw) * 0.3;
+      return [Math.max(0, Math.min(EW - vw, vx)), 0, vw];
     }
-    const vh = vw / asp;
-    return [Math.max(0, Math.min(EW - vw, vx)), Math.max(0, Math.min(EH - vh, vy)), vw];
+    /* a close-up is framed on the part of the canvas that is drawn (the first vis columns) */
+    const [cx, cy, z] = VIEWS[ST], vh = EH / z, seen = (vh * vis) / rows;
+    const vx = Math.max(0, Math.min(EW - seen, x0 + cx * w0 - seen / 2)), vy = Math.max(0, Math.min(EH - vh, cy * EH - vh / 2));
+    return [vx, vy, (vh * cols) / rows];
   }
 
   function frame() {
     const W = st.w, H = st.h, cols = Math.ceil(W / C), rows = Math.ceil(H / C);
     ctx.clearRect(0, 0, W, H);
     pstr += (ptgt - pstr) * 0.09;
-    const tv = target(cols, rows), ease = still || view[2] === 0 ? 1 : 0.075;
+    /* on wide screens the steps stand over the right end of the canvas: the wave stops short of them and its edge
+       breaks up into loose pixels, like the bottom of the hero painting */
+    const cr = cv!.getBoundingClientRect(), pr = panel && getComputedStyle(panel).position === 'absolute' ? panel.getBoundingClientRect() : null;
+    const vis = pr ? Math.max(8, Math.min(cols, Math.floor((pr.left - cr.left - 18) / C))) : cols;
+    const tv = target(cols, rows, vis), ease = still || view[2] === 0 ? 1 : 0.075;
     for (let i = 0; i < 3; i++) view[i] += (tv[i] - view[i]) * ease;
     const [vx, vy, vw] = view, vh = (vw * rows) / cols;
     /* full detail once a canvas cell covers less than about two cells of the print, the resampled strip otherwise */
@@ -93,6 +95,10 @@ export function initFlow() {
     for (let c = 0; c < cols; c++) {
       const heave = Math.sin(c * 0.075 - t * 1.4) * 0.45 + Math.sin(c * 0.021 + t * 0.6) * 0.3; /* a gentle swell, so the print keeps its lines */
       for (let r = 0; r < rows; r++) {
+        if (pr) {
+          const left = vis - c, edge = 3 + 4 * (0.5 + 0.5 * Math.sin(r * 0.37 + 1.3)) + hash2((r >> 1) + 3.3, c >> 2) * 4;
+          if (left <= 0 || (left < edge && hash2(r + 2.2, c) < 1 - left / edge)) continue;
+        }
         let fc = c, fr = r + heave;
         if (pstr > 0.01) {
           const dx = (c + 0.5) * C - pmx, dy = (r + 0.5) * C - pmy, d = Math.hypot(dx, dy) + 0.001;

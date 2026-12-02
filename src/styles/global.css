@@ -165,8 +165,18 @@ main { position: relative; z-index: 2; }
 .proc .ph { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--cell) * 2); margin-bottom: calc(var(--cell) * 3); }
 .proc .pd { color: var(--body); font-size: clamp(15px, 1.15vw, 18px); line-height: 1.62; max-width: 46ch; }
 .flow { width: 100%; aspect-ratio: 16 / 9; margin-bottom: clamp(14px, 2.4vh, 26px); }
-/* edge to edge: the whole width of the print across the screen, cropped a little top and bottom */
-.proc .flow { width: auto; margin-left: calc(-1 * var(--gutter)); margin-right: calc(-1 * var(--gutter)); aspect-ratio: 39 / 20; }
+/* edge to edge: the whole width of the print across the screen, cropped a little top and bottom. On wide screens
+   the four steps stand in a column over its right end, where the wave breaks up into pixels; below that they follow it */
+.proc .pw { position: relative; margin-left: calc(-1 * var(--gutter)); margin-right: calc(-1 * var(--gutter)); }
+.proc .flow { aspect-ratio: 39 / 20; }
+.proc .pw .steps { padding: 0 var(--gutter); }
+@media (min-width: 1100px) {
+  .proc .pw .flow { margin-bottom: 0; }
+  .proc .pw .steps { position: absolute; z-index: 2; top: calc(var(--cell) * 4); bottom: calc(var(--cell) * 3); right: var(--gutter); width: clamp(240px, 17.5vw, 360px); padding: 0; grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); gap: 0; }
+  .proc .pw .step { justify-content: center; gap: 10px; padding: 12px 0 15px; border-top: 1px solid var(--line); }
+  .proc .pw .step:last-child { border-bottom: 1px solid var(--line); }
+  .proc .pw .step .dd { font-size: 13px; }
+}
 .flow canvas { width: 100%; height: 100%; display: block; }
 .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
 @media (min-width: 840px) { .steps { grid-template-columns: repeat(4, 1fr); } }
