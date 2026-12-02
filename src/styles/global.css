@@ -386,15 +386,15 @@ footer { position: relative; z-index: 2; }
 }
 .pgrid .csm .pxg { position: absolute; left: 0; right: 0; bottom: 0; height: 180px; z-index: 1; pointer-events: none; background: var(--paper);
   -webkit-mask: var(--pxg) repeat-x left bottom / 288px 180px; mask: var(--pxg) repeat-x left bottom / 288px 180px; transition: transform 0.6s var(--out), opacity 0.5s ease; }
-/* the name keeps 8px under it for an orange pixel underline, drawn left to right once the name has slid out below the media */
+/* the name keeps 8px under it for a thin orange underline, drawn left to right once the name has slid out below the media */
 .pgrid .slide .t { position: relative; z-index: 2; margin: 14px 0 0; width: fit-content; max-width: calc(100% - 32px); padding-bottom: 8px; font-size: var(--tf); line-height: 1.05; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  background: repeating-linear-gradient(90deg, var(--c4) 0 8px, transparent 8px 9px) left bottom / 0% 4px no-repeat;
+  background: linear-gradient(var(--c4), var(--c4)) left bottom / 0% 2px no-repeat;
   transform: translate(16px, calc(-100% - 22px)); transition: transform 0.6s var(--out), background-size 0.25s ease; }
 .pgrid .slide .below { transform: translateY(calc(-1.05 * var(--tf) - 22px)); transition: transform 0.6s var(--out); }
 .pgrid .slide .meta { margin-top: 14px; }
 @media (hover: hover) and (pointer: fine) {
   .pgrid .slide:hover, .pgrid .slide:focus-visible { z-index: 3; }
-  .pgrid .slide:hover .t, .pgrid .slide:focus-visible .t { transform: none; background-size: 100% 4px; transition: transform 0.6s var(--out), background-size 0.6s var(--out) 0.32s; }
+  .pgrid .slide:hover .t, .pgrid .slide:focus-visible .t { transform: none; background-size: 100% 2px; transition: transform 0.6s var(--out), background-size 0.6s var(--out) 0.32s; }
   .pgrid .slide:hover .below, .pgrid .slide:focus-visible .below { transform: none; }
   .pgrid .slide:hover .pxg, .pgrid .slide:focus-visible .pxg { transform: translateY(35%); opacity: 0; }
 }
