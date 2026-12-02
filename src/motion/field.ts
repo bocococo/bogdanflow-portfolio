@@ -123,10 +123,11 @@ export function initField() {
     }
     framed = r;
   }
-  /* the dimension badge, like a design tool's: drawn small and crisp, straight to the canvas */
+  /* the dimension badge, like a design tool's: drawn small and crisp, straight to the canvas, over the frame's
+     top-right corner so it stays clear of the tagline above a heading's left end */
   function drawBadge(r: DOMRect) {
     const P = 2, text = `${Math.round(r.width)} X ${Math.round(r.height)}`, tw = textCols(text) * P, bw = tw + 10, bh = GLYPH_H * P + 8;
-    const x = (Math.floor(r.left / CELL) - 2) * CELL, y = (Math.floor(r.top / CELL) - 2) * CELL - bh - 5;
+    const x = (Math.ceil(r.right / CELL) + 2) * CELL - bw, y = (Math.floor(r.top / CELL) - 2) * CELL - bh - 5;
     if (y < 4) return;
     ctx!.fillStyle = PAL.c4; ctx!.fillRect(x, y, bw, bh);
     ctx!.fillStyle = '#fff';
