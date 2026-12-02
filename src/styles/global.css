@@ -5,7 +5,7 @@
   --paper: #07040f;
   --ink: #f2eeff;
   --body: #c4bce3;
-  --muted: #7c70a6;
+  --muted: #a69cca; /* small labels: light enough to read easily on the dark page */
   --line: rgba(242, 238, 255, 0.13);
   --grid: #120b23;
 
@@ -130,7 +130,8 @@ main { position: relative; z-index: 2; }
 .pts .n { color: var(--muted); white-space: nowrap; }
 .pts b { font-weight: 500; color: var(--ink); }
 .pts .tag { justify-self: end; }
-.pts a.row { transition: padding 0.3s steps(3), background 0.2s; }
+.pts a.row { transition: padding 0.45s var(--out), background 0.35s ease, color 0.35s ease; }
+.pts a.row b, .pts a.row .n { transition: color 0.35s ease; }
 @media (hover: hover) {
   .pts a.row:hover { padding-left: var(--cell); padding-right: var(--cell); background: var(--inv-bg); color: color-mix(in srgb, var(--inv-fg) 78%, transparent); }
   .pts a.row:hover b { color: var(--inv-fg); }
@@ -245,7 +246,7 @@ main { position: relative; z-index: 2; }
 .slide.q blockquote p + p { margin-top: 0.8em; color: color-mix(in srgb, var(--card-fg) 62%, transparent); }
 .slide.q .who { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; }
 .slide.q .who b { display: block; font-weight: 500; font-size: 16px; }
-.slide.q .who span { color: color-mix(in srgb, var(--card-fg) 50%, transparent); font-size: 13px; }
+.slide.q .who span { color: color-mix(in srgb, var(--card-fg) 68%, transparent); font-size: 13px; }
 .slide.q .who a { color: var(--card-fg); }
 .qmark { display: block; width: 36px; height: 27px; color: var(--c4); margin-bottom: calc(var(--cell) * 1.5); }
 
@@ -369,7 +370,14 @@ footer { position: relative; z-index: 2; }
 /* ===== project card: the name sits inside the media over a pixel gradient; on hover
    the gradient fades away and the name slides below the media, pushing the meta row down ===== */
 .pgrid .slide { position: relative; z-index: 1; --tf: clamp(26px, 2.6vw, 40px); }
-.pgrid .csm { width: round(down, 100%, 9px); } /* a whole number of cells wide, so the pixel gradient ends on a whole cell */
+.pgrid .csm { width: round(down, 100%, 9px); overflow: visible; } /* a whole number of cells wide, so the pixel gradient ends on a whole cell */
+/* the award count sits in the media's top-right corner; with a mouse it waits just above that corner and slides in
+   over the project on hover */
+.pgrid .csm .ctag { position: absolute; z-index: 2; top: 12px; right: 12px; transition: transform 0.6s var(--out); }
+@media (hover: hover) and (pointer: fine) {
+  .pgrid .csm .ctag { top: 0; right: 0; transform: translateY(calc(-100% - 8px)); }
+  .pgrid .slide:hover .csm .ctag, .pgrid .slide:focus-visible .csm .ctag { transform: translate(-12px, 12px); }
+}
 .pgrid .csm .pxg { position: absolute; left: 0; right: 0; bottom: 0; height: 180px; z-index: 1; pointer-events: none; background: var(--paper);
   -webkit-mask: var(--pxg) repeat-x left bottom / 288px 180px; mask: var(--pxg) repeat-x left bottom / 288px 180px; transition: transform 0.6s var(--out), opacity 0.5s ease; }
 .pgrid .slide .t { position: relative; z-index: 2; margin: 14px 0 0; max-width: calc(100% - 32px); font-size: var(--tf); line-height: 1.05; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;

@@ -51,6 +51,7 @@ const ditherSvg = (() => {
               <div class="csm">
                 <video src={`/media/${p.slug}/card.mp4`} poster={`/media/${p.slug}/card.webp`} autoplay loop muted playsinline preload="none" />
                 <span class="pxg" aria-hidden="true" />
+                {p.awards.length > 0 && <span class={`tag ctag t-${p.slug}`}>{p.awards.length} awards</span>}
               </div>
               <p class="t">{p.name}</p>
               <div class="below">
@@ -58,11 +59,6 @@ const ditherSvg = (() => {
                   <span>{p.no} · {p.domain}</span>
                   <span>{p.year}</span>
                 </div>
-                {p.awards.length > 0 && (
-                  <div class="tags">
-                    <span class={`tag t-${p.slug}`}>{p.awards.length} awards</span>
-                  </div>
-                )}
               </div>
             </a>
           ))
