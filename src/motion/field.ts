@@ -4,7 +4,7 @@
    - a heat trail that follows the cursor and changes behaviour by context
    - a design-tool selection frame (with live dimensions) around the headline you are near
    - a click drops water on the page: a splash and rings spreading out, each drop in the next colour
-   - a single-colour star for a cursor in the awards, its colour set by where in the section you are
+   - a single-colour star for a cursor in the awards, whose colour changes on its own, sweeping across it pixel by pixel
    - a pixel marquee above the CTA */
 import { stamp, columns, textCols, GLYPH_H } from './font';
 import { PAL, colorOf, hash2, lens, whirl } from './util';
@@ -15,8 +15,24 @@ const CELL = 9;
 const DARK = ['#141a4a', '#1b1f5e', '#251f6e', '#2f2379', '#392884'];
 const darkOf = (v: number) => (v < 0.3 ? '' : v < 0.46 ? DARK[0] : v < 0.62 ? DARK[1] : v < 0.78 ? DARK[2] : v < 0.9 ? DARK[3] : DARK[4]);
 const BRUSH = 10;
-/* a regular five-pointed star, rasterized on the grid (13 wide, 11 high) */
-const STAR = ['......#......', '......#......', '.....###.....', '.....###.....', '.###########.', '..#########..', '...#######...', '....#####....', '...#######...', '...##...##...', '...#.....#...'];
+/* a regular five-pointed star on the grid, 17 cells wide and 15 high */
+const STAR = [
+  '........#........',
+  '........#........',
+  '.......###.......',
+  '.......###.......',
+  '......#####......',
+  '.###############.',
+  '..#############..',
+  '...###########...',
+  '....#########....',
+  '.....#######.....',
+  '.....#######.....',
+  '....#########....',
+  '....###...###....',
+  '...###.....###...',
+  '...##.......##...',
+];
 
 /* a water drop: where it fell (x in the viewport, y on the page), when, and its colour */
 type Drop = { x: number; y: number; t0: number; k: number };
@@ -36,7 +52,7 @@ export function initField() {
 
   let W = 0, H = 0, cols = 0, rows = 0, heat = new Float32Array(0), trail = new Float32Array(0); /* trail: the cursor's own, drawn in dark tones */
   let t = 0, introT = reduce ? 9 : 0, last = 0;
-  let mx = -1, my = -1, pmx = -1, pmy = -1, hov = false, zone = '', zoneEl: HTMLElement | null = null, lastMove = 0;
+  let mx = -1, my = -1, pmx = -1, pmy = -1, hov = false, zone = '', lastMove = 0;
   let hoverEl: Element | null = null;
   let wordUntil = 0;
   const drops: Drop[] = [];
@@ -125,7 +141,7 @@ export function initField() {
 
 
   /* ---------- input ---------- */
-  const zoneOf = (el: Element | null) => { zoneEl = (el?.closest?.('[data-zone]') as HTMLElement | null) ?? null; return zoneEl?.dataset.zone || ''; };
+  const zoneOf = (el: Element | null) => (el?.closest?.('[data-zone]') as HTMLElement | null)?.dataset.zone || '';
   if (!touch && !reduce) {
     addEventListener('pointermove', (e) => {
       mx = e.clientX; my = e.clientY; hov = true; lastMove = performance.now() / 1000; zone = zoneOf(e.target as Element);
@@ -347,13 +363,21 @@ export function initField() {
       }
     }
 
-    /* the awards star: one colour, set by the part of the section under the cursor */
-    if (!touch && hov && zone === 'star' && zoneEl && mx >= 0) {
-      const zr = zoneEl.getBoundingClientRect(), nx = (mx - zr.left) / zr.width, ny = (my - zr.top) / zr.height;
-      const STARS = [PAL.c2, PAL.c3, PAL.c4, PAL.sig, '#8fb6ff', PAL.ink];
-      ctx!.fillStyle = STARS[Math.max(0, Math.min(2, Math.floor(ny * 3))) * 2 + (nx < 0.5 ? 0 : 1)];
-      const sc = Math.round(mx / CELL) - 6, sr = Math.round((my + sy) / CELL) - 5;
-      for (let j = 0; j < STAR.length; j++) for (let i = 0; i < STAR[j].length; i++) if (STAR[j][i] === '#') cellAt(sc + i, sr + j);
+    /* the awards star: one colour at a time. Every 1.8s the next colour sweeps across it pixel by pixel, from one
+       side to the other (left, top, right, corner in turn), with a slightly ragged front */
+    if (!touch && hov && zone === 'star' && mx >= 0) {
+      const STARS = [PAL.c2, PAL.c3, PAL.c4, PAL.sig, '#8fb6ff', PAL.ink], P = 1.8, k = Math.floor(ns / P);
+      const sweep = Math.max(0, Math.min(1, ((ns % P) - (P - 0.7)) / 0.7)), dir = k % 4, sw = STAR[0].length - 1, sh = STAR.length - 1;
+      const from = STARS[k % STARS.length], to = STARS[(k + 1) % STARS.length];
+      const sc = Math.round(mx / CELL) - (sw >> 1), sr = Math.round((my + sy) / CELL) - (sh >> 1);
+      for (const pass of [0, 1]) {
+        ctx!.fillStyle = pass ? to : from;
+        for (let j = 0; j <= sh; j++) for (let i = 0; i <= sw; i++) {
+          if (STAR[j][i] !== '#') continue;
+          const x = i / sw, y = j / sh, p = (dir === 0 ? x : dir === 1 ? y : dir === 2 ? 1 - x : (x + y) / 2) + (hash2(i + k, j) - 0.5) * 0.14;
+          if ((p < sweep * 1.16 - 0.08) === (pass === 1)) cellAt(sc + i, sr + j);
+        }
+      }
     }
 
     /* hovered card / button: a one-cell line of travelling colour around it */
