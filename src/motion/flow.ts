@@ -1,7 +1,7 @@
-/* Process visual: Hokusai's Great Wave on the page's 9px grid (wave-data.ts), as a long low strip: the print in the
-   middle, synthesized sea on both sides, more of it to the left. The sea heaves, foam flickers, spray falls
-   under the claw, and the cursor pushes the pixels apart. Each step below frames its own part of the print:
-   hover (or tap) a step and the view glides in on it, like a loupe over the woodblock. */
+/* Process visual: Hokusai's Great Wave on the page's 9px grid (wave-data.ts), at the print's own proportions.
+   The sea heaves, foam flickers, spray falls under the claw, and the cursor pushes the pixels apart. Each step
+   beside it frames its own part of the print: hover (or tap) a step and the view glides in on it, like a loupe
+   over the woodblock. A wider canvas would show the synthesized sea around the print, more of it on the left. */
 import { fit, hash2, reduced } from './util';
 import { WAVE } from './wave-data';
 import type { Sprite } from './wave-data';
@@ -11,10 +11,10 @@ const INK = ['', '#16246b', '#146ef5', '#8fb6ff', '#eef1ff', '#d97757', '#7b5cff
 
 /* centre x across the print (0..1), centre y down its height (0..1) and zoom, for each step */
 const VIEWS = [
-  [0.42, 0.24, 3.2], /* Read: the crest, where the motion starts */
-  [0.45, 0.84, 3],   /* Build: the boat and its crew under the wave */
-  [0.55, 0.38, 3.2], /* Animate: the claws and the falling spray */
-  [0.66, 0.68, 3],   /* Hand over: Fuji, calm in the middle of it all */
+  [0.42, 0.24, 2.6], /* Read: the crest, where the motion starts */
+  [0.45, 0.8, 2.4],  /* Build: the boat and its crew under the wave */
+  [0.56, 0.4, 2.6],  /* Animate: the claws and the falling spray */
+  [0.65, 0.66, 2.4], /* Hand over: Fuji, calm in the middle of it all */
 ];
 
 export function initFlow() {

@@ -164,10 +164,7 @@ main { position: relative; z-index: 2; }
 .proc { position: relative; z-index: 2; padding: calc(var(--cell) * 7) var(--gutter); }
 .proc .ph { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--cell) * 2); margin-bottom: calc(var(--cell) * 3); }
 .proc .pd { color: var(--body); font-size: clamp(15px, 1.15vw, 18px); line-height: 1.62; max-width: 46ch; }
-.flow { width: 100%; aspect-ratio: 13 / 5; margin-bottom: clamp(14px, 2.4vh, 26px); }
-/* a long, low strip: the print in the middle, more sea on its left than on its right */
-@media (max-width: 1100px) { .flow { aspect-ratio: 11 / 5; } }
-@media (max-width: 720px) { .flow { aspect-ratio: 9 / 5; } }
+.flow { width: 100%; aspect-ratio: 16 / 9; margin-bottom: clamp(14px, 2.4vh, 26px); } /* the print's own proportions */
 .flow canvas { width: 100%; height: 100%; display: block; }
 .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
 @media (min-width: 840px) { .steps { grid-template-columns: repeat(4, 1fr); } }
@@ -184,6 +181,15 @@ main { position: relative; z-index: 2; }
   .step:hover .pxline { opacity: 1; }
   .pxline::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(11, 11, 15, 0.12) 0 8px, transparent 8px 9px); }
   .pxline i { position: absolute; top: 0; left: 0; width: 62px; height: 8px; background: repeating-linear-gradient(90deg, var(--c4) 0 8px, transparent 8px 9px); transform: translateX(var(--lx, 0px)); }
+}
+
+/* the print on the right, the four steps as tabs down its left side; on narrow screens the print comes first */
+@media (min-width: 900px) {
+  .proc .pw { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 2.5fr); grid-template-areas: 'steps flow'; column-gap: calc(var(--cell) * 3); align-items: stretch; }
+  .proc .pw .flow { grid-area: flow; margin-bottom: 0; }
+  .proc .pw .steps { grid-area: steps; grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); gap: 0; }
+  .proc .pw .step { justify-content: center; gap: 10px; padding: 14px 0 17px; border-top: 1px solid var(--line); }
+  .proc .pw .step:last-child { border-bottom: 1px solid var(--line); }
 }
 
 /* ===== carousels ===== */
