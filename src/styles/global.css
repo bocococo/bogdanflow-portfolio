@@ -308,7 +308,7 @@ footer { position: relative; z-index: 2; }
 
 
 /* ===== the Great Wave in the process section, with its museum placard ===== */
-.flow { position: relative; cursor: crosshair; }
+.flow { position: relative; }
 .plate { color: var(--muted); font-size: 10px; letter-spacing: 0.14em; }
 .plate span { color: var(--c4); }
 .flow .plate { position: absolute; right: var(--gutter); bottom: calc(100% + 8px); }

@@ -87,7 +87,8 @@ export function initFlow() {
     /* full detail once a canvas cell covers less than about two cells of the print, the resampled strip otherwise */
     if (rest.h !== rows) resample(rows);
     const fine = rows / vh > 0.6, sp = fine ? WAVE : rest, f = fine ? 1 : rest.s;
-    const t = clk * 0.02, tick = Math.floor(clk / 8), fall = Math.floor(clk / 5), R = H * 0.3;
+    const t = clk * 0.02, tick = Math.floor(clk / 8), fall = Math.floor(clk / 5);
+    const R = Math.max(120, Math.min(210, innerHeight * 0.22)); /* the same lens as the hero painting */
 
     for (let c = 0; c < cols; c++) {
       const heave = Math.sin(c * 0.075 - t * 1.4) * 0.45 + Math.sin(c * 0.021 + t * 0.6) * 0.3; /* a gentle swell, so the print keeps its lines */
@@ -96,9 +97,10 @@ export function initFlow() {
         if (pstr > 0.01) {
           const dx = (c + 0.5) * C - pmx, dy = (r + 0.5) * C - pmy, d = Math.hypot(dx, dy) + 0.001;
           if (d < R) {
-            if (d < R * 0.22 * pstr) continue; /* clear hole under the cursor */
-            const k = (1 - d / R) ** 2 * pstr * R * 0.55;
-            fc = c - ((dx / d) * k) / C; fr = r + heave - ((dy / d) * k) / C;
+            if (d < R * 0.2 * pstr) continue; /* clear hole under the cursor */
+            /* sample from nearer the cursor in whole cells, as on the hero, so the water is pushed outward */
+            const k = (1 - d / R) ** 2 * pstr * R * 0.5;
+            fc = c - Math.round(((dx / d) * k) / C); fr = r + heave - Math.round(((dy / d) * k) / C);
           }
         }
         const px = vx + (fc / cols) * vw, py = vy + (fr / rows) * vh; /* in WAVE cells */

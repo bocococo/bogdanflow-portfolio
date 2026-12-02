@@ -198,7 +198,7 @@ export function initField() {
       if (zone === 'star') {
         if (!wasStar) for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.2832, s = BRUSH * (0.7 + hash2(i, mx) * 0.7); sparks.push({ x: mx, y: my, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1 }); }
         stampShape(STAR, mx, my, 2); pmx = mx; pmy = my;
-      } else if (overBeach()) { pmx = mx; pmy = my; } /* no trail on the painting: it parts instead */
+      } else if (overBeach() || overWave()) { pmx = mx; pmy = my; } /* no trail on the paintings: they part instead */
       else follow(mx, my, my > heroBottom ? BRUSH * 0.5 : BRUSH);
       wasStar = zone === 'star';
     }
@@ -259,6 +259,8 @@ export function initField() {
   const NIGHT = STARRY_COLORS;
   let rep = 0, bTopV = -1e9, bBotV = -1e9, bLeftV = 0;
   const overBeach = () => !touch && hov && mx >= bLeftV && my >= bTopV && my < bBotV;
+  const waveEl = document.getElementById('flow');
+  const overWave = () => { if (!waveEl) return false; const r = waveEl.getBoundingClientRect(); return mx >= r.left && mx <= r.right && my >= r.top && my <= r.bottom; };
   let pScale = 1, pX0 = 0, pY0 = 0, pRows = 1, pC0 = 0, pC1 = 0, pW = 0, pFade = false;
   /* full width, cover-fitted; the crop keeps the moon and the top of the village */
   /* c0, n: the painting box's first column and width, in cells. The painting (with its synthesized sides) is
