@@ -3,7 +3,9 @@
      hovering it parts the scene around the cursor, like the process visual
    - a heat trail that follows the cursor and changes behaviour by context
    - a design-tool selection frame (with live dimensions) around the headline you are near
-   - shockwaves on press-and-hold / double click, a pixel marquee above the CTA */
+   - a click drops water on the page: a splash and rings spreading out, each drop in the next colour
+   - a single-colour star for a cursor in the awards, its colour set by where in the section you are
+   - a pixel marquee above the CTA */
 import { stamp, columns, textCols, GLYPH_H } from './font';
 import { PAL, colorOf, hash2, lens, whirl } from './util';
 import { STARRY, STARRY_COLORS } from './starry-data';
@@ -13,10 +15,11 @@ const CELL = 9;
 const DARK = ['#141a4a', '#1b1f5e', '#251f6e', '#2f2379', '#392884'];
 const darkOf = (v: number) => (v < 0.3 ? '' : v < 0.46 ? DARK[0] : v < 0.62 ? DARK[1] : v < 0.78 ? DARK[2] : v < 0.9 ? DARK[3] : DARK[4]);
 const BRUSH = 10;
-const STAR = ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..##.##..', '.##...##.', '.#.....#.'];
+/* a regular five-pointed star, rasterized on the grid (13 wide, 11 high) */
+const STAR = ['......#......', '......#......', '.....###.....', '.....###.....', '.###########.', '..#########..', '...#######...', '....#####....', '...#######...', '...##...##...', '...#.....#...'];
 
-type Wave = { x: number; y: number; t0: number; pow: number };
-type Spark = { x: number; y: number; vx: number; vy: number; life: number };
+/* a water drop: where it fell (x in the viewport, y on the page), when, and its colour */
+type Drop = { x: number; y: number; t0: number; k: number };
 
 export function initField() {
   const cv = document.getElementById('field') as HTMLCanvasElement | null;
@@ -32,13 +35,12 @@ export function initField() {
   const SEED = Math.random() * 1000;
 
   let W = 0, H = 0, cols = 0, rows = 0, heat = new Float32Array(0), trail = new Float32Array(0); /* trail: the cursor's own, drawn in dark tones */
-  let t = 0, introT = reduce ? 9 : 0, shake = 0, last = 0;
-  let mx = -1, my = -1, pmx = -1, pmy = -1, hov = false, zone = '', wasStar = false, lastMove = 0;
+  let t = 0, introT = reduce ? 9 : 0, last = 0;
+  let mx = -1, my = -1, pmx = -1, pmy = -1, hov = false, zone = '', zoneEl: HTMLElement | null = null, lastMove = 0;
   let hoverEl: Element | null = null;
-  let charging = false, chT0 = 0, chx = 0, chy = 0;
   let wordUntil = 0;
-  const waves: Wave[] = [];
-  const sparks: Spark[] = [];
+  const drops: Drop[] = [];
+  let dropK = 0;
   let frames: HTMLElement[] = [];
   let framed: DOMRect | null = null;
 
@@ -81,16 +83,6 @@ export function initField() {
     for (let s = 1; s <= n; s++) splat(pmx + (dx * s) / n, pmy + (dy * s) / n, 0.16, radius, buf);
     pmx = x; pmy = y;
   }
-  function stampShape(shape: string[], x: number, y: number, scale: number) {
-    const w = shape[0].length, h = shape.length, c0 = Math.round(x / CELL) - ((w * scale) >> 1), r0 = Math.round(y / CELL) - ((h * scale) >> 1);
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-      if (shape[j][i] !== '#') continue;
-      for (let b = 0; b < scale; b++) for (let a = 0; a < scale; a++) {
-        const C = c0 + i * scale + a, R = r0 + j * scale + b;
-        put(C, R, 0.82 + 0.14 * Math.sin((C + R) * 0.6 - t * 0.006));
-      }
-    }
-  }
 
   /* ---------- selection frame around the nearest headline ---------- */
   function nearFrame(x: number, y: number, margin: number): DOMRect | null {
@@ -125,14 +117,15 @@ export function initField() {
     stamp(text, 0, 0, 1, (c, rr) => ctx!.fillRect(x + 5 + c * P, y + 4 + rr * P, P, P));
   }
 
-  function burst(n: number, pow: number) {
+  /* a shower of drops across the screen */
+  function rain(n: number) {
     const now = performance.now() / 1000;
-    for (let i = 0; i < n; i++) waves.push({ x: Math.random() * W, y: Math.random() * H, t0: now, pow: pow * (0.6 + Math.random()) });
-    shake = Math.max(shake, 1.4);
+    for (let i = 0; i < n; i++) drops.push({ x: Math.random() * W, y: Math.random() * H + scrollY, t0: now + i * 0.09, k: dropK++ });
   }
 
+
   /* ---------- input ---------- */
-  const zoneOf = (el: Element | null) => (el?.closest?.('[data-zone]') as HTMLElement | null)?.dataset.zone || '';
+  const zoneOf = (el: Element | null) => { zoneEl = (el?.closest?.('[data-zone]') as HTMLElement | null) ?? null; return zoneEl?.dataset.zone || ''; };
   if (!touch && !reduce) {
     addEventListener('pointermove', (e) => {
       mx = e.clientX; my = e.clientY; hov = true; lastMove = performance.now() / 1000; zone = zoneOf(e.target as Element);
@@ -150,23 +143,7 @@ export function initField() {
     const inert = 'a,button,input,.track-wrap,.life,.steps';
     addEventListener('pointerdown', (e) => {
       if ((e.target as Element).closest(inert)) return;
-      charging = true; chT0 = performance.now() / 1000; chx = e.clientX; chy = e.clientY;
-    });
-    const release = () => {
-      if (!charging) return;
-      charging = false;
-      const now = performance.now() / 1000, ch = Math.min((now - chT0) / 2.2, 1);
-      waves.push({ x: chx, y: chy, t0: now, pow: 0.35 + ch * 2.1 });
-      splat(chx, chy, 1, BRUSH * (2.5 + ch * 18));
-      shake = 0.45 + ch * 1.9;
-    };
-    addEventListener('pointerup', release);
-    addEventListener('pointercancel', release);
-    addEventListener('dblclick', (e) => {
-      if ((e.target as Element).closest(inert)) return;
-      waves.push({ x: e.clientX, y: e.clientY, t0: performance.now() / 1000, pow: 2.8 });
-      splat(e.clientX, e.clientY, 1, BRUSH * 22);
-      shake = 2.4;
+      drops.push({ x: e.clientX, y: e.clientY + scrollY, t0: performance.now() / 1000, k: dropK++ });
     });
     /* type "flow" (or the Konami code) anywhere */
     const KON = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
@@ -174,7 +151,7 @@ export function initField() {
     addEventListener('keydown', (e) => {
       ki = e.key === KON[ki] ? ki + 1 : e.key === KON[0] ? 1 : 0;
       if (e.key.length === 1) typed = (typed + e.key.toLowerCase()).slice(-4);
-      if (ki === KON.length || typed === 'flow') { ki = 0; typed = ''; wordUntil = performance.now() / 1000 + 3.2; burst(10, 1); }
+      if (ki === KON.length || typed === 'flow') { ki = 0; typed = ''; wordUntil = performance.now() / 1000 + 3.2; rain(24); }
     });
   }
 
@@ -198,19 +175,9 @@ export function initField() {
     } else if (hov && mx >= 0) {
       const fr = nearFrame(mx, my, 90);
       if (fr) stampFrame(fr);
-      if (zone === 'star') {
-        if (!wasStar) for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.2832, s = BRUSH * (0.7 + hash2(i, mx) * 0.7); sparks.push({ x: mx, y: my, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1 }); }
-        stampShape(STAR, mx, my, 2); pmx = mx; pmy = my;
-      } else if (overBeach() || overWave()) { pmx = mx; pmy = my; } /* no trail on the paintings: they part instead */
+      if (zone === 'star') { pmx = mx; pmy = my; } /* the star is the cursor here (drawn in draw) */
+      else if (overBeach() || overWave()) { pmx = mx; pmy = my; } /* no trail on the paintings: they part instead */
       else follow(mx, my, my > heroBottom ? BRUSH * 0.5 : BRUSH, overSteps() ? trail : heat); /* over the steps the trail is dark, so their text reads */
-      wasStar = zone === 'star';
-    }
-
-    for (let i = sparks.length - 1; i >= 0; i--) {
-      const s = sparks[i];
-      s.x += s.vx; s.y += s.vy; s.vx *= 0.88; s.vy *= 0.88; s.life -= 0.06;
-      if (s.life <= 0) { sparks.splice(i, 1); continue; }
-      splat(s.x, s.y, 0.45 + 0.45 * s.life, 1.6);
     }
 
     /* marquee: always on, pinned to the space above the CTA button */
@@ -236,22 +203,6 @@ export function initField() {
       const word = 'FLOW', sc = Math.max(2, Math.floor(Math.min((W * 0.7) / (textCols(word) * CELL), (H * 0.42) / (GLYPH_H * CELL))));
       const c0 = Math.round((cols - textCols(word) * sc) / 2), r0 = Math.round((rows - GLYPH_H * sc) / 2);
       stamp(word, c0, r0, sc, (c, r) => put(c, r, 0.8 + 0.18 * Math.sin((c + r) * 0.5 - t * 0.012)));
-    }
-
-    if (charging) {
-      const ch = Math.min((ns - chT0) / 2.2, 1);
-      splat(chx, chy, 0.45 + ch * 0.5, BRUSH * (2 + ch * 8));
-      shake = Math.max(shake, 0.12 + ch * 0.35);
-    }
-
-    for (let i = waves.length - 1; i >= 0; i--) {
-      const w = waves[i], age = ns - w.t0;
-      if (age > 1.5) { waves.splice(i, 1); continue; }
-      const R = age * Math.hypot(W, H) * 1.6, sig = CELL * 5.5 * w.pow, amp = Math.max(0, 1 - age / 1.5) * 1.2 * w.pow, inv = 1 / (2 * sig * sig);
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        const d = Math.hypot((c + 0.5) * CELL - w.x, (r + 0.5) * CELL - w.y) - R, g = amp * Math.exp(-d * d * inv);
-        if (g > 0.02) put(c, r, Math.min(1, g));
-      }
     }
   }
 
@@ -316,7 +267,6 @@ export function initField() {
     const tt = t * 0.001, sy = touch ? 0 : scrollY;
     ctx!.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx!.save();
-    if (shake > 0.01) { shake *= 0.9; ctx!.translate((Math.random() - 0.5) * shake * 20, (Math.random() - 0.5) * shake * 20); } else shake = 0;
     ctx!.fillStyle = PAL.paper; ctx!.fillRect(-40, -40, W + 80, H + 80);
 
     const off = sy - Math.floor(sy / CELL) * CELL;
@@ -369,6 +319,41 @@ export function initField() {
         if (col !== lastCol) { ctx!.fillStyle = col; lastCol = col; }
         ctx!.fillRect(c * CELL, vy, s, s);
       }
+    }
+
+    /* water drops: a splash, a crown of droplets thrown out, and three rings spreading and thinning out */
+    const cellAt = (c: number, dr: number) => { if (c >= 0 && c < fullC) ctx!.fillRect(c * CELL, dr * CELL - sy, s, s); };
+    const DROPS = [PAL.c2, PAL.c4, PAL.c3, PAL.sig, PAL.ink, '#8fb6ff', PAL.c1];
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const dp = drops[i], age = ns - dp.t0;
+      if (age < 0) continue;
+      if (age > 1.35) { drops.splice(i, 1); continue; }
+      ctx!.fillStyle = DROPS[dp.k % DROPS.length];
+      const c0 = Math.floor(dp.x / CELL), r0 = Math.floor(dp.y / CELL);
+      if (age < 0.26) { cellAt(c0, r0); if (age < 0.13) { cellAt(c0 - 1, r0); cellAt(c0 + 1, r0); cellAt(c0, r0 - 1); cellAt(c0, r0 + 1); } }
+      const du = age / 0.5;
+      if (du < 1) for (let k = 0; k < 6; k++) {
+        const a = k * 1.0472 + hash2(dp.k, k) * 0.6, dist = 30 * (1 - (1 - du) ** 2);
+        if (hash2(dp.k + k, Math.floor(du * 6)) < 1 - du) cellAt(Math.floor((dp.x + Math.cos(a) * dist) / CELL), Math.floor((dp.y + Math.sin(a) * dist) / CELL));
+      }
+      for (let j = 0; j < 3; j++) {
+        const u = (age - j * 0.17) / 0.95;
+        if (u <= 0 || u >= 1) continue;
+        const R = [66, 46, 28][j] * (1 - (1 - u) ** 2.2) + CELL * 0.6, keep = (1 - u) ** 0.9, n = Math.ceil(R / CELL) + 1;
+        for (let dr = -n; dr <= n; dr++) for (let dc = -n; dc <= n; dc++) {
+          const c = c0 + dc, r = r0 + dr, d = Math.hypot((c + 0.5) * CELL - dp.x, (r + 0.5) * CELL - dp.y);
+          if (Math.abs(d - R) < CELL * 0.5 && hash2(c * 1.3 + j * 7.1, r * 0.7 + dp.k) < keep) cellAt(c, r);
+        }
+      }
+    }
+
+    /* the awards star: one colour, set by the part of the section under the cursor */
+    if (!touch && hov && zone === 'star' && zoneEl && mx >= 0) {
+      const zr = zoneEl.getBoundingClientRect(), nx = (mx - zr.left) / zr.width, ny = (my - zr.top) / zr.height;
+      const STARS = [PAL.c2, PAL.c3, PAL.c4, PAL.sig, '#8fb6ff', PAL.ink];
+      ctx!.fillStyle = STARS[Math.max(0, Math.min(2, Math.floor(ny * 3))) * 2 + (nx < 0.5 ? 0 : 1)];
+      const sc = Math.round(mx / CELL) - 6, sr = Math.round((my + sy) / CELL) - 5;
+      for (let j = 0; j < STAR.length; j++) for (let i = 0; i < STAR[j].length; i++) if (STAR[j][i] === '#') cellAt(sc + i, sr + j);
     }
 
     /* hovered card / button: a one-cell line of travelling colour around it */
