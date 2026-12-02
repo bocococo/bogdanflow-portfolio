@@ -76,14 +76,19 @@ export function initFlow() {
     return [vx, vy, (vh * cols) / rows];
   }
 
+  /* the canvas's position on the page, without transforms, so its cells can sit on the page's 9px grid */
+  const pagePos = () => { let x = 0, y = 0; for (let e: HTMLElement | null = cv!; e; e = e.offsetParent as HTMLElement | null) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; };
+
   function frame() {
-    const W = st.w, H = st.h, cols = Math.ceil(W / C), rows = Math.ceil(H / C);
+    const [px0, py0] = pagePos(), ox = (C - (px0 % C)) % C, oy = (C - (py0 % C)) % C;
+    /* only whole cells, lined up with the grid behind */
+    const W = st.w, H = st.h, cols = Math.floor((W - ox) / C), rows = Math.floor((H - oy) / C);
     ctx.clearRect(0, 0, W, H);
     pstr += (ptgt - pstr) * 0.09;
     /* on wide screens the steps stand over the right end of the canvas: the wave stops short of them and its edge
        breaks up into loose pixels, like the bottom of the hero painting */
     const cr = cv!.getBoundingClientRect(), pr = panel && getComputedStyle(panel).position === 'absolute' ? panel.getBoundingClientRect() : null;
-    const vis = pr ? Math.max(8, Math.min(cols, Math.floor((pr.left - cr.left - 18) / C))) : cols;
+    const vis = pr ? Math.max(8, Math.min(cols, Math.floor((pr.left - cr.left - 18 - ox) / C))) : cols;
     const tv = target(cols, rows, vis), ease = still || view[2] === 0 ? 1 : 0.075;
     for (let i = 0; i < 3; i++) view[i] += (tv[i] - view[i]) * ease;
     const [vx, vy, vw] = view, vh = (vw * rows) / cols;
@@ -105,7 +110,7 @@ export function initFlow() {
         if (below < bedge && hash2(c + 2.2, r + 0.5) < 1 - below / bedge) continue;
         let fc = c, fr = r + heave;
         if (pstr > 0.01) {
-          const dx = (c + 0.5) * C - pmx, dy = (r + 0.5) * C - pmy, d = Math.hypot(dx, dy) + 0.001;
+          const dx = ox + (c + 0.5) * C - pmx, dy = oy + (r + 0.5) * C - pmy, d = Math.hypot(dx, dy) + 0.001;
           if (d < R) {
             if (d < R * 0.2 * pstr) continue; /* clear hole under the cursor */
             /* sample from nearer the cursor in whole cells, as on the hero, so the water is pushed outward */
@@ -129,7 +134,7 @@ export function initFlow() {
           if (spray) k = 4; else al = 0.08 + 0.74 * Math.min(1, Math.max(0, (v - 0.66) / 0.28));
         }
         ctx.globalAlpha = al; ctx.fillStyle = INK[k];
-        ctx.fillRect(c * C, r * C, C - 1, C - 1);
+        ctx.fillRect(ox + c * C, oy + r * C, C - 1, C - 1);
       }
     }
     ctx.globalAlpha = 1;

@@ -189,7 +189,7 @@ main { position: relative; z-index: 2; }
   .steps:hover .step { opacity: 0.45; }
   .steps .step:hover { opacity: 1; }
   .steps .step { cursor: none; padding-bottom: 17px; }
-  .pxline { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; opacity: 0; transition: opacity 0.25s steps(3); pointer-events: none; }
+  .pxline { position: absolute; left: 0; width: round(down, 100%, 9px); bottom: 0; height: 8px; opacity: 0; transition: opacity 0.25s steps(3); pointer-events: none; }
   .step:hover .pxline { opacity: 1; }
   .pxline::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(11, 11, 15, 0.12) 0 8px, transparent 8px 9px); }
   .pxline i { position: absolute; top: 0; left: 0; width: 62px; height: 8px; background: repeating-linear-gradient(90deg, var(--c4) 0 8px, transparent 8px 9px); transform: translateX(var(--lx, 0px)); }
@@ -244,7 +244,7 @@ main { position: relative; z-index: 2; }
 .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; border: 0; cursor: pointer; text-decoration: none; font-family: inherit; font-size: clamp(15px, 1.2vw, 18px); font-weight: 500; letter-spacing: -0.01em; padding: 16px 36px; background: var(--inv-bg); color: var(--inv-fg); transition: background 0.2s; clip-path: var(--px); }
 .btn:hover { background: var(--c2); color: #fff; }
 .btn .lbl { position: relative; z-index: 2; }
-.btn .pxfx { position: absolute; inset: 0; z-index: 1; display: grid; pointer-events: none; }
+.btn .pxfx { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; pointer-events: none; }
 .ed .btn { margin-top: calc(var(--cell) * 1.5); }
 
 /* ===== project page ===== */
@@ -360,6 +360,7 @@ footer { position: relative; z-index: 2; }
 /* ===== project card: the name sits inside the media over a pixel gradient; on hover
    the gradient fades away and the name slides below the media, pushing the meta row down ===== */
 .pgrid .slide { position: relative; z-index: 1; --tf: clamp(26px, 2.6vw, 40px); }
+.pgrid .csm { width: round(down, 100%, 9px); } /* a whole number of cells wide, so the pixel gradient ends on a whole cell */
 .pgrid .csm .pxg { position: absolute; left: 0; right: 0; bottom: 0; height: 180px; z-index: 1; pointer-events: none; background: var(--paper);
   -webkit-mask: var(--pxg) repeat-x left bottom / 288px 180px; mask: var(--pxg) repeat-x left bottom / 288px 180px; transition: transform 0.6s var(--out), opacity 0.5s ease; }
 .pgrid .slide .t { position: relative; z-index: 2; margin: 14px 0 0; max-width: calc(100% - 32px); font-size: var(--tf); line-height: 1.05; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;

@@ -331,13 +331,14 @@ export function initField() {
     if (beachOn) placePainting(ar ? Math.round(ar.left / CELL) : 0, ar ? Math.max(4, Math.round(ar.width / CELL)) : cols, bh / CELL);
 
     let lastCol = '';
+    const fullC = Math.floor(W / CELL); /* only whole cells: none cut off at the right edge of the screen */
     const r0 = Math.floor(sy / CELL) - 1, r1 = Math.floor((sy + H) / CELL) + 1;
     for (let dr = r0; dr <= r1; dr++) {
       const vy = dr * CELL - sy, vr = Math.floor((vy + CELL * 0.5) / CELL), inRow = vr >= 0 && vr < rows;
       const docY = dr * CELL + shift, rowBeach = beachOn && docY >= top && docY < top + bh;
       if (!inRow && !rowBeach) continue;
       const dAbs = Math.floor(docY / CELL), bv = (docY - top) / bh;
-      for (let c = 0; c < cols; c++) {
+      for (let c = 0; c < fullC; c++) {
         const v = inRow ? heat[vr * cols + c] * 0.92 : 0;
         let bc = '';
         if (rowBeach) {
@@ -370,6 +371,7 @@ export function initField() {
       if (r.width > 2 && r.bottom > 0 && r.top < H) {
         const o = sy % CELL, c0 = Math.floor(r.left / CELL) - 1, c1 = Math.ceil(r.right / CELL), y0 = Math.floor((r.top + o) / CELL) - 1, y1 = Math.ceil((r.bottom + o) / CELL);
         const edge = (c: number, y: number) => {
+          if (c < 0 || c >= Math.floor(W / CELL)) return;
           const w = 0.5 + 0.5 * Math.sin((c + y) * 0.8 - t * 0.006);
           ctx!.fillStyle = colorOf(0.34 + w * 0.6 + (hash2(c, y) - 0.5) * 0.12) || PAL.c1;
           ctx!.fillRect(c * CELL, y * CELL - o, s, s);

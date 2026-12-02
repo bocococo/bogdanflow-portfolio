@@ -8,7 +8,7 @@ export function initLife() {
   let cols = 0, rows = 0, a = new Uint8Array(0), b = new Uint8Array(0), quiet = 0, lastPop = -1, dirty = true;
 
   const seed = (p: number) => { for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (Math.random() < p * (0.35 + (0.9 * r) / rows)) a[r * cols + c] = 1 + ((Math.random() * 30) | 0); dirty = true; };
-  const st = fit(cv, (w, h) => { cols = Math.ceil(w / C); rows = Math.ceil(h / C); a = new Uint8Array(cols * rows); b = new Uint8Array(cols * rows); seed(0.34); });
+  const st = fit(cv, (w, h) => { cols = Math.floor(w / C); rows = Math.floor(h / C); /* only whole cells */ a = new Uint8Array(cols * rows); b = new Uint8Array(cols * rows); seed(0.34); });
   const ctx = st.ctx;
 
   function step() {

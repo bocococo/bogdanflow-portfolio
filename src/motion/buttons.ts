@@ -12,7 +12,7 @@ export function initButtons() {
     let cells: HTMLElement[] = [], timer = 0;
     const build = () => {
       fx.textContent = ''; cells = [];
-      const cols = Math.ceil(b.offsetWidth / CELL), rows = Math.ceil(b.offsetHeight / CELL);
+      const cols = Math.floor(b.offsetWidth / CELL), rows = Math.floor(b.offsetHeight / CELL); /* only whole cells, centred (global.css) */
       fx.style.gridTemplateColumns = `repeat(${cols},${CELL}px)`; fx.style.gridAutoRows = `${CELL}px`;
       for (let i = 0; i < cols * rows; i++) cells.push(fx.appendChild(document.createElement('i')));
     };
