@@ -92,6 +92,10 @@ main { position: relative; z-index: 2; }
 /* ===== lead ===== */
 .intro { position: relative; z-index: 2; padding: calc(var(--cell) * 7) var(--gutter) 0; margin-top: -24vh; }
 .hero.short + .intro { margin-top: -3vh; }
+/* home: a short headline over the work, revealed by a wave of pixels (pxreveal.ts) */
+.pxhead { position: relative; width: fit-content; margin: 0; font-family: var(--display); font-weight: 500; font-size: clamp(44px, 8vw, 136px); line-height: 0.95; letter-spacing: -0.045em; color: var(--ink); }
+.pxhead em { font-style: normal; color: var(--c4); }
+.pxhead .pxcover { position: absolute; z-index: 1; pointer-events: none; }
 .lead { font-size: clamp(26px, 3.4vw, 46px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 400; max-width: 26em; } /* readable line length on wide screens */
 .js .lead { opacity: 0; }
 .js .lead.ready { opacity: 1; }

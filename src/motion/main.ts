@@ -6,6 +6,7 @@ import { initCrumble } from './crumble';
 import { initFlow } from './flow';
 import { initDuo } from './duo';
 import { initLife } from './life';
+import { initPxReveal } from './pxreveal';
 import { reduced } from './util';
 
 initField();
@@ -16,6 +17,7 @@ initCrumble();
 initFlow();
 initDuo();
 initLife();
+initPxReveal();
 
 /* the project grid on the page's 9px grid: its top on a grid line and every row a whole number of cells tall,
    so the card edges fall on grid lines (widths and gaps are whole cells in global.css) */
