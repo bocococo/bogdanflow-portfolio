@@ -1,5 +1,5 @@
 /* Process visual: Hokusai's Great Wave on the page's 9px grid (wave-data.ts), as a long low strip: the print in the
-   middle, synthesized sea a little to its left and more to its right. The sea heaves, foam flickers, spray falls
+   middle, synthesized sea on both sides, more of it to the left. The sea heaves, foam flickers, spray falls
    under the claw, and the cursor pushes the pixels apart. Each step below frames its own part of the print:
    hover (or tap) a step and the view glides in on it, like a loupe over the woodblock. */
 import { fit, hash2, reduced } from './util';
@@ -55,14 +55,14 @@ export function initFlow() {
     }, { passive: true });
   });
 
-  /* where the view should be: the whole height with the extra sea split one part left to two parts right,
+  /* where the view should be: the whole height with the extra sea split two parts left to one part right,
      or a step's close-up; always inside the strip */
   function target(cols: number, rows: number) {
     const { w: EW, h: EH, x0, w0 } = WAVE, asp = cols / rows;
     let vw: number, vx: number, vy: number;
     if (ST < 0) {
       vw = Math.min(EW, EH * asp);
-      vx = vw >= w0 ? x0 - (vw - w0) / 3 : x0 + (w0 - vw) * 0.3; /* narrow screens keep the great wave in view */
+      vx = vw >= w0 ? x0 - ((vw - w0) * 2) / 3 : x0 + (w0 - vw) * 0.3; /* narrow screens keep the great wave in view */
       vy = 0;
     } else {
       const [cx, cy, z] = VIEWS[ST];
