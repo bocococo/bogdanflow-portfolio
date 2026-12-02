@@ -164,7 +164,9 @@ main { position: relative; z-index: 2; }
 .proc { position: relative; z-index: 2; padding: calc(var(--cell) * 7) var(--gutter); }
 .proc .ph { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--cell) * 2); margin-bottom: calc(var(--cell) * 3); }
 .proc .pd { color: var(--body); font-size: clamp(15px, 1.15vw, 18px); line-height: 1.62; max-width: 46ch; }
-.flow { width: 100%; aspect-ratio: 16 / 9; margin-bottom: clamp(14px, 2.4vh, 26px); } /* the print's own proportions */
+.flow { width: 100%; aspect-ratio: 16 / 9; margin-bottom: clamp(14px, 2.4vh, 26px); }
+/* edge to edge: the whole width of the print across the screen, cropped a little top and bottom */
+.proc .flow { width: auto; margin-left: calc(-1 * var(--gutter)); margin-right: calc(-1 * var(--gutter)); aspect-ratio: 39 / 20; }
 .flow canvas { width: 100%; height: 100%; display: block; }
 .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
 @media (min-width: 840px) { .steps { grid-template-columns: repeat(4, 1fr); } }
@@ -181,15 +183,6 @@ main { position: relative; z-index: 2; }
   .step:hover .pxline { opacity: 1; }
   .pxline::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(11, 11, 15, 0.12) 0 8px, transparent 8px 9px); }
   .pxline i { position: absolute; top: 0; left: 0; width: 62px; height: 8px; background: repeating-linear-gradient(90deg, var(--c4) 0 8px, transparent 8px 9px); transform: translateX(var(--lx, 0px)); }
-}
-
-/* the print on the right, the four steps as tabs down its left side; on narrow screens the print comes first */
-@media (min-width: 900px) {
-  .proc .pw { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 2.5fr); grid-template-areas: 'steps flow'; column-gap: calc(var(--cell) * 3); align-items: stretch; }
-  .proc .pw .flow { grid-area: flow; margin-bottom: 0; }
-  .proc .pw .steps { grid-area: steps; grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); gap: 0; }
-  .proc .pw .step { justify-content: center; gap: 10px; padding: 14px 0 17px; border-top: 1px solid var(--line); }
-  .proc .pw .step:last-child { border-bottom: 1px solid var(--line); }
 }
 
 /* ===== carousels ===== */
@@ -318,8 +311,8 @@ footer { position: relative; z-index: 2; }
 .flow { position: relative; cursor: crosshair; }
 .plate { color: var(--muted); font-size: 10px; letter-spacing: 0.14em; }
 .plate span { color: var(--c4); }
-.flow .plate { position: absolute; right: 0; bottom: calc(100% + 8px); }
-@media (max-width: 720px) { .flow .plate { position: static; margin: 8px 0 0; } }
+.flow .plate { position: absolute; right: var(--gutter); bottom: calc(100% + 8px); }
+@media (max-width: 720px) { .flow .plate { position: static; margin: 8px 0 0; padding: 0 var(--gutter); } }
 
 /* ===== hero: the painting runs full width across the top, the title sits below it ===== */
 .hero, .hero.short { min-height: 0; }

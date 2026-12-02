@@ -1,20 +1,21 @@
-/* Process visual: Hokusai's Great Wave on the page's 9px grid (wave-data.ts), at the print's own proportions.
-   The sea heaves, foam flickers, spray falls under the claw, and the cursor pushes the pixels apart. Each step
-   beside it frames its own part of the print: hover (or tap) a step and the view glides in on it, like a loupe
-   over the woodblock. A wider canvas would show the synthesized sea around the print, more of it on the left. */
+/* Process visual: Hokusai's Great Wave on the page's 9px grid (wave-data.ts), the full width of the screen.
+   The sea heaves, foam flickers, spray falls under the claw and through the grey sky, the sky darkens towards
+   the horizon as in the print, and the cursor pushes the pixels apart. Each step below frames its own part of
+   the print: hover (or tap) a step and the view glides in on it, like a loupe over the woodblock. */
 import { fit, hash2, reduced } from './util';
 import { WAVE } from './wave-data';
 import type { Sprite } from './wave-data';
 
-/* the print's classes in the site colours: navy, Webflow blue, light blue, foam, Claude-orange boats, a purple dusk */
-const INK = ['', '#16246b', '#146ef5', '#8fb6ff', '#eef1ff', '#d97757', '#7b5cff'];
+/* the print's classes: navy, Webflow blue, a greyer pale blue, the print's cream foam, Claude-orange boats,
+   and the grey of the sky behind Fuji */
+const INK = ['', '#16246b', '#146ef5', '#9cc2ea', '#f3eddf', '#d97757', '#8a83a6'];
 
 /* centre x across the print (0..1), centre y down its height (0..1) and zoom, for each step */
 const VIEWS = [
-  [0.42, 0.24, 2.6], /* Read: the crest, where the motion starts */
-  [0.45, 0.8, 2.4],  /* Build: the boat and its crew under the wave */
-  [0.56, 0.4, 2.6],  /* Animate: the claws and the falling spray */
-  [0.65, 0.66, 2.4], /* Hand over: Fuji, calm in the middle of it all */
+  [0.4, 0.25, 2.6],  /* Read: the crest, where the motion starts */
+  [0.14, 0.7, 2.6],  /* Build: the boat and its crew under the wave */
+  [0.55, 0.38, 2.6], /* Animate: the claws and the falling spray */
+  [0.7, 0.72, 2.4],  /* Hand over: Fuji and the far boat, calm in the middle of it all */
 ];
 
 export function initFlow() {
@@ -38,6 +39,8 @@ export function initFlow() {
         const k = WAVE.px[q * WAVE.w + u]; v[k] += WT[k];
       }
       let best = 0; for (let k = 1; k < 7; k++) if (v[k] > v[best]) best = k;
+      if ((best === 4 || best === 0) && v[1] >= 3) best = 1;      /* a printed outline crossing the cell */
+      else if ((best === 1 || best === 2) && v[4] >= 2) best = 4; /* a white fleck on the dark water */
       px[Y * w + X] = best;
     }
     rest = { w, h: rows, x0: WAVE.x0 * s, w0: WAVE.w0 * s, px, s };
@@ -87,7 +90,7 @@ export function initFlow() {
     const t = clk * 0.02, tick = Math.floor(clk / 8), fall = Math.floor(clk / 5), R = H * 0.3;
 
     for (let c = 0; c < cols; c++) {
-      const heave = Math.sin(c * 0.075 - t * 1.4) * 1.25 + Math.sin(c * 0.021 + t * 0.6) * 0.8;
+      const heave = Math.sin(c * 0.075 - t * 1.4) * 0.45 + Math.sin(c * 0.021 + t * 0.6) * 0.3; /* a gentle swell, so the print keeps its lines */
       for (let r = 0; r < rows; r++) {
         let fc = c, fr = r + heave;
         if (pstr > 0.01) {
@@ -102,13 +105,17 @@ export function initFlow() {
         const sx = Math.floor(px * f), sy = Math.floor(py * f);
         if (sx < 0 || sx >= sp.w || sy < 0 || sy >= sp.h) continue;
         let k = sp.px[sy * sp.w + sx], al = 1;
+        const h = (px - WAVE.x0) / WAVE.w0, v = py / WAVE.h;
+        const spray = h > 0.36 && h < 0.64 && v > 0.12 && v < 0.8 && hash2(c * 3.7, r - fall + c * 0.31) < 0.012; /* under the claw only, as in the print */
         if (k === 0) {
           /* spray drifting down through the air beneath the crest */
-          const h = (px - WAVE.x0) / WAVE.w0, v = py / WAVE.h;
-          if (h > 0.3 && h < 0.72 && v > 0.12 && v < 0.72 && hash2(c * 3.7, r - fall + c * 0.31) < 0.014) { k = 4; al = 0.75; } else continue;
+          if (spray) { k = 4; al = 0.75; } else continue;
         } else if (k === 4) { if (hash2(c + tick * 0.37, r * 1.3) < 0.05) k = 3; }
         else if (k === 1) { if (hash2(c * 1.9 - tick * 0.21, r * 2.3) < 0.02) k = 4; }
-        else if (k === 6) al = 0.45;
+        else if (k === 6) {
+          /* the grey sky deepens towards the horizon, and the spray falls through it */
+          if (spray) k = 4; else al = 0.08 + 0.74 * Math.min(1, Math.max(0, (v - 0.66) / 0.28));
+        }
         ctx.globalAlpha = al; ctx.fillStyle = INK[k];
         ctx.fillRect(c * C, r * C, C - 1, C - 1);
       }
