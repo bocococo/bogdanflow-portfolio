@@ -370,7 +370,14 @@ footer { position: relative; z-index: 2; }
 /* ===== project card: the name sits inside the media over a pixel gradient; on hover
    the gradient fades away and the name slides below the media, pushing the meta row down ===== */
 .pgrid .slide { position: relative; z-index: 1; --tf: clamp(26px, 2.6vw, 40px); }
-.pgrid .csm { width: round(down, 100%, 9px); overflow: visible; } /* a whole number of cells wide, so the pixel gradient ends on a whole cell */
+/* the project grid sits on the page's 9px grid: it starts on a grid line, every card is a whole number of cells wide
+   and high, two cells apart, so the grid squares around the cards are never cut (main.ts lines the rows up vertically) */
+.work { padding-left: round(up, var(--gutter), 9px); }
+.pgrid { column-gap: 18px; row-gap: round(clamp(18px, 1.4vw, 36px), 9px); /* with the room kept under each card for its name on hover, half the old space between rows */ grid-template-columns: repeat(3, round(down, calc((100% - 36px) / 3), 9px)); justify-content: start; }
+@media (max-width: 1000px) { .pgrid { grid-template-columns: repeat(2, round(down, calc((100% - 18px) / 2), 9px)); } }
+@media (max-width: 620px) { .pgrid { grid-template-columns: round(down, 100%, 9px); row-gap: 9px; } }
+.pgrid .slide { container-type: inline-size; }
+.pgrid .csm { width: 100%; aspect-ratio: auto; height: round(calc(100cqw * 308 / 518), 9px); overflow: visible; }
 /* the award count sits in the media's top-right corner; with a mouse, on hover it slides out to just above that corner */
 .pgrid .csm .ctag { position: absolute; z-index: 2; top: 12px; right: 12px; transition: transform 0.6s var(--out); }
 @media (hover: hover) and (pointer: fine) {

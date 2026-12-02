@@ -17,6 +17,20 @@ initFlow();
 initDuo();
 initLife();
 
+/* the project grid on the page's 9px grid: its top on a grid line and every row a whole number of cells tall,
+   so the card edges fall on grid lines (widths and gaps are whole cells in global.css) */
+const pg = document.querySelector<HTMLElement>('.pgrid');
+if (pg) {
+  const snap = () => {
+    pg.style.gridAutoRows = ''; pg.style.marginTop = '';
+    const h = Math.max(...[...pg.children].map((s) => (s as HTMLElement).offsetHeight));
+    pg.style.gridAutoRows = `${Math.ceil(h / 9) * 9}px`;
+    const y = pg.getBoundingClientRect().top + scrollY; /* fractional, so the top lands exactly on a grid line */
+    pg.style.marginTop = `${((9 - (y % 9)) % 9).toFixed(2)}px`;
+  };
+  snap(); document.fonts?.ready.then(snap); addEventListener('load', snap); addEventListener('resize', snap);
+}
+
 /* contact tab slides in once the hero header has scrolled away */
 const tab = document.getElementById('toplink'), hero = document.getElementById('hero');
 if (tab && hero) {
