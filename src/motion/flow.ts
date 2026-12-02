@@ -4,7 +4,7 @@
    the print: hover (or tap) a step and the view glides in on it, like a loupe over the woodblock. On wide screens
    the steps stand in a column over the right end of the print, and the wave breaks up into pixels before them;
    its bottom edge breaks up too, like the hero painting's. */
-import { fit, hash2, reduced } from './util';
+import { fit, hash2, reduced, lens, whirl } from './util';
 import { WAVE } from './wave-data';
 import type { Sprite } from './wave-data';
 
@@ -24,7 +24,8 @@ export function initFlow() {
   const cv = document.getElementById('flow') as HTMLCanvasElement | null;
   if (!cv) return;
   const st = fit(cv), ctx = st.ctx, C = 9, still = reduced();
-  let clk = 0, pmx = 0, pmy = 0, pstr = 0, ptgt = 0, ST = -1;
+  let clk = 0, pmx = 0, pmy = 0, pstr = 0, ptgt = 0, ST = -1, lastMove = 0;
+  const waveWhirl = whirl();
   const view = [0, 0, 0]; /* current view: left, top and width in WAVE cells (height follows the canvas shape) */
   const settle = () => { if (st.w) frame(); };
   const panel = document.querySelector<HTMLElement>('#process .steps');
@@ -49,7 +50,7 @@ export function initFlow() {
     rest = { w, h: rows, x0: WAVE.x0 * s, w0: WAVE.w0 * s, px, s };
   }
 
-  cv.addEventListener('pointermove', (e) => { const r = cv.getBoundingClientRect(); pmx = e.clientX - r.left; pmy = e.clientY - r.top; ptgt = 1; }, { passive: true });
+  cv.addEventListener('pointermove', (e) => { const r = cv.getBoundingClientRect(); pmx = e.clientX - r.left; pmy = e.clientY - r.top; ptgt = 1; lastMove = performance.now() / 1000; }, { passive: true });
   cv.addEventListener('pointerleave', () => { ptgt = 0; });
   /* the column's pixel line follows the cursor up and down on the 9px grid; CSS eases it between positions */
   panel?.addEventListener('pointermove', (e) => {
@@ -102,7 +103,7 @@ export function initFlow() {
     if (rest.h !== rows) resample(rows);
     const fine = rows / vh > 0.6, sp = fine ? WAVE : rest, f = fine ? 1 : rest.s;
     const t = clk * 0.02, tick = Math.floor(clk / 8), fall = Math.floor(clk / 5);
-    const R = Math.max(120, Math.min(210, innerHeight * 0.22)); /* the same lens as the hero painting */
+    const R = Math.max(120, Math.min(210, innerHeight * 0.22)), sw = still ? 0 : waveWhirl(performance.now() / 1000, lastMove); /* the same lens as the hero painting */
 
     for (let c = 0; c < cols; c++) {
       const heave = Math.sin(c * 0.075 - t * 1.4) * 0.45 + Math.sin(c * 0.021 + t * 0.6) * 0.3; /* a gentle swell, so the print keeps its lines */
@@ -118,10 +119,10 @@ export function initFlow() {
         if (pstr > 0.01) {
           const dx = ox + (c + 0.5) * C - pmx, dy = oy + (r + 0.5) * C - pmy, d = Math.hypot(dx, dy) + 0.001;
           if (d < R) {
-            if (d < R * 0.2 * pstr) continue; /* clear hole under the cursor */
-            /* sample from nearer the cursor in whole cells, as on the hero, so the water is pushed outward */
-            const k = (1 - d / R) ** 2 * pstr * R * 0.5;
-            fc = c - Math.round(((dx / d) * k) / C); fr = r + heave - Math.round(((dy / d) * k) / C);
+            /* as on the hero: the hole is the cursor, the water is pushed outward in whole cells and whirls while it rests */
+            const q = lens(dx, dy, d, R, pstr, sw);
+            if (!q) continue;
+            fc = c + Math.round((q[0] - dx) / C); fr = r + heave + Math.round((q[1] - dy) / C);
           }
         }
         const px = vx + (fc / cols) * vw, py = vy + (fr / rows) * vh; /* in WAVE cells */

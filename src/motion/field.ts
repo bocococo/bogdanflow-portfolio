@@ -5,7 +5,7 @@
    - a design-tool selection frame (with live dimensions) around the headline you are near
    - shockwaves on press-and-hold / double click, a pixel marquee above the CTA */
 import { stamp, columns, textCols, GLYPH_H } from './font';
-import { PAL, colorOf, hash2 } from './util';
+import { PAL, colorOf, hash2, lens, whirl } from './util';
 import { STARRY, STARRY_COLORS } from './starry-data';
 
 const CELL = 9;
@@ -33,7 +33,7 @@ export function initField() {
 
   let W = 0, H = 0, cols = 0, rows = 0, heat = new Float32Array(0), trail = new Float32Array(0); /* trail: the cursor's own, drawn in dark tones */
   let t = 0, introT = reduce ? 9 : 0, shake = 0, last = 0;
-  let mx = -1, my = -1, pmx = -1, pmy = -1, hov = false, zone = '', wasStar = false;
+  let mx = -1, my = -1, pmx = -1, pmy = -1, hov = false, zone = '', wasStar = false, lastMove = 0;
   let hoverEl: Element | null = null;
   let charging = false, chT0 = 0, chx = 0, chy = 0;
   let wordUntil = 0;
@@ -75,10 +75,10 @@ export function initField() {
     }
   }
   /* stamp along the path so a fast flick leaves a continuous trail */
-  function follow(x: number, y: number, radius: number) {
+  function follow(x: number, y: number, radius: number, buf = heat) {
     if (pmx < 0) { pmx = x; pmy = y; }
     const dx = x - pmx, dy = y - pmy, n = Math.max(1, Math.min(48, Math.round(Math.hypot(dx, dy) / (CELL * 0.8))));
-    for (let s = 1; s <= n; s++) splat(pmx + (dx * s) / n, pmy + (dy * s) / n, 0.16, radius, trail);
+    for (let s = 1; s <= n; s++) splat(pmx + (dx * s) / n, pmy + (dy * s) / n, 0.16, radius, buf);
     pmx = x; pmy = y;
   }
   function stampShape(shape: string[], x: number, y: number, scale: number) {
@@ -135,7 +135,7 @@ export function initField() {
   const zoneOf = (el: Element | null) => (el?.closest?.('[data-zone]') as HTMLElement | null)?.dataset.zone || '';
   if (!touch && !reduce) {
     addEventListener('pointermove', (e) => {
-      mx = e.clientX; my = e.clientY; hov = true; zone = zoneOf(e.target as Element);
+      mx = e.clientX; my = e.clientY; hov = true; lastMove = performance.now() / 1000; zone = zoneOf(e.target as Element);
     }, { passive: true });
     addEventListener('scroll', () => {
       if (!hov || mx < 0) return;
@@ -202,7 +202,7 @@ export function initField() {
         if (!wasStar) for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.2832, s = BRUSH * (0.7 + hash2(i, mx) * 0.7); sparks.push({ x: mx, y: my, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1 }); }
         stampShape(STAR, mx, my, 2); pmx = mx; pmy = my;
       } else if (overBeach() || overWave()) { pmx = mx; pmy = my; } /* no trail on the paintings: they part instead */
-      else follow(mx, my, my > heroBottom ? BRUSH * 0.5 : BRUSH);
+      else follow(mx, my, my > heroBottom ? BRUSH * 0.5 : BRUSH, overSteps() ? trail : heat); /* over the steps the trail is dark, so their text reads */
       wasStar = zone === 'star';
     }
 
@@ -266,7 +266,9 @@ export function initField() {
   const wavePanel = document.querySelector<HTMLElement>('#process .steps');
   const inRect = (r: DOMRect) => mx >= r.left && mx <= r.right && my >= r.top && my <= r.bottom;
   /* over the wave (it parts instead), but not over the steps standing on it: they get the trail like the rest of the page */
-  const overWave = () => !!waveEl && inRect(waveEl.getBoundingClientRect()) && !(wavePanel && inRect(wavePanel.getBoundingClientRect()));
+  const overSteps = () => !!wavePanel && inRect(wavePanel.getBoundingClientRect());
+  const overWave = () => !!waveEl && inRect(waveEl.getBoundingClientRect()) && !overSteps();
+  const heroWhirl = whirl();
   let pScale = 1, pX0 = 0, pY0 = 0, pRows = 1, pC0 = 0, pC1 = 0, pW = 0, pFade = false;
   /* full width, cover-fitted; the crop keeps the moon and the top of the village */
   /* c0, n: the painting box's first column and width, in cells. The painting (with its synthesized sides) is
@@ -333,7 +335,7 @@ export function initField() {
     const intro = introT / 1.6, s = CELL - 1, tick = Math.floor(t / 110);
     bTopV = top - realSy; bBotV = top + bh - realSy; bLeftV = ar ? ar.left : 0;
     rep += ((overBeach() ? 1 : 0) - rep) * (reduce ? 1 : 0.09);
-    const RR = Math.max(120, Math.min(210, H * 0.22));
+    const RR = Math.max(120, Math.min(210, H * 0.22)), sw = heroWhirl(ns, lastMove);
     if (beachOn) placePainting(ar ? Math.round(ar.left / CELL) : 0, ar ? Math.max(4, Math.round(ar.width / CELL)) : cols, bh / CELL);
 
     let lastCol = '';
@@ -352,12 +354,10 @@ export function initField() {
           if (rep > 0.01) {
             const dx = (c + 0.5) * CELL - mx, dy = vy + CELL * 0.5 - my, d = Math.hypot(dx, dy) + 0.001;
             if (d < RR) {
-              if (d < RR * 0.2 * rep) hole = true;
-              else {
-                /* sample from nearer the cursor, so the water and sand are pushed outward */
-                const f = (1 - d / RR) ** 2 * rep * RR * 0.5;
-                sc = Math.round(c - ((dx / d) * f) / CELL); sDoc = docY - Math.round(((dy / d) * f) / CELL) * CELL;
-              }
+              /* the hole is the cursor; around it the sky is pushed outward and, while the cursor rests, whirls */
+              const q = lens(dx, dy, d, RR, rep, sw);
+              if (!q) hole = true;
+              else { sc = Math.round(c + (q[0] - dx) / CELL); sDoc = docY + Math.round((q[1] - dy) / CELL) * CELL; }
             }
           }
           if (!hole && sc >= 0 && sc < cols && sDoc >= top && sDoc < top + bh) bc = starryAt(sc, (sDoc - top) / CELL, Math.floor(sDoc / CELL), tt, tick);
