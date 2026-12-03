@@ -1,6 +1,6 @@
 /* The contact form: name, email or phone, and a short message. Fields are checked on send, the message goes out in
    the background (send.ts), the sending state shows on the button, and a sent message ends with a few water drops. */
-import { send, validContact, dropsAt } from './send';
+import { send, validContact, dropsAt, failText } from './send';
 
 export function initContact() {
   const f = document.querySelector<HTMLFormElement>('[data-form="contact"]');
@@ -23,8 +23,8 @@ export function initContact() {
     try {
       await send(`New message from ${d.name}`, { Name: d.name, 'Email or phone': d.contact, Message: d.message }, d.contact);
       f.reset(); f.classList.add('done'); state.textContent = 'Thank you. I’ll get back to you within a day.'; dropsAt(btn);
-    } catch {
-      state.textContent = 'That didn’t go through. Please try again in a moment, or write to me directly.';
+    } catch (err) {
+      state.textContent = failText(err);
     } finally {
       btn.disabled = false; f.classList.remove('busy'); label.textContent = 'Send message';
     }

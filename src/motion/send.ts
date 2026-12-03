@@ -15,6 +15,12 @@ export async function send(subject: string, fields: Record<string, string>, repl
   if (!r.ok || String(j.success) === 'false') throw new Error(j.message || `send failed: ${r.status}`);
 }
 
+/** What to tell the visitor when sending failed: until the owner has confirmed the service's activation email, say
+    so and point to the address instead. */
+export const failText = (e: unknown) => /activ/i.test(String((e as Error)?.message))
+  ? `The form is just being switched on. Until then, please write to me at ${site.email}.`
+  : 'That didn’t go through. Please try again in a moment, or write to me directly.';
+
 /** An email address or a phone number (seven or more digits, spaces and + ( ) - . allowed). */
 export const validContact = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || (/^\+?[\d\s().-]+$/.test(v) && v.replace(/\D/g, '').length >= 7);
 

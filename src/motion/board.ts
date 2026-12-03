@@ -3,7 +3,7 @@
    email itself: as a picture made of coloured square emoji, and as a short code in a link that opens the exact
    drawing on this board, where it can be downloaded as a PNG. */
 import { PAL } from './util';
-import { send, validContact, dropsAt } from './send';
+import { send, validContact, dropsAt, failText } from './send';
 
 const INKS = ['#146ef5', '#7b5cff', '#d97757', '#ff9a2e', '#f2eeff', '#8fb6ff']; /* the same order as the swatches in Base.astro */
 
@@ -169,8 +169,8 @@ export function initBoard() {
         const link = `${location.origin}${location.pathname}#draw=${encode()}`;
         await send('A drawing for bogdanflow.com', { 'Email or phone': contact, Drawing: emoji(40), 'Open it on the site': link }, contact);
         state.textContent = 'Got it, thank you! Keep an eye on the top of the site.'; dropsAt(btn, 9);
-      } catch {
-        state.textContent = 'That didn’t go through. Please try again in a moment.';
+      } catch (err) {
+        state.textContent = failText(err);
       } finally {
         btn.disabled = false; label().textContent = 'Send drawing';
       }
