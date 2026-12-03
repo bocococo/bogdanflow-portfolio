@@ -10,7 +10,7 @@ import path from 'node:path';
    Self-hosted faces need their WOFF2 in public/fonts; Fontshare faces (ITF Free Font License: free for commercial
    use, files not redistributed) load from Fontshare. */
 type Face = { family: string; file?: string; css?: string; weight?: string; tune?: string };
-const H = ['.hl', '.hdesc', '.ed h2', '.proc h2', '.caro h2', '.next b', '.slide .t', '.count b', '.nf h1'].map((x) => `html ${x}`).join(','); /* html prefix: wins over the stylesheet loaded after it */
+const H = ['.hl', '.hdesc', '.ed h2', '.proc h2', '.caro h2', '.cta h2', '.drawz h2', '.fci b', '.next b', '.slide .t', '.count b', '.nf h1'].map((x) => `html ${x}`).join(','); /* html prefix: wins over the stylesheet loaded after it */
 const DISPLAY: Record<string, Face> = {
   archia: { family: 'Archia', file: 'archia.woff2', weight: '400' },
   mersad: { family: 'Mersad', file: 'mersad.woff2', weight: '100 900' },
@@ -32,6 +32,18 @@ interface Props {
 const { title, description = site.description, marquee = 'send the figma file' } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.role}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+/* footer contacts; a link without a URL yet shows as plain text */
+const links = [
+  { k: 'Email', v: site.email, url: `mailto:${site.email}` },
+  { k: 'Phone', v: site.phone.label, url: site.phone.url },
+  { k: 'Telegram', v: site.telegram.handle, url: site.telegram.url },
+  { k: 'WhatsApp', v: site.whatsapp.url ? 'Message me' : 'Link coming soon', url: site.whatsapp.url },
+];
+/* the drawing board's colours (board.ts uses the same order) */
+const INKS = [
+  { name: 'Webflow blue', hex: '#146ef5' }, { name: 'Purple', hex: '#7b5cff' }, { name: 'Claude orange', hex: '#d97757' },
+  { name: 'Orange', hex: '#ff9a2e' }, { name: 'White', hex: '#f2eeff' }, { name: 'Pale blue', hex: '#8fb6ff' },
+];
 ---
 
 <!doctype html>
@@ -59,7 +71,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <body data-marquee={marquee}>
     <canvas id="field" aria-hidden="true"></canvas>
 
-    <a class="toplink mono" id="toplink" href={`mailto:${site.email}`}>
+    <a class="toplink mono" id="toplink" href="#contact">
       Get in touch
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>
     </a>
@@ -67,33 +79,73 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <main id="top">
       <slot />
 
-      <section class="cta" id="contact">
-        <div class="wrap">
-          <div class="gap" aria-hidden="true"></div>
-          <a class="btn reveal" href={`mailto:${site.email}`}>Start a project</a>
-          <p class="meta reveal">
-            Send the Figma file, or just the idea. I’ll tell you honestly whether Webflow or code is the right way to build it.
-          </p>
-          <p class="meta links reveal">
-            <a href={`mailto:${site.email}`}>{site.email}</a><span class="dot"> · </span><a href={site.telegram.url} target="_blank" rel="noopener">Telegram {site.telegram.handle}</a>
-          </p>
+      <section class="cta" id="contact" aria-labelledby="contact-h">
+        <div class="gap" aria-hidden="true"></div>
+        <div class="wrap cgrid">
+          <div class="reveal">
+            <p class="kick mono">Contact</p>
+            <h2 id="contact-h" data-frame>Start a project.</h2>
+            <p class="cdesc">Send the Figma file, or just the idea. I’ll tell you honestly whether Webflow or code is the right way to build it.</p>
+          </div>
+          <form class="cform reveal" data-form="contact" novalidate>
+            <label class="fld"><span class="mono">Name</span><input name="name" autocomplete="name" maxlength="80" required /><i aria-hidden="true"></i></label>
+            <label class="fld"><span class="mono">Email or phone</span><input name="contact" autocomplete="email" maxlength="120" required /><i aria-hidden="true"></i></label>
+            <label class="fld"><span class="mono">Message</span><textarea name="message" rows="3" maxlength="1200" required></textarea><i aria-hidden="true"></i></label>
+            <div class="fsend">
+              <button class="btn" type="submit">Send message</button>
+              <p class="fstate mono" role="status" aria-live="polite"></p>
+            </div>
+          </form>
         </div>
       </section>
     </main>
 
     <footer>
-      <div class="life" id="life">
-        <canvas aria-hidden="true"></canvas>
-        <span class="btn hint" aria-hidden="true">draw here</span>
+      <div class="fcontact">
+        {links.map((l) => (l.url
+          ? <a class="fci" href={l.url} target={l.url.startsWith('http') ? '_blank' : undefined} rel={l.url.startsWith('http') ? 'noopener' : undefined}><span class="mono">{l.k}</span><b>{l.v}</b></a>
+          : <span class="fci"><span class="mono">{l.k}</span><b>{l.v}</b></span>))}
       </div>
+
+      <section class="drawz" aria-labelledby="draw-h">
+        <div class="dhead">
+          <div>
+            <p class="kick mono">Your turn</p>
+            <h2 id="draw-h">Leave a mark.</h2>
+          </div>
+          <p class="ddesc">Draw anything on the grid below and send it to me. The best ones may end up animated at the top of this site.</p>
+        </div>
+        <div class="dtools" role="toolbar" aria-label="Drawing tools">
+          <div class="dgroup" aria-label="Colour">
+            {INKS.map((c, i) => <button type="button" class="sw" data-color={i + 1} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={c.name}><i style={`--c:${c.hex}`}></i></button>)}
+          </div>
+          <div class="dgroup" aria-label="Brush size">
+            {[1, 2, 4].map((n, i) => <button type="button" class="sz" data-size={n} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`Brush ${n}`}><i style={`--n:${n}`}></i></button>)}
+          </div>
+          <div class="dgroup">
+            <button type="button" class="dtool mono" data-tool="erase" aria-pressed="false">Eraser</button>
+            <button type="button" class="dtool mono" data-act="undo">Undo</button>
+            <button type="button" class="dtool mono" data-act="clear">Clear</button>
+          </div>
+        </div>
+        <div class="board" data-board>
+          <canvas aria-label="Drawing board: draw with the mouse or a finger"></canvas>
+          <span class="bhint mono" aria-hidden="true">Draw here</span>
+        </div>
+        <form class="dsend" data-form="drawing" novalidate>
+          <label class="fld"><span class="mono">Your email or phone</span><input name="contact" autocomplete="email" maxlength="120" required /><i aria-hidden="true"></i></label>
+          <button class="btn" type="submit">Send drawing</button>
+          <p class="fstate mono" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
       <div class="fbar mono">
         <span>© {new Date().getFullYear()} {site.name} · {site.location}</span>
         <nav aria-label="Footer">
           <a href="/#work">Work</a>
           <a href="/#awards">Awards</a>
           <a href="/#about">About</a>
-          <a href={`mailto:${site.email}`}>Email</a>
-          <a href={site.telegram.url} target="_blank" rel="noopener">Telegram</a>
+          <a href="#contact">Contact</a>
         </nav>
       </div>
     </footer>

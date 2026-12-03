@@ -5,6 +5,9 @@ export const site = {
   role: 'Webflow & vibe-code developer',
   email: 'bogdanflow02@gmail.com',
   telegram: { handle: '@bogdan2806', url: 'https://t.me/bogdan2806' },
+  /* placeholders: replace with the real number and links */
+  phone: { label: '+387 00 000 000', url: '' },
+  whatsapp: { label: 'WhatsApp', url: '' },
   location: 'Bosnia and Herzegovina',
   description:
     'Bogdan is a Webflow and vibe-code developer who turns ambitious designs into live, award-winning websites. 12 awards across Awwwards, FWA and CSS Design Awards.',

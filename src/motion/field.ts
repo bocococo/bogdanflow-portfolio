@@ -157,10 +157,15 @@ export function initField() {
       m.addEventListener('mouseenter', () => { hoverEl = m; });
       m.addEventListener('mouseleave', () => { if (hoverEl === m) hoverEl = null; });
     });
-    const inert = 'a,button,input,.life,.steps';
+    const inert = 'a,button,input,textarea,label,form,.steps,.tmarq,.board,.dtools';
     addEventListener('pointerdown', (e) => {
       if ((e.target as Element).closest(inert)) return;
       drops.push({ x: e.clientX, y: e.clientY + scrollY, t0: performance.now() / 1000, k: dropK++ });
+    });
+    /* a few drops on request, e.g. when a form has been sent (send.ts) */
+    addEventListener('px:drops', (e) => {
+      const { x, y, n } = (e as CustomEvent<{ x: number; y: number; n: number }>).detail, now = performance.now() / 1000;
+      for (let i = 0; i < n; i++) drops.push({ x: x + (Math.random() - 0.5) * 260, y: y + scrollY + (Math.random() - 0.5) * 120, t0: now + i * 0.09, k: dropK++ });
     });
     /* type "flow" (or the Konami code) anywhere */
     const KON = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
@@ -193,7 +198,7 @@ export function initField() {
       const fr = nearFrame(mx, my, 90);
       if (fr) stampFrame(fr);
       if (zone === 'star') { pmx = mx; pmy = my; } /* the star is the cursor here (drawn in draw) */
-      else if (overBeach() || overWave()) { pmx = mx; pmy = my; } /* no trail on the paintings: they part instead */
+      else if (overBeach() || overWave() || overBoard()) { pmx = mx; pmy = my; } /* no trail on the paintings (they part instead) or on the drawing board */
       else follow(mx, my, my > heroBottom ? BRUSH * 0.5 : BRUSH, overSteps() ? trail : heat); /* over the steps the trail is dark, so their text reads */
     }
 
@@ -235,6 +240,8 @@ export function initField() {
   const inRect = (r: DOMRect) => mx >= r.left && mx <= r.right && my >= r.top && my <= r.bottom;
   /* over the wave (it parts instead), but not over the steps standing on it: they get the trail like the rest of the page */
   const overSteps = () => !!wavePanel && inRect(wavePanel.getBoundingClientRect());
+  const boardEl = document.querySelector<HTMLElement>('[data-board]');
+  const overBoard = () => !!boardEl && inRect(boardEl.getBoundingClientRect());
   const overWave = () => !!waveEl && inRect(waveEl.getBoundingClientRect()) && !overSteps();
   let pScale = 1, pX0 = 0, pY0 = 0, pRows = 1, pC0 = 0, pC1 = 0, pW = 0, pFade = false;
   /* full width, cover-fitted; the crop keeps the moon and the top of the village */
