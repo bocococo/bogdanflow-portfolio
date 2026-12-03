@@ -152,12 +152,12 @@ export function initField() {
       zone = zoneOf(document.elementFromPoint(mx, my));
     }, { passive: true });
     document.documentElement.addEventListener('mouseleave', () => { hov = false; pmx = -1; });
-    document.querySelectorAll('.csm, .btn:not(.hint), .slide.q').forEach((m) => {
+    document.querySelectorAll('.csm, .btn:not(.hint)').forEach((m) => {
       if (m.closest('.work')) return; /* project cards only shrink on hover (global.css) */
       m.addEventListener('mouseenter', () => { hoverEl = m; });
       m.addEventListener('mouseleave', () => { if (hoverEl === m) hoverEl = null; });
     });
-    const inert = 'a,button,input,.track-wrap,.life,.steps';
+    const inert = 'a,button,input,.life,.steps';
     addEventListener('pointerdown', (e) => {
       if ((e.target as Element).closest(inert)) return;
       drops.push({ x: e.clientX, y: e.clientY + scrollY, t0: performance.now() / 1000, k: dropK++ });

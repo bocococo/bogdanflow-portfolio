@@ -207,15 +207,9 @@ main { position: relative; z-index: 2; }
   .pxline i { position: absolute; top: 0; left: 0; width: 62px; height: 8px; background: repeating-linear-gradient(90deg, var(--c4) 0 8px, transparent 8px 9px); transform: translateX(var(--lx, 0px)); transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
 }
 
-/* ===== carousels ===== */
+/* ===== testimonials ===== */
 .caro { position: relative; z-index: 2; padding: calc(var(--cell) * 7) var(--gutter); }
-.caro .ch { max-width: var(--maxw); margin: 0 auto calc(var(--cell) * 2); display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--cell) * 1.5); }
-.caro .ch p { max-width: 62ch; color: var(--body); font-size: clamp(15px, 1.15vw, 18px); line-height: 1.62; }
-.track-wrap { position: relative; overflow: hidden; margin: 0 calc(-1 * var(--gutter)); padding: calc(var(--cell) * 3) 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.track-wrap, .track-wrap * { cursor: grab; }
-.track-wrap.drag, .track-wrap.drag * { cursor: grabbing !important; }
-.track-wrap a { -webkit-user-drag: none; }
-.track { display: flex; gap: 28px; width: max-content; padding: 0 max(var(--gutter), calc((100vw - var(--maxw)) / 2)); will-change: transform; }
+.caro .ch { max-width: var(--maxw); margin: 0 auto calc(var(--cell) * 2); display: flex; flex-direction: column; align-items: flex-start; }
 .slide { flex: 0 0 auto; width: min(86vw, 518px); display: flex; flex-direction: column; text-decoration: none; color: inherit; }
 .csm { position: relative; width: 100%; aspect-ratio: 518 / 308; overflow: hidden; background: var(--paper); } /* the page colour, so no coloured hairline shows at a fractional edge */
 .csm video, .csm img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; pointer-events: none; }
@@ -231,26 +225,22 @@ main { position: relative; z-index: 2; }
 .slide:hover .rc-i, .slide:focus-visible .rc-i { transform: translateY(0); }
 @media (hover: hover) and (pointer: fine) {
   .reveal-cta, .rc-clip { display: block; }
-  .track-wrap a.slide, .track-wrap a.slide * { cursor: pointer; }
 }
-.sl-arrow { position: absolute; top: calc(var(--cell) * 3 + var(--ay, 154px)); transform: translateY(-50%); z-index: 6; width: 42px; height: 42px; border: 0; background: var(--inv-bg); color: var(--inv-fg); display: none; align-items: center; justify-content: center; padding: 0; cursor: pointer !important; transition: background 0.2s ease, opacity 0.25s ease; clip-path: var(--px); }
-.sl-arrow * { cursor: pointer !important; }
-.sl-arrow.prev { left: 16px; }
-.sl-arrow.next { right: 16px; }
-.sl-arrow svg { width: 18px; height: 18px; }
-.sl-arrow:hover { background: var(--c2); color: #fff; }
-.sl-arrow[disabled] { opacity: 0; pointer-events: none; }
-@media (hover: hover) and (pointer: fine) { .sl-arrow { display: flex; } }
-
-/* quote slides */
-.slide.q { width: min(86vw, 560px); background: var(--card-bg); color: var(--card-fg); padding: calc(var(--cell) * 2.5); clip-path: var(--px); justify-content: space-between; gap: calc(var(--cell) * 3); min-height: 364px; }
-.slide.q blockquote { margin: 0; font-size: clamp(18px, 1.7vw, 23px); line-height: 1.34; letter-spacing: -0.015em; font-weight: 300; }
-.slide.q blockquote p + p { margin-top: 0.8em; color: color-mix(in srgb, var(--card-fg) 62%, transparent); }
-.slide.q .who { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; }
-.slide.q .who b { display: block; font-weight: 500; font-size: 16px; }
-.slide.q .who span { color: color-mix(in srgb, var(--card-fg) 68%, transparent); font-size: 13px; }
-.slide.q .who a { color: var(--card-fg); }
-.qmark { display: block; width: 36px; height: 27px; color: var(--c4); margin-bottom: calc(var(--cell) * 1.5); }
+/* an endless lane of quotes drifting left; it stops while the cursor is on it. Four copies of the three quotes,
+   each card a whole number of cells wide with a two-cell gap, so moving one copy's width loops without a seam */
+.tmarq { position: relative; overflow: hidden; margin: calc(var(--cell) * 2) calc(-1 * var(--gutter)) 0; }
+.tlane { display: flex; width: max-content; animation: tlane 54s linear infinite; }
+.tmarq:hover .tlane { animation-play-state: paused; }
+@keyframes tlane { to { transform: translateX(-25%); } }
+.tq { flex: none; width: 450px; margin: 0 18px 0 0; padding: 27px; display: flex; flex-direction: column; justify-content: space-between; gap: 36px; min-height: 315px; background: var(--card-bg); color: var(--card-fg); clip-path: var(--px); }
+.tq blockquote { margin: 0; }
+.tq blockquote p { margin: 0; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.42; letter-spacing: -0.01em; font-weight: 300; }
+.tq figcaption { display: flex; align-items: center; gap: 14px; }
+.tq img { width: 54px; height: 54px; flex: none; object-fit: cover; clip-path: var(--px-s); }
+.tq figcaption b { display: block; font-weight: 500; font-size: 15px; line-height: 1.3; }
+.tq figcaption .mono { display: block; margin-top: 4px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+@media (max-width: 720px) { .tq { width: 315px; min-height: 288px; padding: 18px; } }
+@media (prefers-reduced-motion: reduce) { .tlane { animation: none; } .tmarq { overflow-x: auto; } }
 
 /* ===== buttons ===== */
 .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; border: 0; cursor: pointer; text-decoration: none; font-family: inherit; font-size: clamp(15px, 1.2vw, 18px); font-weight: 500; letter-spacing: -0.01em; padding: 16px 36px; background: var(--inv-bg); color: var(--inv-fg); transition: background 0.2s; clip-path: var(--px); }
@@ -314,7 +304,6 @@ footer { position: relative; z-index: 2; }
   .cta { padding: calc(var(--cell) * 7) var(--gutter) calc(var(--cell) * 5); }
   .intro { margin-top: -18vh; }
   .hero.short + .intro { margin-top: 0; }
-  .slide.q { min-height: 320px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,5 @@
 import { initField } from './field';
 import { initReveal } from './reveal';
-import { initCarousels } from './carousel';
 import { initButtons } from './buttons';
 import { initCrumble } from './crumble';
 import { initFlow } from './flow';
@@ -10,7 +9,6 @@ import { reduced } from './util';
 
 initField();
 initReveal();
-initCarousels();
 initButtons();
 initCrumble();
 initFlow();

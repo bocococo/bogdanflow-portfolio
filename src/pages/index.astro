@@ -186,28 +186,25 @@ const ditherSvg = (() => {
     </section>
   </div>
 
-  <section class="caro" id="words" aria-label="Testimonials">
+  <section class="caro" id="words" aria-labelledby="words-h">
     <div class="ch reveal">
-      <h2 data-frame>In their words.</h2>
-      <p>Three projects, two designers, the same thing said three ways.</p>
+      <p class="kick mono">Testimonials</p>
+      <h2 id="words-h" data-frame>In their words.</h2>
     </div>
-    <div class="track-wrap" data-slider>
-      <div class="track">
+    <div class="tmarq">
+      <div class="tlane">
         {
-          quotes.map((q) => (
-            <figure class="slide q">
-              <blockquote>
-                <svg class="qmark" viewBox="0 0 8 6" aria-hidden="true" shape-rendering="crispEdges">
-                  <path fill="currentColor" d="M0 0h3v3h-1v3h-2zM5 0h3v3h-1v3h-2z" />
-                </svg>
-                {q.quote.map((t) => <p>{t}</p>)}
-              </blockquote>
-              <figcaption class="who">
-                <div><b>{q.who}</b><span>{q.role}</span></div>
-                <a class="mono" href={`/work/${q.slug}/`}>See project</a>
-              </figcaption>
-            </figure>
-          ))
+          [0, 1, 2, 3].map((n) =>
+            quotes.map((q) => (
+              <figure class="tq" aria-hidden={n > 0 ? 'true' : undefined}>
+                <blockquote><p>“{q.quote[0]}”</p></blockquote>
+                <figcaption>
+                  <img src={q.photo} alt="" width="54" height="54" loading="lazy" />
+                  <span><b>{q.who}</b><span class="mono">{q.role}</span></span>
+                </figcaption>
+              </figure>
+            ))
+          )
         }
       </div>
     </div>

@@ -226,12 +226,13 @@ export const projects: Project[] = [
   },
 ];
 
-export const testimonials: Record<string, { who: string; role: string; project: string; slug: string; quote: string[] }> = {
+export const testimonials: Record<string, { who: string; role: string; project: string; slug: string; photo: string; quote: string[] }> = {
   modden: {
     who: 'Vitali Zahharov',
     role: 'Designer, MØDDEN',
     project: 'MØDDEN',
     slug: 'modden',
+    photo: '/media/people/modden.webp',
     quote: [
       'Bogdan is an exceptional developer, delivering exactly what was needed and exceeding expectations. He effortlessly transferred complex designs into a live website without any additional questions.',
       'Everything was incredibly smooth and polished, even better than the original design.',
@@ -242,6 +243,7 @@ export const testimonials: Record<string, { who: string; role: string; project: 
     role: 'Designer, Muko',
     project: 'Muko',
     slug: 'muko',
+    photo: '/media/people/muko.webp',
     quote: [
       'The animations were exactly what I envisioned, and within just two weeks of handing over the Figma file, I saw an amazing, clickable result.',
       "I highly recommend working with Bogdan. He's an amazing and fast developer!",
@@ -252,6 +254,7 @@ export const testimonials: Record<string, { who: string; role: string; project: 
     role: 'Product Design Lead',
     project: 'Dima Plotnikov',
     slug: 'dima-plotnikov',
+    photo: '/media/people/dima.webp',
     quote: [
       'His exceptional attention to detail and dedication to achieving high quality resulted in a website that exceeded expectations and has won multiple awards recently.',
       'I would be thrilled to work on more projects with Bogdan.',
