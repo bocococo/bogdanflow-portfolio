@@ -242,7 +242,8 @@ export function initField() {
   const overSteps = () => !!wavePanel && inRect(wavePanel.getBoundingClientRect());
   const boardEl = document.querySelector<HTMLElement>('[data-board]');
   const overBoard = () => !!boardEl && inRect(boardEl.getBoundingClientRect());
-  const overWave = () => !!waveEl && inRect(waveEl.getBoundingClientRect()) && !overSteps();
+  const sunEl = document.getElementById('sunflowers');
+  const overWave = () => (!!waveEl && inRect(waveEl.getBoundingClientRect()) && !overSteps()) || (!!sunEl && inRect(sunEl.getBoundingClientRect()));
   let pScale = 1, pX0 = 0, pY0 = 0, pRows = 1, pC0 = 0, pC1 = 0, pW = 0, pFade = false;
   /* full width, cover-fitted; the crop keeps the moon and the top of the village */
   /* c0, n: the painting box's first column and width, in cells. The painting (with its synthesized sides) is
