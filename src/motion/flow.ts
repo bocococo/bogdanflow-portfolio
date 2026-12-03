@@ -6,7 +6,6 @@
    its bottom edge breaks up too, like the hero painting's. */
 import { fit, hash2, reduced, lens, SPIN } from './util';
 import { WAVE } from './wave-data';
-import type { Sprite } from './wave-data';
 
 /* the print's classes: navy, Webflow blue, a greyer pale blue, the print's cream foam, Claude-orange boats,
    and the grey of the sky behind Fuji */
@@ -25,29 +24,16 @@ export function initFlow() {
   if (!cv) return;
   const st = fit(cv), ctx = st.ctx, C = 9, still = reduced();
   let clk = 0, pmx = 0, pmy = 0, pstr = 0, ptgt = 0, ST = -1;
-  const view = [0, 0, 0]; /* current view: left, top and width in WAVE cells (height follows the canvas shape) */
+  /* the view: left, top and width in WAVE cells (height follows the canvas shape). It glides from one framing to the
+     next in a fixed time with an ease in and out, so it starts gently and settles exactly, with no long creeping tail */
+  let view = [0, 0, 0], from = [0, 0, 0], to = [0, 0, 0], t0 = 0;
+  const DUR = 1.1, easeIO = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
   const settle = () => { if (st.w) frame(); };
   const panel = document.querySelector<HTMLElement>('#process .steps');
 
-  /* the strip resampled to the canvas's own row count, so at rest each canvas cell is one cell of the print.
-     Each cell takes the weighted majority of nine samples, which keeps thin lines and the boats from dropping out. */
-  const WT = [1, 1, 1, 1.25, 1, 1.6, 0.8];
-  let rest: Sprite & { s: number } = { w: 0, h: 0, x0: 0, w0: 0, px: new Uint8Array(0), s: 0 };
-  function resample(rows: number) {
-    const s = rows / WAVE.h, w = Math.ceil(WAVE.w * s), px = new Uint8Array(w * rows), v = new Float32Array(7);
-    for (let Y = 0; Y < rows; Y++) for (let X = 0; X < w; X++) {
-      v.fill(0);
-      for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
-        const u = Math.min(WAVE.w - 1, Math.floor((X + (i + 0.5) / 3) / s)), q = Math.min(WAVE.h - 1, Math.floor((Y + (j + 0.5) / 3) / s));
-        const k = WAVE.px[q * WAVE.w + u]; v[k] += WT[k];
-      }
-      let best = 0; for (let k = 1; k < 7; k++) if (v[k] > v[best]) best = k;
-      if ((best === 4 || best === 0) && v[1] >= 3) best = 1;      /* a printed outline crossing the cell */
-      else if ((best === 1 || best === 2) && v[4] >= 2) best = 4; /* a white fleck on the dark water */
-      px[Y * w + X] = best;
-    }
-    rest = { w, h: rows, x0: WAVE.x0 * s, w0: WAVE.w0 * s, px, s };
-  }
+  /* each canvas cell shows the weighted majority of nine samples of the print under it, at every zoom, so thin lines
+     and the boats never drop out and nothing pops when the view changes scale */
+  const WT = [1, 1, 1, 1.25, 1, 1.6, 0.8], votes = new Float32Array(7);
 
   cv.addEventListener('pointermove', (e) => { const r = cv.getBoundingClientRect(); pmx = e.clientX - r.left; pmy = e.clientY - r.top; ptgt = 1; }, { passive: true });
   cv.addEventListener('pointerleave', () => { ptgt = 0; });
@@ -95,12 +81,19 @@ export function initFlow() {
        breaks up into loose pixels, like the bottom of the hero painting */
     const cr = cv!.getBoundingClientRect(), pr = panel && getComputedStyle(panel).position === 'absolute' ? panel.getBoundingClientRect() : null;
     const vis = pr ? Math.max(8, Math.min(cols, Math.floor((pr.left - cr.left - 18 - ox) / C))) : cols;
-    const tv = target(cols, rows, vis), ease = still || view[2] === 0 ? 1 : 0.075;
-    for (let i = 0; i < 3; i++) view[i] += (tv[i] - view[i]) * ease;
-    const [vx, vy, vw] = view, vh = (vw * rows) / cols;
-    /* full detail once a canvas cell covers less than about two cells of the print, the resampled strip otherwise */
-    if (rest.h !== rows) resample(rows);
-    const fine = rows / vh > 0.6, sp = fine ? WAVE : rest, f = fine ? 1 : rest.s;
+    const tv = target(cols, rows, vis), now = performance.now() / 1000;
+    if (still || view[2] === 0) { view = tv; from = tv; to = tv; }
+    else if (tv.some((v, i) => Math.abs(v - to[i]) > 0.01)) { from = view; to = tv; t0 = now; }
+    const u = Math.min(1, (now - t0) / DUR);
+    if (u >= 1) view = to;
+    else {
+      /* centre moves, width scales in log space, both on the same ease */
+      const e = easeIO(u), w = Math.exp(Math.log(from[2]) + (Math.log(to[2]) - Math.log(from[2])) * e), k = rows / cols;
+      const cx = from[0] + from[2] / 2 + (to[0] + to[2] / 2 - from[0] - from[2] / 2) * e;
+      const cy = from[1] + (from[2] * k) / 2 + (to[1] + (to[2] * k) / 2 - from[1] - (from[2] * k) / 2) * e;
+      view = [cx - w / 2, cy - (w * k) / 2, w];
+    }
+    const [vx, vy, vw] = view, vh = (vw * rows) / cols, sx3 = vw / cols / 3, sy3 = vh / rows / 3;
     const t = clk * 0.02, tick = Math.floor(clk / 8), fall = Math.floor(clk / 5);
     const R = Math.max(120, Math.min(210, innerHeight * 0.22)), sw = still ? 0 : (performance.now() / 1000) * SPIN; /* the same lens as the hero painting */
 
@@ -124,10 +117,21 @@ export function initFlow() {
             fc = c + Math.round((q[0] - dx) / C); fr = r + heave + Math.round((q[1] - dy) / C);
           }
         }
-        const px = vx + (fc / cols) * vw, py = vy + (fr / rows) * vh; /* in WAVE cells */
-        const sx = Math.floor(px * f), sy = Math.floor(py * f);
-        if (sx < 0 || sx >= sp.w || sy < 0 || sy >= sp.h) continue;
-        let k = sp.px[sy * sp.w + sx], al = 1;
+        const x0 = vx + (fc / cols) * vw, y0 = vy + (fr / rows) * vh; /* the cell's corner in WAVE cells */
+        votes.fill(0);
+        let n = 0;
+        for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
+          const sx = Math.floor(x0 + (i + 0.5) * sx3), sy = Math.floor(y0 + (j + 0.5) * sy3);
+          if (sx < 0 || sx >= WAVE.w || sy < 0 || sy >= WAVE.h) continue;
+          const q = WAVE.px[sy * WAVE.w + sx]; votes[q] += WT[q]; n++;
+        }
+        if (!n) continue;
+        let k = 0;
+        for (let q = 1; q < 7; q++) if (votes[q] > votes[k]) k = q;
+        if ((k === 4 || k === 0) && votes[1] >= 3) k = 1;           /* a printed outline crossing the cell */
+        else if ((k === 1 || k === 2) && votes[4] >= 2) k = 4;      /* a white fleck on the dark water */
+        const px = x0 + 1.5 * sx3, py = y0 + 1.5 * sy3;
+        let al = 1;
         const h = (px - WAVE.x0) / WAVE.w0, v = py / WAVE.h;
         const spray = h > 0.36 && h < 0.64 && v > 0.12 && v < 0.8 && hash2(c * 3.7, r - fall + c * 0.31) < 0.012; /* under the claw only, as in the print */
         if (k === 0) {
