@@ -1,7 +1,9 @@
 /* The footer drawing board: draw on the page's own 9px grid in the site's colours, with three brush sizes, an
-   eraser, undo and clear. The drawing goes out as a PNG with the visitor's email or phone (send.ts). */
+   eraser, undo and clear. A drawing is only cells and colours, so it travels inside the email itself: as a picture
+   made of coloured square emoji, and as a short code in a link that opens the exact drawing on this board (where it
+   can be downloaded as a PNG). With a form endpoint set (send.ts) the PNG goes along as an attachment too. */
 import { PAL } from './util';
-import { send, validContact, dropsAt } from './send';
+import { send, mailtoLength, validContact, dropsAt } from './send';
 
 const INKS = ['#146ef5', '#7b5cff', '#d97757', '#ff9a2e', '#f2eeff', '#8fb6ff']; /* the same order as the swatches in Base.astro */
 
@@ -93,10 +95,53 @@ export function initBoard() {
   document.querySelector('[data-act="undo"]')?.addEventListener('click', () => { const g = undo.pop(); if (g && g.length === grid.length) { grid = g; refresh(); } });
   document.querySelector('[data-act="clear"]')?.addEventListener('click', () => { if (empty()) return; snapshot(); grid.fill(0); refresh(); });
 
-  /* the drawing as a PNG: just the drawn part with a margin, each cell a 16px square on the page colour */
-  const png = () => new Promise<Blob>((ok, no) => {
+  /* the drawn part of the board */
+  const bbox = () => {
     let x0 = cols, y0 = rows, x1 = -1, y1 = -1;
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (grid[y * cols + x]) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    return { x0, y0, x1, y1 };
+  };
+  /* the drawing as a short code: width.height.runs, each run a letter for the colour (a = empty) and its length */
+  const encode = () => {
+    const { x0, y0, x1, y1 } = bbox();
+    let out = `${x1 - x0 + 1}.${y1 - y0 + 1}.`, k = -1, n = 0;
+    const flush = () => { if (n) out += String.fromCharCode(97 + k) + (n > 1 ? n : ''); };
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const v = grid[y * cols + x];
+      if (v === k) n++; else { flush(); k = v; n = 1; }
+    }
+    flush();
+    return out;
+  };
+  const decode = (code: string) => {
+    const m = /^(\d+)\.(\d+)\.([a-g0-9]+)$/.exec(code);
+    if (!m) return null;
+    const w = +m[1], h = +m[2], px = new Uint8Array(w * h);
+    let i = 0;
+    for (const r of m[3].matchAll(/([a-g])(\d*)/g)) { const n = r[2] ? +r[2] : 1; px.fill(r[1].charCodeAt(0) - 97, i, i + n); i += n; }
+    return i === w * h ? { w, h, px } : null;
+  };
+  /* the drawing as coloured square emoji, a line per row, scaled down to at most maxW squares across */
+  const EMOJI = ['⬛', '🟦', '🟪', '🟥', '🟧', '⬜', '🟦'];
+  const emoji = (maxW: number) => {
+    const { x0, y0, x1, y1 } = bbox(), w = x1 - x0 + 1, h = y1 - y0 + 1, f = Math.max(1, Math.ceil(w / maxW), Math.ceil(h / (maxW * 0.6)));
+    const lines: string[] = [];
+    for (let by = y0; by <= y1; by += f) {
+      let line = '';
+      for (let bx = x0; bx <= x1; bx += f) {
+        const count = new Array(7).fill(0); /* the most common colour in the block wins; empty only when it is all empty */
+        for (let y = by; y < Math.min(by + f, y1 + 1); y++) for (let x = bx; x < Math.min(bx + f, x1 + 1); x++) count[grid[y * cols + x]]++;
+        let best = 0; for (let v = 1; v < 7; v++) if (count[v] > (best ? count[best] : 0)) best = v;
+        line += EMOJI[best];
+      }
+      lines.push(line);
+    }
+    return lines.join('\n');
+  };
+
+  /* the drawing as a PNG: just the drawn part with a margin, each cell a 16px square on the page colour */
+  const png = () => new Promise<Blob>((ok, no) => {
+    let { x0, y0, x1, y1 } = bbox();
     x0 = Math.max(0, x0 - 3); y0 = Math.max(0, y0 - 3); x1 = Math.min(cols - 1, x1 + 3); y1 = Math.min(rows - 1, y1 + 3);
     const S = 18, out = document.createElement('canvas'), o = out.getContext('2d')!;
     out.width = (x1 - x0 + 1) * S; out.height = (y1 - y0 + 1) * S;
@@ -120,9 +165,14 @@ export function initBoard() {
       if (!validContact(contact)) { fld.classList.add('bad'); state.textContent = 'Add an email address or a phone number, so I know who drew it.'; return; }
       btn.disabled = true; label().textContent = 'Sending…'; state.textContent = '';
       try {
-        const r = await send('A drawing for bogdanflow.com', { contact, message: 'Drawn on the board at the bottom of bogdanflow.com.' }, await png());
+        /* the picture goes inside the email: emoji squares as large as the email allows, and the link with the code */
+        const link = `${location.origin}${location.pathname}#draw=${encode()}`, subject = 'A drawing for bogdanflow.com';
+        const body = (pic: string) => ({ contact, ...(pic ? { drawing: `\n${pic}\n` } : {}), open: link });
+        let fields = body('');
+        for (const w of [40, 28, 18]) { const b = body(emoji(w)); if (mailtoLength(subject, b) < 7000) { fields = b; break; } }
+        const r = await send(subject, fields, await png());
         if (r === 'sent') { state.textContent = 'Got it, thank you! Keep an eye on the top of the site.'; dropsAt(btn, 9); }
-        else state.textContent = 'Your mail app has opened, and the drawing has downloaded. Attach it and press send.';
+        else state.textContent = 'Your mail app has opened with the drawing inside. Just press send there.';
       } catch {
         state.textContent = 'That didn’t go through. Please try again in a moment.';
       } finally {
@@ -131,7 +181,25 @@ export function initBoard() {
     });
   }
 
+  /* opened from a link in an email (#draw=…): the drawing appears on the board, with a download button */
+  const shared = decodeURIComponent(location.hash).match(/^#draw=(.+)$/);
+  const dl = document.querySelector<HTMLButtonElement>('[data-act="download"]');
+  dl?.addEventListener('click', async () => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(await png()); a.download = 'drawing.png';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  });
+
   layout();
+  if (shared) {
+    const d = decode(shared[1]);
+    if (d) {
+      const ox0 = Math.max(0, (cols - d.w) >> 1), oy0 = Math.max(0, (rows - d.h) >> 1);
+      for (let y = 0; y < Math.min(d.h, rows); y++) for (let x = 0; x < Math.min(d.w, cols); x++) grid[(oy0 + y) * cols + ox0 + x] = d.px[y * d.w + x];
+      refresh();
+      if (dl) dl.hidden = false;
+      requestAnimationFrame(() => host.scrollIntoView({ block: 'center' }));
+    }
+  }
   /* later shifts above the board (fonts, the project grid lining up) move it: line it up again after them */
   const later = () => requestAnimationFrame(() => requestAnimationFrame(layout));
   document.fonts?.ready.then(later); addEventListener('load', later);
