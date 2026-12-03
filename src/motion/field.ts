@@ -5,8 +5,10 @@
    - a design-tool selection frame (with live dimensions) around the headline you are near
    - a click drops water on the page: a splash and rings spreading out, each drop in the next colour
    - a single-colour star for a cursor in the awards that glides after it; its colour changes on its own, sweeping across it pixel by pixel
-   - a pixel marquee above the CTA */
-import { stamp, columns, textCols, GLYPH_H } from './font';
+   - secrets: small pixel notes about painting, the web and code, hidden in the grid near the corners of the sections,
+     that show only around the cursor, and little things that peek in when the cursor rests in a corner of the screen */
+import { stamp, textCols, GLYPH_H } from './font';
+import { SECRETS, PEEKS, bitmapOf } from './secrets';
 import { PAL, colorOf, hash2, lens, SPIN } from './util';
 import { STARRY, STARRY_COLORS } from './starry-data';
 
@@ -44,7 +46,6 @@ export function initField() {
 
   const hero = document.getElementById('hero');
   const artEl = hero?.querySelector<HTMLElement>('[data-art]') ?? null; /* the painting's box, at the top of the hero */
-  const gap = document.querySelector<HTMLElement>('.cta .gap');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touch = !matchMedia('(hover: hover) and (pointer: fine)').matches;
   const DPR = Math.min(devicePixelRatio || 1, 2);
@@ -58,11 +59,17 @@ export function initField() {
   const drops: Drop[] = [];
   let dropK = 0, stX = -1, stY = 0, stA = 0; /* the awards star: position (x in the viewport, y on the page) and fade */
   let frames: HTMLElement[] = [];
+  /* the secrets that have a place on this page, their pixels worked out once */
+  const INKS = ['#146ef5', '#7b5cff', '#d97757', '#ff9a2e'];
+  const secrets = SECRETS.flatMap((sc, n) => {
+    const el = document.querySelector<HTMLElement>(sc.sel);
+    if (!el) return [];
+    const b = bitmapOf(sc);
+    return [{ ...sc, el, ...b, color: INKS[n % INKS.length] }];
+  });
+  const peeks = PEEKS.map((pk, n) => ({ ...pk, ...bitmapOf(pk), color: INKS[(n + 1) % INKS.length], v: 0 }));
   let framed: DOMRect | null = null;
 
-  const marqueeText = (document.body.dataset.marquee || 'send the figma file') + '   ';
-  const marquee = columns(marqueeText);
-  let mScroll = 0;
 
   function size() {
     W = innerWidth; H = innerHeight;
@@ -200,25 +207,6 @@ export function initField() {
       if (zone === 'star') { pmx = mx; pmy = my; } /* the star is the cursor here (drawn in draw) */
       else if (overBeach() || overWave() || overBoard()) { pmx = mx; pmy = my; } /* no trail on the paintings (they part instead) or on the drawing board */
       else follow(mx, my, my > heroBottom ? BRUSH * 0.5 : BRUSH, overSteps() ? trail : heat); /* over the steps the trail is dark, so their text reads */
-    }
-
-    /* marquee: always on, pinned to the space above the CTA button */
-    if (gap) {
-      const g = gap.getBoundingClientRect();
-      if (g.bottom > 0 && g.top < H) {
-        const sc = W < 700 ? 2 : 3, total = marquee.length * sc, br = Math.round((g.top + g.height / 2) / CELL) - ((GLYPH_H * sc) >> 1);
-        if (!reduce) mScroll += 0.36;
-        const so = Math.floor(mScroll);
-        for (let c = 0; c < cols; c++) {
-          const m = marquee[((((so + c) % total) + total) % total / sc) | 0];
-          if (!m) continue;
-          for (let y = 0; y < GLYPH_H; y++) {
-            if (!(m & (1 << y))) continue;
-            const v = 0.52 + 0.44 * (0.5 + 0.5 * Math.sin(c * 0.09 + y * 0.5 - t * 0.0022));
-            for (let s = 0; s < sc; s++) put(c, br + y * sc + s, v);
-          }
-        }
-      }
     }
 
     if (ns < wordUntil) {
@@ -367,6 +355,43 @@ export function initField() {
         for (let dr = -n; dr <= n; dr++) for (let dc = -n; dc <= n; dc++) {
           const c = c0 + dc, r = r0 + dr, d = Math.hypot((c + 0.5) * CELL - dp.x, (r + 0.5) * CELL - dp.y);
           if (Math.abs(d - R) < CELL * 0.5 && hash2(c * 1.3 + j * 7.1, r * 0.7 + dp.k) < keep) cellAt(c, r);
+        }
+      }
+    }
+
+    /* secrets in the grid: each shows only within reach of the cursor, brightest right under it */
+    if (!touch && hov && mx >= 0) {
+      const REACH = 170;
+      for (const sc of secrets) {
+        const r = sc.el.getBoundingClientRect();
+        if (r.bottom < -60 || r.top > H + 60) continue;
+        const x = sc.at[1] === 'l' ? r.left + sc.dx * CELL : r.right - (sc.w + sc.dx) * CELL, y = sc.at[0] === 't' ? r.top + sc.dy * CELL : r.bottom - (sc.h + sc.dy) * CELL;
+        if (mx < x - REACH || mx > x + sc.w * CELL + REACH || my < y - REACH || my > y + sc.h * CELL + REACH) continue;
+        const c0 = Math.round(x / CELL), d0 = Math.round((y + sy) / CELL);
+        ctx!.fillStyle = sc.color;
+        for (const [i, j] of sc.px) {
+          const cx = (c0 + i + 0.5) * CELL, cy = (d0 + j + 0.5) * CELL - sy, d = Math.hypot(cx - mx, cy - my);
+          if (d > REACH) continue;
+          ctx!.globalAlpha = d < REACH * 0.45 ? 0.9 : d < REACH * 0.72 ? 0.5 : 0.22; /* in steps, like the rest */
+          cellAt(c0 + i, d0 + j);
+        }
+      }
+      ctx!.globalAlpha = 1;
+    }
+    /* corner peeks: rest the cursor in a corner of the screen and something peeks in, cell by cell */
+    if (!touch) {
+      for (const pk of peeks) {
+        const near = hov && mx >= 0 && (pk.at[1] === 'l' ? mx < 70 : mx > W - 70) && (pk.at[0] === 't' ? my < 70 : my > H - 70);
+        pk.v += ((near ? 1 : 0) - pk.v) * (near ? 0.06 : 0.14);
+        const show = Math.floor(pk.v * (pk.w + 1));
+        if (show <= 0) continue;
+        const fc = Math.floor(W / CELL), fr = Math.floor(H / CELL), off = sy - Math.floor(sy / CELL) * CELL;
+        ctx!.fillStyle = pk.color;
+        for (const [i, j] of pk.px) {
+          /* it slides in from the edge: only the columns that have come in so far are drawn */
+          const col = pk.at[1] === 'l' ? i - (pk.w - show) : fc - show + i, row = pk.at[0] === 't' ? 1 + j : fr - pk.h - 1 + j;
+          if (col < 0 || col >= fc || (pk.at[1] === 'l' ? i < pk.w - show : i >= show)) continue;
+          ctx!.fillRect(col * CELL, row * CELL - off, s, s);
         }
       }
     }

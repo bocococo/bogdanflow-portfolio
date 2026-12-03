@@ -27,9 +27,8 @@ const displayCss = display
 interface Props {
   title?: string;
   description?: string;
-  marquee?: string;
 }
-const { title, description = site.description, marquee = 'send the figma file' } = Astro.props;
+const { title, description = site.description } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.role}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 /* footer contacts; a link without a URL yet shows as plain text */
@@ -62,13 +61,14 @@ const INKS = [
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta name="twitter:card" content="summary" />
+    <Fragment set:html={'<!-- Built to the pixel: every animation here is hand-written canvas code, no libraries. If you are reading this, say hi. -->'} />
     <script is:inline>document.documentElement.classList.add("js");</script>
     {display?.file && <link rel="preload" href={`/fonts/${display.file}`} as="font" type="font/woff2" crossorigin />}
     {display?.css && <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />}
     {display?.css && <link rel="stylesheet" href={display.css} />}
     {display && <style set:html={displayCss} />}
   </head>
-  <body data-marquee={marquee}>
+  <body>
     <canvas id="field" aria-hidden="true"></canvas>
 
     <a class="toplink mono" id="toplink" href="#contact">
@@ -80,7 +80,6 @@ const INKS = [
       <slot />
 
       <section class="cta" id="contact" aria-labelledby="contact-h">
-        <div class="gap" aria-hidden="true"></div>
         <div class="wrap cgrid">
           <div class="cleft">
           <div class="reveal">

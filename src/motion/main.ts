@@ -35,6 +35,10 @@ if (pg) {
   snap(); document.fonts?.ready.then(snap); addEventListener('load', snap); addEventListener('resize', snap);
 }
 
+/* for whoever opens the console */
+console.log('%c Built to the pixel. %c\nEvery animation on this site is hand-written canvas code, no libraries.\nTry typing "flow" anywhere, or rest the cursor in a corner of the screen.',
+  'background:#146ef5;color:#fff;font:600 14px monospace;padding:4px 8px', 'color:#d97757;font:12px monospace');
+
 /* contact tab slides in once the hero header has scrolled away */
 const tab = document.getElementById('toplink'), hero = document.getElementById('hero');
 if (tab && hero) {

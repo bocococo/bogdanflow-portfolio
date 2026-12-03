@@ -264,7 +264,6 @@ main { position: relative; z-index: 2; }
 
 /* ===== contact form + footer ===== */
 .cta { position: relative; z-index: 2; padding: calc(var(--cell) * 8) var(--gutter) calc(var(--cell) * 9); }
-.cta .gap { height: clamp(150px, 26vh, 250px); } /* the pixel marquee runs here (field.ts) */
 .cgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--cell) * 6); row-gap: calc(var(--cell) * 4); align-items: center; margin-top: calc(var(--cell) * 3); }
 .cleft { display: grid; gap: calc(var(--cell) * 4); }
 .cdesc { margin: calc(var(--cell) * 2) 0 0; max-width: 40ch; color: var(--body); font-size: clamp(15px, 1.15vw, 18px); line-height: 1.62; }
