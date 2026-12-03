@@ -1,9 +1,9 @@
 /* The footer drawing board: draw on the page's own 9px grid in the site's colours, with three brush sizes, an
-   eraser, undo and clear. A drawing is only cells and colours, so it travels inside the email itself: as a picture
-   made of coloured square emoji, and as a short code in a link that opens the exact drawing on this board (where it
-   can be downloaded as a PNG). With a form endpoint set (send.ts) the PNG goes along as an attachment too. */
+   eraser, undo and clear. A drawing is only cells and colours, so it goes out in the background (send.ts) inside the
+   email itself: as a picture made of coloured square emoji, and as a short code in a link that opens the exact
+   drawing on this board, where it can be downloaded as a PNG. */
 import { PAL } from './util';
-import { send, mailtoLength, validContact, dropsAt } from './send';
+import { send, validContact, dropsAt } from './send';
 
 const INKS = ['#146ef5', '#7b5cff', '#d97757', '#ff9a2e', '#f2eeff', '#8fb6ff']; /* the same order as the swatches in Base.astro */
 
@@ -165,14 +165,10 @@ export function initBoard() {
       if (!validContact(contact)) { fld.classList.add('bad'); state.textContent = 'Add an email address or a phone number, so I know who drew it.'; return; }
       btn.disabled = true; label().textContent = 'Sending…'; state.textContent = '';
       try {
-        /* the picture goes inside the email: emoji squares as large as the email allows, and the link with the code */
-        const link = `${location.origin}${location.pathname}#draw=${encode()}`, subject = 'A drawing for bogdanflow.com';
-        const body = (pic: string) => ({ contact, ...(pic ? { drawing: `\n${pic}\n` } : {}), open: link });
-        let fields = body('');
-        for (const w of [40, 28, 18]) { const b = body(emoji(w)); if (mailtoLength(subject, b) < 7000) { fields = b; break; } }
-        const r = await send(subject, fields, await png());
-        if (r === 'sent') { state.textContent = 'Got it, thank you! Keep an eye on the top of the site.'; dropsAt(btn, 9); }
-        else state.textContent = 'Your mail app has opened with the drawing inside. Just press send there.';
+        /* the picture goes inside the email: emoji squares, and a link that opens the exact drawing on the site */
+        const link = `${location.origin}${location.pathname}#draw=${encode()}`;
+        await send('A drawing for bogdanflow.com', { 'Email or phone': contact, Drawing: emoji(40), 'Open it on the site': link }, contact);
+        state.textContent = 'Got it, thank you! Keep an eye on the top of the site.'; dropsAt(btn, 9);
       } catch {
         state.textContent = 'That didn’t go through. Please try again in a moment.';
       } finally {

@@ -1,32 +1,19 @@
-/* Sending the contact form and the drawings.
-   With PUBLIC_FORM_ENDPOINT set at build time, both are posted there as multipart form data (fields, plus the drawing
-   as a PNG file named "attachment"), which suits a form service or a small worker that emails them on.
-   Until an endpoint is set, the visitor's own mail app opens with everything filled in, the drawing included in the
-   text of the email (board.ts). */
+/* Sending the contact form and the drawings straight to the inbox, in the background: the page posts the fields to
+   FormSubmit (formsubmit.co), which emails them on to the site's address. No account is needed; the very first
+   message makes FormSubmit send an "Activate form" email to that address, and once it is confirmed every message is
+   delivered. PUBLIC_FORM_ENDPOINT at build time can point the forms somewhere else that takes the same JSON. */
 import { site } from '../data/site';
 
-const ENDPOINT = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
+const ENDPOINT = (import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined) || `https://formsubmit.co/ajax/${site.email}`;
 
-export type Sent = 'sent' | 'mail';
-
-export async function send(subject: string, fields: Record<string, string>, file?: Blob): Promise<Sent> {
-  if (ENDPOINT) {
-    const fd = new FormData();
-    fd.append('_subject', subject);
-    for (const [k, v] of Object.entries(fields)) fd.append(k, v);
-    if (file) fd.append('attachment', file, 'drawing.png');
-    const r = await fetch(ENDPOINT, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
-    if (!r.ok) throw new Error(`send failed: ${r.status}`);
-    return 'sent';
-  }
-  location.href = mailto(subject, fields);
-  return 'mail';
+/** Sends the fields; resolves when the service has taken them, throws otherwise. */
+export async function send(subject: string, fields: Record<string, string>, replyTo?: string): Promise<void> {
+  const body: Record<string, string> = { _subject: subject, _template: 'table', _captcha: 'false', ...fields };
+  if (replyTo && replyTo.includes('@')) body._replyto = replyTo;
+  const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });
+  const j = (await r.json().catch(() => ({}))) as { success?: string | boolean; message?: string };
+  if (!r.ok || String(j.success) === 'false') throw new Error(j.message || `send failed: ${r.status}`);
 }
-
-const mailBody = (fields: Record<string, string>) => Object.entries(fields).map(([k, v]) => `${k[0].toUpperCase() + k.slice(1)}: ${v}`).join('\n\n');
-const mailto = (subject: string, fields: Record<string, string>) => `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(mailBody(fields))}`;
-/** How long the mail link would be, so a drawing can be scaled to fit what mail apps accept. */
-export const mailtoLength = (subject: string, fields: Record<string, string>) => mailto(subject, fields).length;
 
 /** An email address or a phone number (seven or more digits, spaces and + ( ) - . allowed). */
 export const validContact = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || (/^\+?[\d\s().-]+$/.test(v) && v.replace(/\D/g, '').length >= 7);
