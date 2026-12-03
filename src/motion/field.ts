@@ -7,7 +7,7 @@
    - a single-colour star for a cursor in the awards that glides after it; its colour changes on its own, sweeping across it pixel by pixel
    - a pixel marquee above the CTA */
 import { stamp, columns, textCols, GLYPH_H } from './font';
-import { PAL, colorOf, hash2, lens, whirl } from './util';
+import { PAL, colorOf, hash2, lens, SPIN } from './util';
 import { STARRY, STARRY_COLORS } from './starry-data';
 
 const CELL = 9;
@@ -52,7 +52,7 @@ export function initField() {
 
   let W = 0, H = 0, cols = 0, rows = 0, heat = new Float32Array(0), trail = new Float32Array(0); /* trail: the cursor's own, drawn in dark tones */
   let t = 0, introT = reduce ? 9 : 0, last = 0;
-  let mx = -1, my = -1, pmx = -1, pmy = -1, hov = false, zone = '', lastMove = 0;
+  let mx = -1, my = -1, pmx = -1, pmy = -1, hov = false, zone = '';
   let hoverEl: Element | null = null;
   let wordUntil = 0;
   const drops: Drop[] = [];
@@ -145,7 +145,7 @@ export function initField() {
   const zoneOf = (el: Element | null) => (el?.closest?.('[data-zone]') as HTMLElement | null)?.dataset.zone || '';
   if (!touch && !reduce) {
     addEventListener('pointermove', (e) => {
-      mx = e.clientX; my = e.clientY; hov = true; lastMove = performance.now() / 1000; zone = zoneOf(e.target as Element);
+      mx = e.clientX; my = e.clientY; hov = true; zone = zoneOf(e.target as Element);
     }, { passive: true });
     addEventListener('scroll', () => {
       if (!hov || mx < 0) return;
@@ -236,7 +236,6 @@ export function initField() {
   /* over the wave (it parts instead), but not over the steps standing on it: they get the trail like the rest of the page */
   const overSteps = () => !!wavePanel && inRect(wavePanel.getBoundingClientRect());
   const overWave = () => !!waveEl && inRect(waveEl.getBoundingClientRect()) && !overSteps();
-  const heroWhirl = whirl();
   let pScale = 1, pX0 = 0, pY0 = 0, pRows = 1, pC0 = 0, pC1 = 0, pW = 0, pFade = false;
   /* full width, cover-fitted; the crop keeps the moon and the top of the village */
   /* c0, n: the painting box's first column and width, in cells. The painting (with its synthesized sides) is
@@ -302,7 +301,7 @@ export function initField() {
     const intro = introT / 1.6, s = CELL - 1, tick = Math.floor(t / 110);
     bTopV = top - realSy; bBotV = top + bh - realSy; bLeftV = ar ? ar.left : 0;
     rep += ((overBeach() ? 1 : 0) - rep) * (reduce ? 1 : 0.09);
-    const RR = Math.max(120, Math.min(210, H * 0.22)), sw = heroWhirl(ns, lastMove);
+    const RR = Math.max(120, Math.min(210, H * 0.22)), sw = ns * SPIN;
     if (beachOn) placePainting(ar ? Math.round(ar.left / CELL) : 0, ar ? Math.max(4, Math.round(ar.width / CELL)) : cols, bh / CELL);
 
     let lastCol = '';
@@ -321,7 +320,7 @@ export function initField() {
           if (rep > 0.01) {
             const dx = (c + 0.5) * CELL - mx, dy = vy + CELL * 0.5 - my, d = Math.hypot(dx, dy) + 0.001;
             if (d < RR) {
-              /* the hole is the cursor; around it the sky is pushed outward and, while the cursor rests, whirls */
+              /* the hole is the cursor; around it the sky is pushed outward, and the ring at its edge keeps turning */
               const q = lens(dx, dy, d, RR, rep, sw);
               if (!q) hole = true;
               else { sc = Math.round(c + (q[0] - dx) / CELL); sDoc = docY + Math.round((q[1] - dy) / CELL) * CELL; }

@@ -19,27 +19,18 @@ export function colorOf(v: number): string {
   return PAL.sig;
 }
 /** The cursor lens over the paintings: a clear round hole that is the cursor, the picture pushed outward around it,
-    and a whirl of the pixels around the hole by `swirl` radians (strongest at the hole, none at the rim).
-    Returns the offset from the cursor to sample the picture at, or null inside the hole. */
-export function lens(dx: number, dy: number, d: number, R: number, k: number, swirl: number): [number, number] | null {
-  if (d < R * 0.14 * k) return null;
+    and a ring of pixels right around the hole that keeps turning, `spin` radians (from SPIN times the clock) at a steady
+    pace while the cursor is on the painting. Returns the offset from the cursor to sample the picture at, or null inside
+    the hole. */
+export const SPIN = 1.3; /* radians a second: one turn in about five seconds */
+export function lens(dx: number, dy: number, d: number, R: number, k: number, spin: number): [number, number] | null {
+  const hole = R * 0.14 * k;
+  if (d < hole) return null;
   const s = 1 - ((1 - d / R) ** 2 * k * R * 0.5) / d;
   const qx = dx * s, qy = dy * s;
-  if (!swirl) return [qx, qy];
-  const a = swirl * (1 - d / R) ** 1.5, co = Math.cos(a), si = Math.sin(a);
+  if (!spin || d > hole + R * 0.2 * k) return [qx, qy];
+  const co = Math.cos(spin), si = Math.sin(spin);
   return [qx * co + qy * si, qy * co - qx * si];
-}
-/** A whirl that slowly winds up while the cursor rests and lets go quickly when it moves (times in seconds). */
-export function whirl() {
-  let w = 0, a = 0, prev = 0;
-  return (now: number, lastMove: number) => {
-    const dt = prev ? Math.min(0.05, now - prev) : 0, rest = now - lastMove > 0.35;
-    prev = now;
-    w += ((rest ? 1 : 0) - w) * (rest ? 0.025 : 0.16);
-    a += dt * 0.8 * w;
-    if (!rest && w < 0.01) a = 0;
-    return a * w;
-  };
 }
 export function hash2(a: number, b: number) { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); }
 export function hash1(a: number) { const n = Math.sin(a * 12.9898) * 43758.5453; return n - Math.floor(n); }
