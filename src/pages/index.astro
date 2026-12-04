@@ -99,9 +99,8 @@ const ditherSvg = (() => {
     </section>
   </div>
 
-  <div class="sheet lightz">
-    <canvas class="pxfade" data-dir="in" aria-hidden="true"></canvas>
-    <section class="ed light" id="build">
+  <div class="sheet">
+    <section class="ed" id="build">
       <div class="wrap">
         <div class="eh ehb reveal">
           <div>
@@ -126,7 +125,6 @@ const ditherSvg = (() => {
         <p class="stack reveal">{stack.map((x, n) => <>{n > 0 && <i> / </i>}{n % 2 ? <em>{x.t.replace('.', '')}</em> : x.t.replace('.', '')}</>)}</p>
       </div>
     </section>
-    <canvas class="pxfade" data-dir="out" aria-hidden="true"></canvas>
   </div>
 
   <section class="proc" id="process">

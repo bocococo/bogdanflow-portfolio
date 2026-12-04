@@ -35,6 +35,8 @@ export function lens(dx: number, dy: number, d: number, R: number, k: number, sp
 export function hash2(a: number, b: number) { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); }
 export function hash1(a: number) { const n = Math.sin(a * 12.9898) * 43758.5453; return n - Math.floor(n); }
 export function smooth(x: number) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
+/** The light version of the site (html[data-theme=light], set in the head from ?theme=light). */
+export const isLight = () => document.documentElement.dataset.theme === 'light';
 export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const finePointer = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
 

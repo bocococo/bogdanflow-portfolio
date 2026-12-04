@@ -53,6 +53,7 @@ const INKS = [
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#07040F" />
+    <script is:inline>try{var q=new URLSearchParams(location.search).get("theme");if(q)sessionStorage.setItem("theme",q);if((q||sessionStorage.getItem("theme"))==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />

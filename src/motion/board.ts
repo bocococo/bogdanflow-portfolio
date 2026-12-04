@@ -5,7 +5,7 @@
 import { PAL } from './util';
 import { send, validContact, dropsAt, failText } from './send';
 
-const INKS = ['#146ef5', '#7b5cff', '#d97757', '#ff9a2e', '#f2eeff', '#8fb6ff']; /* the same order as the swatches in Base.astro */
+const INKS = ['#146ef5', '#7b5cff', '#d97757', '#ff9a2e', document.documentElement.dataset.theme === 'light' ? '#120b2e' : '#f2eeff', '#8fb6ff']; /* the same order as the swatches in Base.astro */
 
 export function initBoard() {
   const host = document.querySelector<HTMLElement>('[data-board]');

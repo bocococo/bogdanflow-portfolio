@@ -603,3 +603,22 @@ html .htag, html .mark { animation-name: riseIn; animation-duration: 1.4s; anima
 .duo .bw:first-child .bot { aspect-ratio: 21 / 16; }
 .duo .bw:last-child .bot { aspect-ratio: 1; }
 @media (max-width: 700px) { .pxfade { height: 252px; } }
+
+/* ===== fourth pass: the sculpture centred on the screen; a light version of the whole site ===== */
+@media (min-width: 901px) {
+  /* an explicit size, so the whole figure is on screen with the same space above and below it */
+  .ab { --sw: min(calc(72vh * 84 / 126), 38vw, 520px); --sh: calc(var(--sw) * 126 / 84); height: var(--sh); top: calc((100vh - var(--sh)) / 2); top: calc((100svh - var(--sh)) / 2); }
+  .sculpt { width: var(--sw); height: var(--sh); max-width: none; aspect-ratio: auto; }
+}
+
+/* light version (?theme=light): warm paper, dark ink, and the pictures in stronger colours */
+html[data-theme='light'] {
+  color-scheme: light;
+  --paper: #ece5d6; --grid: #ded6c4;
+  --ink: #120b2e; --body: #3d3658; --muted: #6a627f; --line: rgba(18, 11, 46, 0.16);
+  --c1: #1d2f8f; --c2: #146ef5; --c3: #6a45f0; --c4: #cf6a48; --sig: #f4860f;
+  --inv-bg: #120b2e; --inv-fg: #f2eeff;
+  --card-bg: #150d33; --card-fg: #f2eeff;
+}
+html[data-theme='light'] .tq p, html[data-theme='light'] .tq blockquote { color: var(--card-fg); }
+html[data-theme='light'] .tq figcaption .mono { color: #a69cca; }

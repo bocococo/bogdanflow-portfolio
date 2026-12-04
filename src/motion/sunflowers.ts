@@ -2,12 +2,14 @@
    heads sway a little above the still vase, petals and seeds flicker, and the cursor works as on the other two
    paintings: a clear hole, the picture pushed outward in whole cells, and a ring of pixels turning round the hole.
    Whole cells only, lined up with the grid behind, and the edges break up into loose pixels like the others. */
-import { fit, hash2, reduced, lens, SPIN } from './util';
+import { fit, hash2, reduced, lens, isLight, SPIN } from './util';
 import { SUNFLOWERS as S } from './sunflowers-data';
 
 /* yellow and orange petals, ochre seed heads, rust, dark centres, two greens, lime centres and the cream vase; the
    table (10) is left out, so the vase stands on the page */
-const INK = ['', '#f2c14e', '#ff9a2e', '#c97a3d', '#9a4a2a', '#4a2a22', '#6f9a4a', '#3d6a3a', '#b9cc58', '#f3eddf', ''];
+const INK = isLight()
+  ? ['', '#eaa41c', '#f47a12', '#c06a2a', '#9a4a2a', '#4a2a22', '#5f9038', '#2f5f30', '#a3bd35', '#ffffff', '']
+  : ['', '#f2c14e', '#ff9a2e', '#c97a3d', '#9a4a2a', '#4a2a22', '#6f9a4a', '#3d6a3a', '#b9cc58', '#f3eddf', ''];
 const WT = [1, 1, 1, 1, 1.3, 1.6, 1.1, 1.3, 1.3, 1, 0.9];
 
 export function initSunflowers() {

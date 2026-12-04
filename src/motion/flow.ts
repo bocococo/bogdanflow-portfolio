@@ -4,12 +4,13 @@
    the print: hover (or tap) a step and the view glides in on it, like a loupe over the woodblock. On wide screens
    the steps stand in a column over the right end of the print, and the wave breaks up into pixels before them;
    its bottom edge breaks up too, like the hero painting's. */
-import { fit, hash2, reduced, lens, SPIN } from './util';
+import { fit, hash2, reduced, lens, SPIN, isLight } from './util';
 import { WAVE } from './wave-data';
 
 /* the print's classes: navy, Webflow blue, a greyer pale blue, the print's cream foam, Claude-orange boats,
    and the grey of the sky behind Fuji */
-const INK = ['', '#16246b', '#146ef5', '#9cc2ea', '#f3eddf', '#d97757', '#8a83a6'];
+/* on the light page the foam is pure white and the pale water a stronger blue, so both stand off the paper */
+const INK = isLight() ? ['', '#16246b', '#146ef5', '#6fa5e8', '#ffffff', '#d97757', '#8a83a6'] : ['', '#16246b', '#146ef5', '#9cc2ea', '#f3eddf', '#d97757', '#8a83a6'];
 
 /* centre x across the print (0..1), centre y down its height (0..1) and zoom, for each step */
 const VIEWS = [
