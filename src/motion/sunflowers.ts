@@ -2,7 +2,7 @@
    heads sway a little above the still vase, petals and seeds flicker, and the cursor works as on the other two
    paintings: a clear hole, the picture pushed outward in whole cells, and a ring of pixels turning round the hole.
    Whole cells only, lined up with the grid behind, and the edges break up into loose pixels like the others. */
-import { fit, hash2, reduced, lens, isLight, SPIN } from './util';
+import { fit, hash2, reduced, lens, isLight, lensTarget, SPIN } from './util';
 import { SUNFLOWERS as S } from './sunflowers-data';
 
 /* yellow and orange petals, ochre seed heads, rust, dark centres, two greens, lime centres and the cream vase; the
@@ -19,14 +19,13 @@ export function initSunflowers() {
   let clk = 0, pmx = 0, pmy = 0, pstr = 0, ptgt = 0;
   const votes = new Float32Array(INK.length);
 
-  cv.addEventListener('pointermove', (e) => { const r = cv.getBoundingClientRect(); pmx = e.clientX - r.left; pmy = e.clientY - r.top; ptgt = 1; }, { passive: true });
-  cv.addEventListener('pointerleave', () => { ptgt = 0; });
   const pagePos = () => { let x = 0, y = 0; for (let e: HTMLElement | null = cv; e; e = e.offsetParent as HTMLElement | null) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; };
 
   function frame() {
     const [px0, py0] = pagePos(), ox = (C - (px0 % C)) % C, oy = (C - (py0 % C)) % C;
     const W = st.w, H = st.h, cols = Math.floor((W - ox) / C), rows = Math.floor((H - oy) / C);
     ctx.clearRect(0, 0, W, H);
+    [pmx, pmy, ptgt] = lensTarget(cv);
     pstr += (ptgt - pstr) * 0.09;
     /* the painting fits the canvas, standing on its bottom edge */
     const sc = Math.min(cols / S.w, rows / S.h), c0 = (cols - S.w * sc) / 2, r0 = rows - S.h * sc, step = 1 / sc / 3;

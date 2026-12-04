@@ -622,3 +622,39 @@ html[data-theme='light'] {
 }
 html[data-theme='light'] .tq p, html[data-theme='light'] .tq blockquote { color: var(--card-fg); }
 html[data-theme='light'] .tq figcaption .mono { color: #a69cca; }
+
+/* ===== fifth pass: pixel rules, quieter buttons, captions ===== */
+:root { --rule-sec: #2a2052; --rule-row: #1e1641; --rule-field: #191236; }
+html[data-theme='light'] { --rule-sec: #cbbfa6; --rule-row: #d7ccb6; --rule-field: #dcd2be; }
+/* the hairlines go; rules.ts places a row of grid cells instead */
+.pts li, .pts li:last-child, .aw li, .svc li, .svc li:last-child, .next a, .fcontact, .fbar, .proc .pw .step { border-top: 0; border-bottom: 0; }
+.fld input, .fld textarea { border-bottom: 0; }
+.pts li, .aw li, .svc li, .fcontact, .proc .pw .step, .next a { position: relative; }
+[data-rt]::before, [data-rb]::after { content: ''; position: absolute; height: 8px; pointer-events: none; background: repeating-linear-gradient(90deg, var(--rc) 0 8px, transparent 8px 9px); }
+[data-rt]::before { left: var(--rtx, 0); top: var(--rty, 0); width: var(--rtw, 0); }
+[data-rb]::after { left: var(--rbx, 0); top: var(--rby, 0); width: var(--rbw, 0); }
+[data-rt='sec']::before, [data-rb='sec']::after { --rc: var(--rule-sec); }
+[data-rt='row']::before, [data-rb='row']::after { --rc: var(--rule-row); }
+[data-rt='field']::before, [data-rb='field']::after { --rc: var(--rule-field); }
+/* a focused field: its rule fills in orange from the left, cell by cell */
+.fld > i { z-index: 1; left: var(--rbx, 0); top: var(--rby, 100%); right: auto; bottom: auto; width: var(--rbw, 100%); height: 8px; background: repeating-linear-gradient(90deg, var(--c4) 0 8px, transparent 8px 9px); transform: none; clip-path: inset(0 100% 0 0); transition: clip-path 0.8s var(--out); }
+.fld:focus-within > i { transform: none; clip-path: inset(0 0 0 0); }
+.fld.bad > i { transform: none; clip-path: inset(0 0 0 0); background: repeating-linear-gradient(90deg, var(--sig) 0 8px, transparent 8px 9px); }
+
+/* buttons keep their colour on hover; the cells inside do the work (buttons.ts) */
+.btn:hover { background: var(--inv-bg); color: var(--inv-fg); }
+.hmin .hbtn:hover { background: #7656fa; color: #fff; }
+.btn .pxfx, .toplink .pxfx { position: absolute; inset: 0; z-index: 1; display: block; overflow: hidden; pointer-events: none; }
+.pxfx i { position: absolute; width: 8px; height: 8px; opacity: 0; transition: opacity 0.6s ease; }
+.pxfx i.on { opacity: 1; transition-duration: 0.35s; }
+.toplink { overflow: hidden; }
+.toplink:hover { border-color: var(--grid); }
+.toplink .lbl { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 8px; }
+
+/* captions: the work in the serif, then the artist and year, small and quiet; under a large picture on the right */
+.plate { font-family: var(--sans); font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.plate em { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.12em; color: var(--body); }
+.hart > .plate { left: auto; right: var(--gutter); font-size: 12px; letter-spacing: 0; top: calc(100% + 10px); }
+.flow .plate { bottom: auto; top: calc(100% + 10px); }
+.sunf .plate { right: auto; left: 0; }
+@media (max-width: 720px) { .hart > .plate { font-size: 11px; } .flow .plate { position: static; text-align: right; } }

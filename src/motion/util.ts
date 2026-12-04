@@ -35,6 +35,26 @@ export function lens(dx: number, dy: number, d: number, R: number, k: number, sp
 export function hash2(a: number, b: number) { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); }
 export function hash1(a: number) { const n = Math.sin(a * 12.9898) * 43758.5453; return n - Math.floor(n); }
 export function smooth(x: number) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
+/** Where the pointer is (viewport coordinates) and whether it is over the page, kept for the whole site, so the
+    paintings can work out its place on them every frame instead of trusting the last move, which goes stale as soon
+    as the page scrolls under a resting cursor. */
+export const ptr = { x: -1, y: -1, on: false };
+let lastScroll = -1e9;
+if (typeof window !== 'undefined') {
+  addEventListener('pointermove', (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; }, { passive: true });
+  addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') ptr.on = false; });
+  addEventListener('pointercancel', () => { ptr.on = false; });
+  document.documentElement.addEventListener('mouseleave', () => { ptr.on = false; });
+  addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
+}
+/** True while the page is being scrolled (and for a moment after): the cursor lens closes, so nothing shakes. */
+export const scrolling = () => performance.now() - lastScroll < 220;
+/** The pointer over a canvas, in the canvas's own coordinates, and whether the lens should be open there. */
+export function lensTarget(cv: HTMLElement): [number, number, number] {
+  const r = cv.getBoundingClientRect();
+  const inside = ptr.on && ptr.x >= r.left && ptr.x <= r.right && ptr.y >= r.top && ptr.y <= r.bottom;
+  return [ptr.x - r.left, ptr.y - r.top, inside && !scrolling() ? 1 : 0];
+}
 /** The light version of the site (html[data-theme=light], set in the head from ?theme=light). */
 export const isLight = () => document.documentElement.dataset.theme === 'light';
 export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

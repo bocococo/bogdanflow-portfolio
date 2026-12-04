@@ -26,7 +26,7 @@ export function initReveal() {
       lead.textContent = '';
       const words = text.split(' ').map((w) => { const s = document.createElement('span'); s.textContent = w + ' '; lead.appendChild(s); return s; });
       const lines: HTMLElement[][] = [];
-      let top = -1;
+      let top = -1e9; /* far from any real offset, so the first word always opens the first line */
       words.forEach((s) => { if (Math.abs(s.offsetTop - top) > 2) { lines.push([]); top = s.offsetTop; } lines[lines.length - 1].push(s); });
       lead.textContent = '';
       lines.forEach((arr, i) => {

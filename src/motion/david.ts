@@ -6,7 +6,7 @@
    worked from the top down, first in rough planes, then in its six real tones. Nothing flips: every cell blends from
    one state to the next, and the grid of the pinned block stays put. Scrolling back puts the stone back. The cursor
    works as on the paintings: a clear hole, the picture pushed outward, a ring of pixels turning round it. */
-import { fit, hash2, reduced, lens, smooth, isLight, SPIN } from './util';
+import { fit, hash2, reduced, lens, smooth, isLight, lensTarget, SPIN } from './util';
 import { DAVID as S } from './david-data';
 
 /* white marble on the dark page; on the light page the same figure in blues, so it stands off the paper */
@@ -31,8 +31,6 @@ export function initDavid() {
     }
   }
 
-  cv.addEventListener('pointermove', (e) => { const r = cv.getBoundingClientRect(); pmx = e.clientX - r.left; pmy = e.clientY - r.top; ptgt = 1; }, { passive: true });
-  cv.addEventListener('pointerleave', () => { ptgt = 0; });
   const pagePos = () => { let x = 0, y = 0; for (let e: HTMLElement | null = cv; e; e = e.offsetParent as HTMLElement | null) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; };
 
   /* 0 before the work starts, 1 when it is finished */
@@ -60,6 +58,7 @@ export function initDavid() {
     ctx.clearRect(0, 0, W, H);
     const tg = still ? 1 : target();
     pp += (tg - pp) * 0.07; showWords(tg);
+    [pmx, pmy, ptgt] = lensTarget(cv);
     pstr += (ptgt - pstr) * 0.09;
     const sc = Math.min(cols / S.w, rows / S.h), c0 = Math.floor((cols - S.w * sc) / 2), r0 = rows - Math.round(S.h * sc);
     const R = Math.max(120, Math.min(210, innerHeight * 0.22)), sw = still ? 0 : (performance.now() / 1000) * SPIN;

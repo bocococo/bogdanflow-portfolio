@@ -3,16 +3,18 @@
      hovering it parts the scene around the cursor, like the process visual
    - a heat trail that follows the cursor and changes behaviour by context
    - a design-tool selection frame (with live dimensions) around the headline you are near
-   - a click drops water on the page: a splash and rings spreading out, each drop in the next colour
+   - a click sends one quiet ring of pixels out from the point, in a single soft tone, with a fainter one inside it
    - a single-colour star for a cursor in the awards that glides after it; its colour changes on its own, sweeping across it pixel by pixel
    - secrets: small pixel notes about painting, the web and code, hidden in the grid near the corners of the sections,
      that show only around the cursor, and little things that peek in when the cursor rests in a corner of the screen */
 import { stamp, textCols, GLYPH_H } from './font';
 import { SECRETS, PEEKS, bitmapOf } from './secrets';
-import { PAL, colorOf, hash2, lens, SPIN } from './util';
+import { PAL, colorOf, hash2, lens, scrolling, SPIN } from './util';
 import { STARRY, STARRY_COLORS } from './starry-data';
 
 const CELL = 9;
+/* the click ring: [delay, how far it spreads, duration, strength] */
+const RINGS: [number, number, number, number][] = [[0, 50, 0.9, 0.7], [0.11, 24, 0.7, 0.4]];
 /* the cursor trail in deep blues and violets, dark enough that text over it stays readable */
 const DARK = ['#141a4a', '#1b1f5e', '#251f6e', '#2f2379', '#392884'];
 const darkOf = (v: number) => (v < 0.3 ? '' : v < 0.46 ? DARK[0] : v < 0.62 ? DARK[1] : v < 0.78 ? DARK[2] : v < 0.9 ? DARK[3] : DARK[4]);
@@ -36,7 +38,7 @@ const STAR = [
   '...##.......##...',
 ];
 
-/* a water drop: where it fell (x in the viewport, y on the page), when, and its colour */
+/* a click: where it was (x in the viewport, y on the page) and when */
 type Drop = { x: number; y: number; t0: number; k: number };
 
 export function initField() {
@@ -69,6 +71,7 @@ export function initField() {
   });
   const peeks = PEEKS.map((pk, n) => ({ ...pk, ...bitmapOf(pk), color: INKS[(n + 1) % INKS.length], v: 0 }));
   let framed: DOMRect | null = null;
+  const RIPPLE = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim() || '#a69cca';
 
 
   function size() {
@@ -159,7 +162,7 @@ export function initField() {
       zone = zoneOf(document.elementFromPoint(mx, my));
     }, { passive: true });
     document.documentElement.addEventListener('mouseleave', () => { hov = false; pmx = -1; });
-    document.querySelectorAll('.csm, .btn:not(.hint)').forEach((m) => {
+    document.querySelectorAll('.csm').forEach((m) => {
       if (m.closest('.work')) return; /* project cards only shrink on hover (global.css) */
       m.addEventListener('mouseenter', () => { hoverEl = m; });
       m.addEventListener('mouseleave', () => { if (hoverEl === m) hoverEl = null; });
@@ -231,7 +234,8 @@ export function initField() {
   const boardEl = document.querySelector<HTMLElement>('[data-board]');
   const overBoard = () => !!boardEl && inRect(boardEl.getBoundingClientRect());
   const sunEl = document.getElementById('sunflowers');
-  const overWave = () => (!!waveEl && inRect(waveEl.getBoundingClientRect()) && !overSteps()) || (!!sunEl && inRect(sunEl.getBoundingClientRect()));
+  const davidEl = document.getElementById('david');
+  const overWave = () => (!!waveEl && inRect(waveEl.getBoundingClientRect()) && !overSteps()) || (!!sunEl && inRect(sunEl.getBoundingClientRect())) || (!!davidEl && inRect(davidEl.getBoundingClientRect()));
   let pScale = 1, pX0 = 0, pY0 = 0, pRows = 1, pC0 = 0, pC1 = 0, pW = 0, pFade = false;
   /* full width, cover-fitted; the crop keeps the moon and the top of the village */
   /* c0, n: the painting box's first column and width, in cells. The painting (with its synthesized sides) is
@@ -296,7 +300,7 @@ export function initField() {
     const beachOn = !!artEl && top + bh > realSy;
     const intro = introT / 1.6, s = CELL - 1, tick = Math.floor(t / 110);
     bTopV = top - realSy; bBotV = top + bh - realSy; bLeftV = ar ? ar.left : 0;
-    rep += ((overBeach() ? 1 : 0) - rep) * (reduce ? 1 : 0.09);
+    rep += ((overBeach() && !scrolling() ? 1 : 0) - rep) * (reduce ? 1 : 0.09);
     const RR = Math.max(120, Math.min(210, H * 0.22)), sw = ns * SPIN;
     if (beachOn) placePainting(ar ? Math.round(ar.left / CELL) : 0, ar ? Math.max(4, Math.round(ar.width / CELL)) : cols, bh / CELL);
 
@@ -333,31 +337,28 @@ export function initField() {
       }
     }
 
-    /* water drops: a splash, a crown of droplets thrown out, and three rings spreading and thinning out */
+    /* a click: one ring of pixels opens out from the point and fades as it goes, with a fainter, smaller one just
+       behind it and the clicked cell glowing for a moment. One soft tone, the colour of the small labels */
     const cellAt = (c: number, dr: number) => { if (c >= 0 && c < fullC) ctx!.fillRect(c * CELL, dr * CELL - sy, s, s); };
-    const DROPS = [PAL.c2, PAL.c4, PAL.c3, PAL.sig, PAL.ink, '#8fb6ff', PAL.c1];
+    ctx!.fillStyle = RIPPLE;
     for (let i = drops.length - 1; i >= 0; i--) {
       const dp = drops[i], age = ns - dp.t0;
       if (age < 0) continue;
-      if (age > 1.35) { drops.splice(i, 1); continue; }
-      ctx!.fillStyle = DROPS[dp.k % DROPS.length];
+      if (age > 1.05) { drops.splice(i, 1); continue; }
       const c0 = Math.floor(dp.x / CELL), r0 = Math.floor(dp.y / CELL);
-      if (age < 0.26) { cellAt(c0, r0); if (age < 0.13) { cellAt(c0 - 1, r0); cellAt(c0 + 1, r0); cellAt(c0, r0 - 1); cellAt(c0, r0 + 1); } }
-      const du = age / 0.5;
-      if (du < 1) for (let k = 0; k < 6; k++) {
-        const a = k * 1.0472 + hash2(dp.k, k) * 0.6, dist = 30 * (1 - (1 - du) ** 2);
-        if (hash2(dp.k + k, Math.floor(du * 6)) < 1 - du) cellAt(Math.floor((dp.x + Math.cos(a) * dist) / CELL), Math.floor((dp.y + Math.sin(a) * dist) / CELL));
-      }
-      for (let j = 0; j < 3; j++) {
-        const u = (age - j * 0.17) / 0.95;
+      if (age < 0.35) { ctx!.globalAlpha = 0.85 * (1 - age / 0.35) ** 1.5; cellAt(c0, r0); }
+      for (const [delay, reach, dur, a] of RINGS) {
+        const u = (age - delay) / dur;
         if (u <= 0 || u >= 1) continue;
-        const R = [66, 46, 28][j] * (1 - (1 - u) ** 2.2) + CELL * 0.6, keep = (1 - u) ** 0.9, n = Math.ceil(R / CELL) + 1;
+        const R = CELL * 0.8 + reach * (1 - (1 - u) ** 3), n = Math.ceil(R / CELL) + 1;
+        ctx!.globalAlpha = a * (1 - u) ** 1.6;
         for (let dr = -n; dr <= n; dr++) for (let dc = -n; dc <= n; dc++) {
-          const c = c0 + dc, r = r0 + dr, d = Math.hypot((c + 0.5) * CELL - dp.x, (r + 0.5) * CELL - dp.y);
-          if (Math.abs(d - R) < CELL * 0.5 && hash2(c * 1.3 + j * 7.1, r * 0.7 + dp.k) < keep) cellAt(c, r);
+          const d = Math.hypot((c0 + dc + 0.5) * CELL - dp.x, (r0 + dr + 0.5) * CELL - dp.y);
+          if (Math.abs(d - R) < CELL * 0.5) cellAt(c0 + dc, r0 + dr);
         }
       }
     }
+    ctx!.globalAlpha = 1;
 
     /* secrets in the grid: each shows only within reach of the cursor, brightest right under it */
     if (!touch && hov && mx >= 0) {

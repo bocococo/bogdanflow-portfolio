@@ -1,24 +1,46 @@
-/* Buttons: random pixel flicker across the face while hovered. */
-import { RAMP, reduced } from './util';
+/* Buttons: the button keeps its colour on hover; inside it, cells of the page's 9px grid light up here and there in
+   the site's colours, fading in and out at random, never under the label. Whole cells only, lined up with the grid
+   behind the page; colours too close to the button's own are left out. */
+import { PAL, reduced } from './util';
+
+const rgb = (s: string) => {
+  if (s.startsWith('#')) { const n = parseInt(s.length === 4 ? s.replace(/./g, (c, i) => (i ? c + c : '')) : s.slice(1, 7), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+  const m = s.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0]; return m.slice(0, 3);
+};
+const far = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) > 90;
 
 export function initButtons() {
-  const CELL = 9;
-  document.querySelectorAll<HTMLElement>('.btn').forEach((b) => {
+  const C = 9;
+  document.querySelectorAll<HTMLElement>('.btn, .toplink').forEach((b) => {
     const lbl = document.createElement('span'); lbl.className = 'lbl';
     while (b.firstChild) lbl.appendChild(b.firstChild);
     const fx = document.createElement('span'); fx.className = 'pxfx'; fx.setAttribute('aria-hidden', 'true');
     b.append(fx, lbl);
     if (reduced()) return;
-    let cells: HTMLElement[] = [], timer = 0;
+    let cells: HTMLElement[] = [], inks: string[] = [], timer = 0;
     const build = () => {
       fx.textContent = ''; cells = [];
-      const cols = Math.floor(b.offsetWidth / CELL), rows = Math.floor(b.offsetHeight / CELL); /* only whole cells, centred (global.css) */
-      fx.style.gridTemplateColumns = `repeat(${cols},${CELL}px)`; fx.style.gridAutoRows = `${CELL}px`;
-      for (let i = 0; i < cols * rows; i++) cells.push(fx.appendChild(document.createElement('i')));
+      const r = b.getBoundingClientRect(), t = lbl.getBoundingClientRect(), bg = rgb(getComputedStyle(b).backgroundColor);
+      inks = [PAL.c1, PAL.c2, PAL.c3, PAL.c4, PAL.sig].filter((c) => far(rgb(c), bg));
+      /* cells sit at multiples of 9 on the page; keep 2px clear of the edges (the pixel corners) and 3px of the label */
+      const ox = (((-r.left) % C) + C) % C, oy = (((-(r.top + scrollY)) % C) + C) % C, m = 3;
+      for (let y = oy; y + 8 <= r.height - 2; y += C) for (let x = ox; x + 8 <= r.width - 2; x += C) {
+        if (x < 2 || y < 2) continue;
+        const X = r.left + x, Y = r.top + y;
+        if (X + 8 > t.left - m && X < t.right + m && Y + 8 > t.top - m && Y < t.bottom + m) continue;
+        const i = document.createElement('i'); i.style.left = `${x}px`; i.style.top = `${y}px`;
+        fx.appendChild(i); cells.push(i);
+      }
     };
-    const tick = () => cells.forEach((c) => (c.style.background = Math.random() < 0.14 ? RAMP[1 + ((Math.random() * 4) | 0)] : 'transparent'));
-    b.addEventListener('mouseenter', () => { if (timer) return; if (!cells.length) build(); tick(); timer = window.setInterval(tick, 130); });
-    b.addEventListener('mouseleave', () => { clearInterval(timer); timer = 0; cells.forEach((c) => (c.style.background = 'transparent')); });
-    new ResizeObserver(() => { if (cells.length) build(); }).observe(b);
+    const tick = () => cells.forEach((c) => {
+      if (c.classList.contains('on')) { if (Math.random() < 0.32) c.classList.remove('on'); }
+      else if (Math.random() < 0.16) { c.style.background = inks[(Math.random() * inks.length) | 0]; c.classList.add('on'); }
+    });
+    b.addEventListener('mouseenter', () => {
+      if (timer) return;
+      if (!cells.some((c) => c.classList.contains('on'))) build();
+      tick(); timer = window.setInterval(tick, 150);
+    });
+    b.addEventListener('mouseleave', () => { clearInterval(timer); timer = 0; cells.forEach((c) => c.classList.remove('on')); });
   });
 }

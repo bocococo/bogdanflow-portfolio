@@ -4,7 +4,7 @@
    the print: hover (or tap) a step and the view glides in on it, like a loupe over the woodblock. On wide screens
    the steps stand in a column over the right end of the print, and the wave breaks up into pixels before them;
    its bottom edge breaks up too, like the hero painting's. */
-import { fit, hash2, reduced, lens, SPIN, isLight } from './util';
+import { fit, hash2, reduced, lens, SPIN, isLight, lensTarget } from './util';
 import { WAVE } from './wave-data';
 
 /* the print's classes: navy, Webflow blue, a greyer pale blue, the print's cream foam, Claude-orange boats,
@@ -36,8 +36,6 @@ export function initFlow() {
      and the boats never drop out and nothing pops when the view changes scale */
   const WT = [1, 1, 1, 1.25, 1, 1.6, 0.8], votes = new Float32Array(7);
 
-  cv.addEventListener('pointermove', (e) => { const r = cv.getBoundingClientRect(); pmx = e.clientX - r.left; pmy = e.clientY - r.top; ptgt = 1; }, { passive: true });
-  cv.addEventListener('pointerleave', () => { ptgt = 0; });
   /* the column's pixel line follows the cursor up and down on the 9px grid; CSS eases it between positions */
   panel?.addEventListener('pointermove', (e) => {
     const r = panel.getBoundingClientRect(), y = Math.max(0, Math.min(r.height - 62, e.clientY - r.top - 31));
@@ -77,6 +75,8 @@ export function initFlow() {
     /* only whole cells, lined up with the grid behind */
     const W = st.w, H = st.h, cols = Math.floor((W - ox) / C), rows = Math.floor((H - oy) / C);
     ctx.clearRect(0, 0, W, H);
+    [pmx, pmy, ptgt] = lensTarget(cv);
+    if (panel && ptgt) { const r = panel.getBoundingClientRect(), cr = cv.getBoundingClientRect(); if (pmx + cr.left >= r.left && pmy + cr.top >= r.top && pmy + cr.top <= r.bottom) ptgt = 0; }
     pstr += (ptgt - pstr) * 0.09;
     /* on wide screens the steps stand over the right end of the canvas: the wave stops short of them and its edge
        breaks up into loose pixels, like the bottom of the hero painting */
