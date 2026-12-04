@@ -15,7 +15,7 @@ const DISPLAY: Record<string, Face> = {
   archia: { family: 'Archia', file: 'archia.woff2', weight: '400' },
   mersad: { family: 'Mersad', file: 'mersad.woff2', weight: '100 900' },
   clash: { family: 'Clash Display', css: 'https://api.fontshare.com/v2/css?f[]=clash-display@1&display=swap', tune: `${H}{font-weight:500;letter-spacing:-0.02em}` },
-  cabinet: { family: 'Cabinet Grotesk', css: 'https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@1&display=swap', tune: `${H}{font-weight:500;letter-spacing:-0.03em}` },
+  cabinet: { family: 'Cabinet Grotesk', css: 'https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@1&f[]=boska@401,301&display=swap', tune: `${H}{font-weight:500;letter-spacing:-0.03em}` },
 };
 const pick = DISPLAY[import.meta.env.PUBLIC_DISPLAY || 'cabinet'];
 const display = pick && (pick.css || (pick.file && fs.existsSync(path.join(process.cwd(), 'public/fonts', pick.file)))) ? pick : null;
@@ -83,8 +83,8 @@ const INKS = [
         <div class="wrap cgrid">
           <div class="cleft">
           <div class="reveal">
-            <p class="kick mono">Contact</p>
-            <h2 id="contact-h" data-frame>Start a project.</h2>
+            <p class="kick">Let’s</p>
+            <h2 id="contact-h">start a <em>project.</em></h2>
             <p class="cdesc">Send the Figma file, or just the idea. I’ll tell you honestly whether Webflow or code is the right way to build it.</p>
           </div>
           <form class="cform reveal" data-form="contact" novalidate>
@@ -115,8 +115,8 @@ const INKS = [
       <section class="drawz" aria-labelledby="draw-h">
         <div class="dhead">
           <div>
-            <p class="kick mono">Your turn</p>
-            <h2 id="draw-h">Leave a mark.</h2>
+            <p class="kick">Your turn,</p>
+            <h2 id="draw-h">leave a <em>mark.</em></h2>
           </div>
           <p class="ddesc">Draw anything on the grid below and send it to me. The best ones may end up animated at the top of this site.</p>
         </div>
