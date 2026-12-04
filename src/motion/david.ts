@@ -1,5 +1,7 @@
-/* About section: Michelangelo's David (david-data.ts) carved out of a block as the page scrolls. The canvas starts
-   as a plain slab of stone on the page's 9px grid. Scrolling chips the stone away from the outside in, in small
+/* About section: Michelangelo's David (david-data.ts) carved out of a block as the page scrolls. On wide screens the
+   block and the text beside it stay pinned (.abtrack is tall, .ab sticks) and the scroll through the track drives the
+   carving, the paragraphs arriving one by one as it goes; on narrow screens the carving follows the block's way up
+   the screen. The canvas starts as a plain slab of stone on the page's 9px grid. Scrolling chips the stone away from the outside in, in small
    chunks that fall as loose pixels, until only the outline of the head is left; then the surface is worked from the
    top down, first in rough planes, then in its six real tones. Scrolling back puts the stone back. The cursor works
    as on the paintings: a clear hole, the picture pushed outward, a ring of pixels turning round it. */
@@ -33,11 +35,22 @@ export function initDavid() {
   cv.addEventListener('pointerleave', () => { ptgt = 0; });
   const pagePos = () => { let x = 0, y = 0; for (let e: HTMLElement | null = cv; e; e = e.offsetParent as HTMLElement | null) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; };
 
-  /* 0 while the block comes into view, 1 once it stands in the middle of the screen */
+  /* 0 before the work starts, 1 when it is finished */
+  const track = cv.closest<HTMLElement>('.abtrack'), pin = cv.closest<HTMLElement>('.ab');
+  const words = pin ? [...pin.querySelectorAll<HTMLElement>('.abt > *')] : [];
+  const wide = matchMedia('(min-width: 901px)');
   const target = () => {
-    const r = cv.getBoundingClientRect(), from = innerHeight * 0.92, to = Math.max(innerHeight * 0.08, (innerHeight - r.height) / 2);
-    return Math.max(0, Math.min(1, (from - r.top) / (from - to)));
+    if (track && pin && wide.matches) {
+      /* pinned: from the moment it sticks to shortly before it lets go */
+      const t = track.getBoundingClientRect(), room = t.height - pin.offsetHeight, top = parseFloat(getComputedStyle(pin).top) || 0;
+      return Math.max(0, Math.min(1, (top - t.top) / Math.max(1, room * 0.86)));
+    }
+    const r = cv.getBoundingClientRect(), from = innerHeight * 0.7, to = Math.max(innerHeight * 0.06, (innerHeight - r.height) / 2 - innerHeight * 0.12);
+    return Math.max(0, Math.min(1, (from - r.top) / Math.max(1, from - to)));
   };
+  /* the paragraphs come in as the carving passes these points */
+  const showWords = (p: number) => words.forEach((w, n) => w.classList.toggle('on', still || !wide.matches || p >= [0.06, 0.34, 0.6, 0.82][Math.min(n, 3)]));
+  showWords(still ? 1 : 0);
 
   function frame() {
     const [px0, py0] = pagePos(), ox = (C - (px0 % C)) % C, oy = (C - (py0 % C)) % C;
@@ -45,7 +58,7 @@ export function initDavid() {
     if (cols !== gcols || gone.length !== cols * rows) { gone = new Uint8Array(cols * rows); gcols = cols; }
     ctx.clearRect(0, 0, W, H);
     const tg = still ? 1 : target(), rising = tg > pp + 0.0005;
-    pp += (tg - pp) * 0.1; pstr += (ptgt - pstr) * 0.09;
+    pp += (tg - pp) * 0.1; showWords(tg); pstr += (ptgt - pstr) * 0.09;
     const sc = Math.min(cols / S.w, rows / S.h), c0 = Math.floor((cols - S.w * sc) / 2), r0 = rows - Math.round(S.h * sc);
     const R = Math.max(120, Math.min(210, innerHeight * 0.22)), sw = still ? 0 : (performance.now() / 1000) * SPIN;
     const tick = Math.floor(performance.now() / 160);
@@ -107,6 +120,6 @@ export function initDavid() {
   }
 
   if (still) { const once = () => st.w && frame(); once(); new ResizeObserver(once).observe(cv); return; }
-  const loop = () => { if (st.on && st.w && !document.hidden) frame(); requestAnimationFrame(loop); };
+  const loop = () => { if (st.on && st.w && !document.hidden) frame(); else showWords(target()); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 }

@@ -81,24 +81,27 @@ const ditherSvg = (() => {
           <p class="kick">I’m Bogdan,</p>
           <h2>a developer who works like a <em>sculptor.</em></h2>
         </div>
+        <div class="abtrack">
         <div class="ab">
-          <figure class="sculpt reveal">
+          <figure class="sculpt">
             <canvas id="david" aria-hidden="true"></canvas>
             <figcaption class="plate mono">After Michelangelo · David, 1501–04 · <span>scroll to carve</span></figcaption>
           </figure>
-          <div class="abt reveal">
-            <p class="lead">Michelangelo is said to have seen the figure inside the block before he touched it. The work was taking away everything that wasn’t the figure.</p>
+          <div class="abt">
+            <p class="say">Michelangelo is said to have seen the figure inside the block before he touched it. The work was taking away everything that wasn’t the figure.</p>
             <p>I build the same way. Your design is the figure, and after ten years and more than 200 client projects I know what has to come off before the two match: the guesswork, the shortcuts, the almost-right spacing.</p>
             <p>I work in Webflow, write custom code with Claude, and take on the design when a project needs it. One person, from the first file to launch.</p>
             <p><a class="lnk" href="#contact">Start a project</a></p>
           </div>
         </div>
+        </div>
       </div>
     </section>
   </div>
 
-  <div class="sheet">
-    <section class="ed" id="build">
+  <div class="sheet lightz">
+    <canvas class="pxfade" data-dir="in" aria-hidden="true"></canvas>
+    <section class="ed light" id="build">
       <div class="wrap">
         <div class="eh ehb reveal">
           <div>
@@ -106,9 +109,9 @@ const ditherSvg = (() => {
             <h2><em>build.</em></h2>
           </div>
           <div class="duo" aria-hidden="true">
-            <svg class="bot" viewBox="0 0 13 13" data-bot="flow" shape-rendering="crispEdges"></svg>
+            <span class="bw"><svg class="bot" viewBox="0 0 21 16" data-bot="flow" shape-rendering="crispEdges"></svg></span>
             <i>+</i>
-            <svg class="bot" viewBox="0 0 13 13" data-bot="code" shape-rendering="crispEdges"></svg>
+            <span class="bw"><svg class="bot" viewBox="0 0 14 14" data-bot="code" shape-rendering="crispEdges"></svg></span>
           </div>
         </div>
         <div class="eb reveal">
@@ -123,6 +126,7 @@ const ditherSvg = (() => {
         <p class="stack reveal">{stack.map((x, n) => <>{n > 0 && <i> / </i>}{n % 2 ? <em>{x.t.replace('.', '')}</em> : x.t.replace('.', '')}</>)}</p>
       </div>
     </section>
+    <canvas class="pxfade" data-dir="out" aria-hidden="true"></canvas>
   </div>
 
   <section class="proc" id="process">
