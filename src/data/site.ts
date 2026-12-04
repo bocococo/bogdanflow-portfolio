@@ -2,7 +2,7 @@
 
 export const site = {
   name: 'Bogdan Flow',
-  role: 'Webflow & vibe-code developer',
+  role: 'Senior Webflow & vibe-code developer',
   email: 'bogdanflow02@gmail.com',
   telegram: { handle: '@bogdan2806', url: 'https://t.me/bogdan2806' },
   /* placeholders: replace with the real number and links */
@@ -10,7 +10,7 @@ export const site = {
   whatsapp: { label: 'WhatsApp', url: '' },
   location: 'Bosnia and Herzegovina',
   description:
-    'Bogdan is a Webflow and vibe-code developer who turns ambitious designs into live, award-winning websites. 12 awards across Awwwards, FWA and CSS Design Awards.',
+    'Senior web developer with 10+ years and 200+ clients. Websites in Webflow, apps and custom builds in code with Claude, and design when a project needs it. 12 awards across Awwwards, FWA and CSS Design Awards.',
 };
 
 export type Award = { org: string; title: string; url: string };
@@ -268,7 +268,7 @@ export const testimonials: Record<string, { who: string; role: string; project: 
 export const allAwards = projects.flatMap((p) => p.awards.map((a) => ({ ...a, project: p.name, slug: p.slug })));
 
 export const process = [
-  { n: '01', t: 'Read', d: 'I study the Figma file until I can see how it should move. Questions come up now, not in week three.' },
+  { n: '01', t: 'Read', d: 'I study the design or the brief until I can see how it should work. Questions come up now, not in week three.' },
   { n: '02', t: 'Build', d: 'Clean structure, classes your team can read, and a CMS wherever content repeats.' },
   { n: '03', t: 'Animate', d: 'Interactions and scroll motion tuned by hand until the site feels like the prototype, or better.' },
   { n: '04', t: 'Hand over', d: 'Responsive, fast and checked on every breakpoint. You get a site you can run without me.' },
@@ -276,8 +276,8 @@ export const process = [
 
 export const stack = [
   { k: 'WF', t: 'Webflow.', d: 'Layout, CMS, interactions and e-commerce. Where most of my projects live.' },
-  { k: 'JS', t: 'Custom code.', d: 'HTML, CSS and JavaScript for everything Webflow can’t do on its own.' },
-  { k: 'XN', t: 'Xano.', d: 'Back-ends and logic when a site grows into a web app.' },
-  { k: '3D', t: 'Spline.', d: 'Interactive 3D, placed inside the page and kept fast.' },
-  { k: 'AI', t: 'Vibe coding.', d: 'Astro and AI-assisted builds for sites that need no CMS. This one runs on zero animation libraries.' },
+  { k: 'JS', t: 'Claude Code.', d: 'HTML, CSS and JavaScript for everything Webflow can’t do on its own.' },
+  { k: 'XN', t: 'Custom code.', d: 'Back-ends and logic when a site grows into a web app.' },
+  { k: '3D', t: 'Xano.', d: 'Interactive 3D, placed inside the page and kept fast.' },
+  { k: 'AI', t: 'Spline.', d: 'Astro and AI-assisted builds for sites that need no CMS. This one runs on zero animation libraries.' },
 ];

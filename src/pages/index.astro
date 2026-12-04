@@ -30,14 +30,16 @@ const ditherSvg = (() => {
     <div class="hart hart-home" data-art></div>
     <div class="hhead hmin">
       <h1 class="hl"><span class="ln"><span>Built to the <em>pixel.</em></span></span></h1>
-      <p class="hsub">Webflow and vibe-code developer for designers. I carry ambitious Figma files into the browser without losing a pixel, a frame or an ease.</p>
-      <a class="btn hbtn" href="#contact">Get in touch</a>
+      <p class="hsub">Senior web developer with ten years in the craft and more than 200 clients. I build websites in Webflow and apps in code with Claude, and deliver them exactly as designed.</p>
+      <div class="hcta"><a class="btn hbtn" href="#contact">Start a project</a><a class="hmore mono" href="#work">See the work ↓</a></div>
     </div>
   </section>
 
   <section class="intro">
     <div class="wrap">
-      <h2 class="pxhead">Six websites.<br /><em>Twelve awards.</em></h2>
+      <p class="kick">Selected</p>
+      <h2 class="pxhead"><em>work.</em></h2>
+      <p class="inote mono">{String(projects.length).padStart(2, '0')} of 200+ projects</p>
     </div>
   </section>
 
@@ -65,73 +67,60 @@ const ditherSvg = (() => {
   </section>
 
   <div class="sheet">
+    <section class="nums" aria-label="In numbers">
+      <div class="wrap">
+        <div class="reveal"><b>10+</b><span>years in <em>development</em></span></div>
+        <div class="reveal"><b>200+</b><span>clients <em>served</em></span></div>
+        <div class="reveal"><b>12</b><span>awards <em>for three sites</em></span></div>
+      </div>
+    </section>
+
     <section class="ed" id="about">
       <div class="wrap">
         <div class="eh reveal">
           <p class="kick">I’m Bogdan,</p>
-          <h2>the developer <em>designers</em> don’t have to explain things to.</h2>
+          <h2>a developer who works like a <em>sculptor.</em></h2>
         </div>
-        <div class="eb reveal">
-          <p>I’m a Webflow developer based in {site.location}. Designers hand me the files someone has already called too hard to build, and I build exactly that.</p>
+        <div class="ab">
+          <figure class="sculpt reveal">
+            <canvas id="david" aria-hidden="true"></canvas>
+            <figcaption class="plate mono">After Michelangelo · David, 1501–04 · <span>scroll to carve</span></figcaption>
+          </figure>
+          <div class="abt reveal">
+            <p class="lead">Michelangelo is said to have seen the figure inside the block before he touched it. The work was taking away everything that wasn’t the figure.</p>
+            <p>I build the same way. Your design is the figure, and after ten years and more than 200 client projects I know what has to come off before the two match: the guesswork, the shortcuts, the almost-right spacing.</p>
+            <p>I work in Webflow, write custom code with Claude, and take on the design when a project needs it. One person, from the first file to launch.</p>
+            <p><a class="lnk" href="#contact">Start a project</a></p>
+          </div>
         </div>
-        <figure class="efig reveal">
-          <div class="csm"><video src="/media/modden/04.mp4" poster="/media/modden/04.webp" autoplay loop muted playsinline preload="none" /></div>
-          <figcaption class="mono">MØDDEN · built in Webflow from Vitali Zahharov’s design</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="nums" aria-label="In numbers">
-      <div class="wrap">
-        <div class="reveal"><b>5+</b><span>years building <em>for the web</em></span></div>
-        <div class="reveal"><b>3+</b><span>years in <em>Webflow only</em></span></div>
-        <div class="reveal"><b>6</b><span>sites <em>shown here</em></span></div>
-        <div class="reveal"><b>12</b><span>awards <em>in 2024</em></span></div>
-      </div>
-    </section>
-
-    <section class="ed">
-      <div class="wrap">
-        <div class="eh reveal">
-          <p class="kick">How it</p>
-          <h2><em>usually</em> starts</h2>
-        </div>
-        <div class="eb reveal">
-          <p>I read the file until I understand what every detail is for. Spacing, easing and breakpoints then arrive the way they were drawn.</p>
-          <p><a class="lnk" href="#words">What the designers said</a></p>
-        </div>
-        <figure class="efig reveal">
-          <div class="csm"><video src="/media/dima-plotnikov/02.mp4" poster="/media/dima-plotnikov/02.webp" autoplay loop muted playsinline preload="none" /></div>
-          <figcaption class="mono">Dima Plotnikov · portfolio, four awards</figcaption>
-        </figure>
       </div>
     </section>
   </div>
 
   <div class="sheet">
-    <section class="ed" id="awards" data-zone="star">
+    <section class="ed" id="build">
       <div class="wrap">
-        <div class="eh reveal">
-          <p class="kick">Recognition</p>
-          <h2>Twelve <em>awards,</em><br />three websites.</h2>
+        <div class="eh ehb reveal">
+          <div>
+            <p class="kick">What I</p>
+            <h2><em>build.</em></h2>
+          </div>
+          <div class="duo" aria-hidden="true">
+            <svg class="bot" viewBox="0 0 13 13" data-bot="flow" shape-rendering="crispEdges"></svg>
+            <i>+</i>
+            <svg class="bot" viewBox="0 0 13 13" data-bot="code" shape-rendering="crispEdges"></svg>
+          </div>
         </div>
         <div class="eb reveal">
-          <p>The design belongs to the designers. My part is making sure nothing gets lost between Figma and the browser.</p>
+          <p>Two tools, used together. Webflow where your team needs to run the site, and code written with Claude where the idea needs more than a CMS can give.</p>
         </div>
-        <div class="aw">
-          {
-            projects.filter((p) => p.awards.length).map((p) => (
-              <div class="awc reveal">
-                <a class="awn" href={`/work/${p.slug}/`}><em>{p.name}</em><sup>{p.awards.length}</sup></a>
-                <ul>
-                  {p.awards.map((a) => (
-                    <li><a href={a.url} target="_blank" rel="noopener"><b>{a.org}</b><span>{a.title}</span></a></li>
-                  ))}
-                </ul>
-              </div>
-            ))
-          }
-        </div>
+        <ol class="svc">
+          <li class="reveal"><span class="mono">01</span><h3>Webflow <em>development</em></h3><p>Marketing sites, CMS builds and migrations, structured so your team can edit and publish without calling a developer.</p></li>
+          <li class="reveal"><span class="mono">02</span><h3>Vibe coding <em>with Claude</em></h3><p>Custom sites, generative visuals and interactions written in code, the way this one is. The speed of AI with a senior developer checking every line.</p></li>
+          <li class="reveal"><span class="mono">03</span><h3>Web <em>apps</em></h3><p>Dashboards, internal tools and small products with real logic behind them, from a working prototype to something people log into.</p></li>
+          <li class="reveal"><span class="mono">04</span><h3>Design, <em>when needed</em></h3><p>No designer on the project? I take it from the brief to a finished interface, then build what I drew.</p></li>
+        </ol>
+        <p class="stack reveal">{stack.map((x, n) => <>{n > 0 && <i> / </i>}{n % 2 ? <em>{x.t.replace('.', '')}</em> : x.t.replace('.', '')}</>)}</p>
       </div>
     </section>
   </div>
@@ -140,7 +129,7 @@ const ditherSvg = (() => {
     <div class="wrap">
       <div class="ph reveal">
         <h2>Read. Build.<br /><em>Animate.</em> Hand over.</h2>
-        <p class="pd">Hokusai drew the wave, and a carver cut it into wood line for line, so every print matched the drawing. A build goes the same way, in four steps. Move through the water and it gives way, or hover a step to look closer.</p>
+        <p class="pd">Hokusai drew the wave and a carver cut it into wood, line for line, so every print matched the drawing. A project with me runs the same way, in four steps.</p>
       </div>
       <div class="pw">
       <div class="flow reveal">
@@ -164,28 +153,29 @@ const ditherSvg = (() => {
   </section>
 
   <div class="sheet">
-    <section class="ed" id="build">
+    <section class="ed" id="awards" data-zone="star">
       <div class="wrap">
         <div class="eh reveal">
-          <p class="kick">Two ways</p>
-          <h2>to <em>build.</em></h2>
+          <p class="kick">Recognition</p>
+          <h2>Twelve <em>awards,</em><br />three websites.</h2>
         </div>
         <div class="eb reveal">
-          <p>Most sites belong in Webflow, where your team can run them without a developer. Some ideas are too custom for a CMS, and those I write by hand, like this site.</p>
+          <p>Awards go to the whole team behind a site. My part is making sure nothing is lost between the design and the browser.</p>
         </div>
-        <div class="two reveal">
-          <div class="c">
-            <svg class="bot" viewBox="0 0 13 13" data-bot="flow" aria-hidden="true" shape-rendering="crispEdges"></svg>
-            <h3>Webflow <em>when</em></h3>
-            <p>content changes often and your team needs to run the site themselves.</p>
-          </div>
-          <div class="c">
-            <svg class="bot" viewBox="0 0 13 13" data-bot="code" aria-hidden="true" shape-rendering="crispEdges"></svg>
-            <h3>Code <em>when</em></h3>
-            <p>the idea is one of a kind: generative visuals, tools and experiments.</p>
-          </div>
+        <div class="aw">
+          {
+            projects.filter((p) => p.awards.length).map((p) => (
+              <div class="awc reveal">
+                <a class="awn" href={`/work/${p.slug}/`}><em>{p.name}</em><sup>{p.awards.length}</sup></a>
+                <ul>
+                  {p.awards.map((a) => (
+                    <li><a href={a.url} target="_blank" rel="noopener"><b>{a.org}</b><span>{a.title}</span></a></li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
         </div>
-        <p class="stack reveal">{stack.map((x, n) => <>{n > 0 && <i> / </i>}{n % 2 ? <em>{x.t.replace('.', '')}</em> : x.t.replace('.', '')}</>)}</p>
       </div>
     </section>
   </div>
