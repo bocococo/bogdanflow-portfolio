@@ -78,3 +78,33 @@ export function fit(cv: HTMLCanvasElement, onSize?: (w: number, h: number) => vo
   new IntersectionObserver((es) => es.forEach((e) => (st.on = e.isIntersecting))).observe(cv);
   return st;
 }
+
+/* ---------- pictures come in like water running across them ----------
+   When a picture first comes into view a front sweeps over it, in one direction: wavy, ragged in two-cell clumps,
+   throwing a few drops ahead of itself, each cell fading in as the front passes with a short light along the edge. */
+export type Entrance = { t0: number; dur: number };
+export function entrance(el: Element | null, dur: number, delay = 0): Entrance {
+  const e = { t0: reduced() ? -1e9 : 1e9, dur };
+  if (el && !reduced()) new IntersectionObserver((es, o) => {
+    if (es.some((x) => x.isIntersecting)) { e.t0 = performance.now() / 1000 + delay; o.disconnect(); }
+  }, { threshold: 0.15 }).observe(el);
+  return e;
+}
+/** Where the front is: -1 before it starts, 9 once the picture is all there. */
+export function floodT(e: Entrance) {
+  const p = (performance.now() / 1000 - e.t0) / e.dur;
+  if (p <= 0) return -1;
+  if (p >= 1) return 9;
+  return -0.35 + 1.85 * (1 - (1 - p) ** 1.7); /* fast at first, then easing out like water spreading */
+}
+/** When a cell is reached: `along` (0..1) runs the way the water travels, `across` across it. */
+export function floodU(along: number, across: number, i: number, j: number) {
+  let u = along + 0.07 * Math.sin(across * 6.3 + 1.1) + 0.045 * Math.sin(across * 15.7 + 4.2)
+    + 0.08 * (hash2((i >> 1) + 3.7, (j >> 1) + 9.2) - 0.5) + 0.05 * (hash2(i + 0.3, j + 7.7) - 0.5);
+  if (hash2(i * 1.9 + 0.4, j * 2.3 + 1.7) < 0.03) u -= 0.14; /* a drop thrown ahead */
+  return u;
+}
+/** How far a cell has come in (0..1), and the light along the front. */
+export const floodA = (T: number, u: number) => smooth((T - u) / 0.13);
+export const foamA = (a: number) => 4 * a * (1 - a) * 0.5;
+export const FOAM = '#ffffff';

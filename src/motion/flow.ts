@@ -4,7 +4,7 @@
    the print: hover (or tap) a step and the view glides in on it, like a loupe over the woodblock. On wide screens
    the steps stand in a column over the right end of the print, and the wave breaks up into pixels before them;
    its bottom edge breaks up too, like the hero painting's. */
-import { fit, hash2, reduced, lens, SPIN, isLight, lensTarget } from './util';
+import { fit, hash2, reduced, lens, SPIN, isLight, lensTarget, entrance, floodT, floodU, floodA, foamA, FOAM } from './util';
 import { WAVE } from './wave-data';
 
 /* the print's classes: navy, Webflow blue, a greyer pale blue, the print's cream foam, Claude-orange boats,
@@ -31,6 +31,7 @@ export function initFlow() {
   const DUR = 1.1, easeIO = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
   const settle = () => { if (st.w) frame(); };
   const panel = document.querySelector<HTMLElement>('#process .steps');
+  const flood = entrance(cv, 2.4); /* the water runs in from the left */
 
   /* each canvas cell shows the weighted majority of nine samples of the print under it, at every zoom, so thin lines
      and the boats never drop out and nothing pops when the view changes scale */
@@ -97,6 +98,8 @@ export function initFlow() {
     const [vx, vy, vw] = view, vh = (vw * rows) / cols, sx3 = vw / cols / 3, sy3 = vh / rows / 3;
     const t = clk * 0.02, tick = Math.floor(clk / 8), fall = Math.floor(clk / 5);
     const R = Math.max(120, Math.min(210, innerHeight * 0.22)), sw = still ? 0 : (performance.now() / 1000) * SPIN; /* the same lens as the hero painting */
+    const T = floodT(flood);
+    if (T < 0) return;
 
     for (let c = 0; c < cols; c++) {
       const heave = Math.sin(c * 0.075 - t * 1.4) * 0.45 + Math.sin(c * 0.021 + t * 0.6) * 0.3; /* a gentle swell, so the print keeps its lines */
@@ -108,6 +111,8 @@ export function initFlow() {
         /* the bottom edge breaks up the same way, as under the hero painting */
         const below = rows - r, bedge = 3 + 4 * (0.5 + 0.5 * Math.sin(c * 0.37 + 0.7)) + hash2((c >> 1) + 3.3, r >> 2) * 4;
         if (below < bedge && hash2(c + 2.2, r + 0.5) < 1 - below / bedge) continue;
+        const fa = T > 8 ? 1 : floodA(T, floodU(c / cols, r / rows, c, r));
+        if (fa <= 0) continue;
         let fc = c, fr = r + heave;
         if (pstr > 0.01) {
           const dx = ox + (c + 0.5) * C - pmx, dy = oy + (r + 0.5) * C - pmy, d = Math.hypot(dx, dy) + 0.001;
@@ -144,8 +149,9 @@ export function initFlow() {
           /* the grey sky deepens towards the horizon, and the spray falls through it */
           if (spray) k = 4; else al = 0.08 + 0.74 * Math.min(1, Math.max(0, (v - 0.66) / 0.28));
         }
-        ctx.globalAlpha = al; ctx.fillStyle = INK[k];
+        ctx.globalAlpha = al * fa; ctx.fillStyle = INK[k];
         ctx.fillRect(ox + c * C, oy + r * C, C - 1, C - 1);
+        if (fa < 1) { ctx.globalAlpha = foamA(fa); ctx.fillStyle = FOAM; ctx.fillRect(ox + c * C, oy + r * C, C - 1, C - 1); }
       }
     }
     ctx.globalAlpha = 1;

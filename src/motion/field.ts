@@ -3,18 +3,16 @@
      hovering it parts the scene around the cursor, like the process visual
    - a heat trail that follows the cursor and changes behaviour by context
    - a design-tool selection frame (with live dimensions) around the headline you are near
-   - a click sends one quiet ring of pixels out from the point, in a single soft tone, with a fainter one inside it
+   - a click sets off a little firework going up: a fan of cells thrown upward that slow down and fade, one colour family a click
    - a single-colour star for a cursor in the awards that glides after it; its colour changes on its own, sweeping across it pixel by pixel
    - secrets: small pixel notes about painting, the web and code, hidden in the grid near the corners of the sections,
      that show only around the cursor, and little things that peek in when the cursor rests in a corner of the screen */
 import { stamp, textCols, GLYPH_H } from './font';
 import { SECRETS, PEEKS, bitmapOf } from './secrets';
-import { PAL, colorOf, hash2, lens, scrolling, SPIN } from './util';
+import { PAL, colorOf, hash2, lens, scrolling, entrance, floodT, floodU, floodA, foamA, FOAM, SPIN } from './util';
 import { STARRY, STARRY_COLORS } from './starry-data';
 
 const CELL = 9;
-/* the click ring: [delay, how far it spreads, duration, strength] */
-const RINGS: [number, number, number, number][] = [[0, 50, 0.9, 0.7], [0.11, 24, 0.7, 0.4]];
 /* the cursor trail in deep blues and violets, dark enough that text over it stays readable */
 const DARK = ['#141a4a', '#1b1f5e', '#251f6e', '#2f2379', '#392884'];
 const darkOf = (v: number) => (v < 0.3 ? '' : v < 0.46 ? DARK[0] : v < 0.62 ? DARK[1] : v < 0.78 ? DARK[2] : v < 0.9 ? DARK[3] : DARK[4]);
@@ -54,7 +52,12 @@ export function initField() {
   const SEED = Math.random() * 1000;
 
   let W = 0, H = 0, cols = 0, rows = 0, heat = new Float32Array(0), trail = new Float32Array(0); /* trail: the cursor's own, drawn in dark tones */
-  let t = 0, introT = reduce ? 9 : 0, last = 0;
+  /* both live on the page: their row 0 is page row `base`, so the trail scrolls with the page and its cells stay on the
+     grid, instead of hanging in the window while the grid slides under it */
+  let base = 0;
+  const ysh = () => (touch ? 0 : scrollY); /* on touch the grid stays with the window */
+  const rowAt = (y: number) => (y + ysh()) / CELL - base; /* a y in the window as a (fractional) row of the trail */
+  let t = 0, last = 0;
   let mx = -1, my = -1, pmx = -1, pmy = -1, hov = false, zone = '';
   let hoverEl: Element | null = null;
   let wordUntil = 0;
@@ -71,14 +74,17 @@ export function initField() {
   });
   const peeks = PEEKS.map((pk, n) => ({ ...pk, ...bitmapOf(pk), color: INKS[(n + 1) % INKS.length], v: 0 }));
   let framed: DOMRect | null = null;
-  const RIPPLE = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim() || '#a69cca';
+  /* the click firework's colour families: an accent, a lighter tone of it, and the ink */
+  const FAMS = [[PAL.c2, '#8fb6ff', PAL.ink], [PAL.c4, '#f5b57a', PAL.ink], [PAL.c3, '#b6a4ff', PAL.ink], [PAL.sig, '#ffd08a', PAL.ink]];
+  const heroIn = entrance(artEl, 2.6, 0.15); /* the night sky runs in from the left */
 
 
   function size() {
     W = innerWidth; H = innerHeight;
     cv!.width = Math.round(W * DPR); cv!.height = Math.round(H * DPR);
-    cols = Math.ceil(W / CELL) + 1; rows = Math.ceil(H / CELL) + 1;
+    cols = Math.ceil(W / CELL) + 1; rows = Math.ceil(H / CELL) + 3;
     heat = new Float32Array(cols * rows); trail = new Float32Array(cols * rows);
+    base = Math.floor(ysh() / CELL) - 1;
     frames = [...document.querySelectorAll<HTMLElement>('[data-frame]')];
   }
   let lastW = innerWidth;
@@ -86,13 +92,24 @@ export function initField() {
   addEventListener('resize', () => { if (innerWidth !== lastW || !touch) { lastW = innerWidth; size(); if (reduce) draw(0); } });
 
   /* ---------- writing into the heat grid ---------- */
+  /* when the page has moved by whole cells, the rows move along with it */
+  function rebase() {
+    const nb = Math.floor(ysh() / CELL) - 1, d = nb - base;
+    if (!d) return;
+    base = nb;
+    for (const buf of [heat, trail]) {
+      if (Math.abs(d) >= rows) { buf.fill(0); continue; }
+      if (d > 0) { buf.copyWithin(0, d * cols); buf.fill(0, (rows - d) * cols); }
+      else { buf.copyWithin(-d * cols, 0, (rows + d) * cols); buf.fill(0, 0, -d * cols); }
+    }
+  }
   const put = (c: number, r: number, v: number) => {
     if (c < 0 || r < 0 || c >= cols || r >= rows) return;
     const i = r * cols + c;
     if (v > heat[i]) heat[i] = v;
   };
   function splat(x: number, y: number, amt: number, radius: number, buf = heat) {
-    const cc = x / CELL, cr = y / CELL, rad = Math.ceil(radius * 1.6), k = 1 / (2 * radius * radius * 0.18);
+    const cc = x / CELL, cr = rowAt(y), rad = Math.ceil(radius * 1.6), k = 1 / (2 * radius * radius * 0.18);
     for (let dr = -rad; dr <= rad; dr++) for (let dc = -rad; dc <= rad; dc++) {
       const c = (cc + dc) | 0, r = (cr + dr) | 0;
       if (c < 0 || r < 0 || c >= cols || r >= rows) continue;
@@ -123,7 +140,7 @@ export function initField() {
     return best;
   }
   function stampFrame(r: DOMRect) {
-    const c0 = Math.floor(r.left / CELL) - 2, c1 = Math.ceil(r.right / CELL) + 1, r0 = Math.floor(r.top / CELL) - 2, r1 = Math.ceil(r.bottom / CELL) + 1;
+    const c0 = Math.floor(r.left / CELL) - 2, c1 = Math.ceil(r.right / CELL) + 1, r0 = Math.floor(rowAt(r.top)) - 2, r1 = Math.ceil(rowAt(r.bottom)) + 1;
     const arm = 4, v = (k: number) => 0.8 + 0.08 * Math.sin(k * 0.9 - t * 0.008);
     for (let k = 0; k < arm; k++) {
       put(c0 + k, r0, v(k)); put(c0, r0 + k, v(k));
@@ -137,7 +154,7 @@ export function initField() {
      top-right corner so it stays clear of the tagline above a heading's left end */
   function drawBadge(r: DOMRect) {
     const P = 2, text = `${Math.round(r.width)} X ${Math.round(r.height)}`, tw = textCols(text) * P, bw = tw + 10, bh = GLYPH_H * P + 8;
-    const x = (Math.ceil(r.right / CELL) + 2) * CELL - bw, y = (Math.floor(r.top / CELL) - 2) * CELL - bh - 5;
+    const x = (Math.ceil(r.right / CELL) + 2) * CELL - bw, y = (Math.floor(rowAt(r.top)) - 2 + base) * CELL - ysh() - bh - 5;
     if (y < 4) return;
     ctx!.fillStyle = PAL.c4; ctx!.fillRect(x, y, bw, bh);
     ctx!.fillStyle = '#fff';
@@ -189,6 +206,7 @@ export function initField() {
 
   /* ---------- simulation step ---------- */
   function step(ns: number) {
+    rebase();
     const decay = touch ? 0.85 : 0.878;
     for (let i = 0; i < heat.length; i++) { const v = heat[i] * decay; heat[i] = v < 0.004 ? 0 : v; const u = trail[i] * decay; trail[i] = u < 0.004 ? 0 : u; }
 
@@ -209,12 +227,13 @@ export function initField() {
       if (fr) stampFrame(fr);
       if (zone === 'star') { pmx = mx; pmy = my; } /* the star is the cursor here (drawn in draw) */
       else if (overBeach() || overWave() || overBoard()) { pmx = mx; pmy = my; } /* no trail on the paintings (they part instead) or on the drawing board */
+      else if (scrolling()) { pmx = mx; pmy = my; } /* while the page moves the trail rests, and scrolls away with it */
       else follow(mx, my, my > heroBottom ? BRUSH * 0.5 : BRUSH, overSteps() ? trail : heat); /* over the steps the trail is dark, so their text reads */
     }
 
     if (ns < wordUntil) {
       const word = 'FLOW', sc = Math.max(2, Math.floor(Math.min((W * 0.7) / (textCols(word) * CELL), (H * 0.42) / (GLYPH_H * CELL))));
-      const c0 = Math.round((cols - textCols(word) * sc) / 2), r0 = Math.round((rows - GLYPH_H * sc) / 2);
+      const c0 = Math.round((cols - textCols(word) * sc) / 2), r0 = Math.round(rowAt((H - GLYPH_H * sc * CELL) / 2));
       stamp(word, c0, r0, sc, (c, r) => put(c, r, 0.8 + 0.18 * Math.sin((c + r) * 0.5 - t * 0.012)));
     }
   }
@@ -298,7 +317,7 @@ export function initField() {
     const top = ar ? ar.top + realSy : heroTop, bh = Math.max(CELL * 8, ar ? ar.height : heroH * 0.6);
     const shift = touch ? realSy : 0; /* on touch the grid is viewport-locked, so offset the field by scroll */
     const beachOn = !!artEl && top + bh > realSy;
-    const intro = introT / 1.6, s = CELL - 1, tick = Math.floor(t / 110);
+    const s = CELL - 1, tick = Math.floor(t / 110), heroT = floodT(heroIn);
     bTopV = top - realSy; bBotV = top + bh - realSy; bLeftV = ar ? ar.left : 0;
     rep += ((overBeach() && !scrolling() ? 1 : 0) - rep) * (reduce ? 1 : 0.09);
     const RR = Math.max(120, Math.min(210, H * 0.22)), sw = ns * SPIN;
@@ -308,7 +327,7 @@ export function initField() {
     const fullC = Math.floor(W / CELL); /* only whole cells: none cut off at the right edge of the screen */
     const r0 = Math.floor(sy / CELL) - 1, r1 = Math.floor((sy + H) / CELL) + 1;
     for (let dr = r0; dr <= r1; dr++) {
-      const vy = dr * CELL - sy, vr = Math.floor((vy + CELL * 0.5) / CELL), inRow = vr >= 0 && vr < rows;
+      const vy = dr * CELL - sy, vr = dr - base, inRow = vr >= 0 && vr < rows;
       const docY = dr * CELL + shift, rowBeach = beachOn && docY >= top && docY < top + bh;
       if (!inRow && !rowBeach) continue;
       const dAbs = Math.floor(docY / CELL), bv = (docY - top) / bh;
@@ -328,34 +347,42 @@ export function initField() {
           }
           if (!hole && sc >= 0 && sc < cols && sDoc >= top && sDoc < top + bh) bc = starryAt(sc, (sDoc - top) / CELL, Math.floor(sDoc / CELL), tt, tick);
         }
-        if (bc && hash2(c * 1.7 + 11.3, dAbs * 1.3 + 5.1) >= intro) bc = ''; /* the scene scatters in on load */
+        let fa = 1;
+        if (bc && heroT < 8) { fa = heroT < 0 ? 0 : floodA(heroT, floodU(c / fullC, bv, c, dAbs)); if (fa <= 0) bc = ''; } /* the sky runs in on load */
         /* the palette effects first, then the cursor's dark trail, then the painting */
         const col = colorOf(v) || darkOf(inRow ? trail[vr * cols + c] * 0.92 : 0) || bc;
         if (!col) continue;
         if (col !== lastCol) { ctx!.fillStyle = col; lastCol = col; }
-        ctx!.fillRect(c * CELL, vy, s, s);
+        if (fa < 1 && col === bc) {
+          ctx!.globalAlpha = fa; ctx!.fillRect(c * CELL, vy, s, s);
+          ctx!.globalAlpha = foamA(fa); ctx!.fillStyle = FOAM; ctx!.fillRect(c * CELL, vy, s, s);
+          ctx!.globalAlpha = 1; lastCol = FOAM;
+        } else ctx!.fillRect(c * CELL, vy, s, s);
       }
     }
 
-    /* a click: one ring of pixels opens out from the point and fades as it goes, with a fainter, smaller one just
-       behind it and the clicked cell glowing for a moment. One soft tone, the colour of the small labels */
+    /* a click: a little firework going up, like the sparks the two mascots used to throw. Ten cells fly out in an
+       upward fan, fast at first and slowing, with a faint cell behind each; they droop a touch at the end and fade.
+       The clicked cell glows for a moment. One colour family a click, in turn */
     const cellAt = (c: number, dr: number) => { if (c >= 0 && c < fullC) ctx!.fillRect(c * CELL, dr * CELL - sy, s, s); };
-    ctx!.fillStyle = RIPPLE;
+    const at = (x: number, y: number) => cellAt(Math.floor(x / CELL), Math.floor(y / CELL));
     for (let i = drops.length - 1; i >= 0; i--) {
       const dp = drops[i], age = ns - dp.t0;
       if (age < 0) continue;
-      if (age > 1.05) { drops.splice(i, 1); continue; }
-      const c0 = Math.floor(dp.x / CELL), r0 = Math.floor(dp.y / CELL);
-      if (age < 0.35) { ctx!.globalAlpha = 0.85 * (1 - age / 0.35) ** 1.5; cellAt(c0, r0); }
-      for (const [delay, reach, dur, a] of RINGS) {
-        const u = (age - delay) / dur;
-        if (u <= 0 || u >= 1) continue;
-        const R = CELL * 0.8 + reach * (1 - (1 - u) ** 3), n = Math.ceil(R / CELL) + 1;
-        ctx!.globalAlpha = a * (1 - u) ** 1.6;
-        for (let dr = -n; dr <= n; dr++) for (let dc = -n; dc <= n; dc++) {
-          const d = Math.hypot((c0 + dc + 0.5) * CELL - dp.x, (r0 + dr + 0.5) * CELL - dp.y);
-          if (Math.abs(d - R) < CELL * 0.5) cellAt(c0 + dc, r0 + dr);
-        }
+      if (age > 1) { drops.splice(i, 1); continue; }
+      const fam = FAMS[dp.k % FAMS.length];
+      if (age < 0.18) { ctx!.globalAlpha = 1 - age / 0.18; ctx!.fillStyle = fam[0]; at(dp.x, dp.y); }
+      const pos = (n: number, u: number): [number, number] => {
+        const a = -Math.PI * (0.15 + 0.7 * hash2(dp.k + 0.37, n)), dist = 46 + 50 * hash2(n + 0.61, dp.k), e = 1 - (1 - u) ** 2.4;
+        return [dp.x + Math.cos(a) * dist * e, dp.y + Math.sin(a) * dist * e + 14 * u * u];
+      };
+      for (let n = 0; n < 10; n++) {
+        const u = age / (0.8 + 0.2 * hash2(n, dp.k + 5.1));
+        if (u >= 1) continue;
+        const al = 1 - u ** 1.6;
+        ctx!.fillStyle = fam[n % 3];
+        if (u > 0.08) { ctx!.globalAlpha = al * 0.35; at(...pos(n, u - 0.08)); }
+        ctx!.globalAlpha = al; at(...pos(n, u));
       }
     }
     ctx!.globalAlpha = 1;
@@ -448,7 +475,7 @@ export function initField() {
 
   function loop(now: number) {
     const dt = Math.min(50, now - (last || now)); last = now;
-    if (!document.hidden) { t += dt; introT += dt / 1000; const ns = now / 1000; step(ns); draw(ns); }
+    if (!document.hidden) { t += dt; const ns = now / 1000; step(ns); draw(ns); }
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);

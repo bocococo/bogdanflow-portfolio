@@ -2,7 +2,7 @@
    heads sway a little above the still vase, petals and seeds flicker, and the cursor works as on the other two
    paintings: a clear hole, the picture pushed outward in whole cells, and a ring of pixels turning round the hole.
    Whole cells only, lined up with the grid behind, and the edges break up into loose pixels like the others. */
-import { fit, hash2, reduced, lens, isLight, lensTarget, SPIN } from './util';
+import { fit, hash2, reduced, lens, isLight, lensTarget, entrance, floodT, floodU, floodA, foamA, FOAM, SPIN } from './util';
 import { SUNFLOWERS as S } from './sunflowers-data';
 
 /* yellow and orange petals, ochre seed heads, rust, dark centres, two greens, lime centres and the cream vase; the
@@ -18,6 +18,7 @@ export function initSunflowers() {
   const st = fit(cv), ctx = st.ctx, C = 9, still = reduced();
   let clk = 0, pmx = 0, pmy = 0, pstr = 0, ptgt = 0;
   const votes = new Float32Array(INK.length);
+  const flood = entrance(cv, 2.2); /* the colour runs in from the top */
 
   const pagePos = () => { let x = 0, y = 0; for (let e: HTMLElement | null = cv; e; e = e.offsetParent as HTMLElement | null) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; };
 
@@ -31,11 +32,15 @@ export function initSunflowers() {
     const sc = Math.min(cols / S.w, rows / S.h), c0 = (cols - S.w * sc) / 2, r0 = rows - S.h * sc, step = 1 / sc / 3;
     const t = clk * 0.02, tick = Math.floor(clk / 9), swayTo = S.vaseTop - 14;
     const R = Math.max(120, Math.min(210, innerHeight * 0.22)), sw = still ? 0 : (performance.now() / 1000) * SPIN;
+    const T = floodT(flood);
+    if (T < 0) return;
 
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
       /* the edges break up into loose pixels, as under the hero painting */
       const edgeD = Math.min(c + 1, cols - c, rows - r), band = 3 + 3 * (0.5 + 0.5 * Math.sin((c + r) * 0.37 + 2.1)) + hash2((c >> 1) + 3.3, r >> 2) * 3;
       if (edgeD < band && hash2(c + 2.2, r + 0.5) < 1 - edgeD / band) continue;
+      const fa = T > 8 ? 1 : floodA(T, floodU(r / rows, c / cols, c, r));
+      if (fa <= 0) continue;
       let fc = c, fr = r;
       if (pstr > 0.01) {
         const dx = ox + (c + 0.5) * C - pmx, dy = oy + (r + 0.5) * C - pmy, d = Math.hypot(dx, dy) + 0.001;
@@ -64,7 +69,11 @@ export function initSunflowers() {
       if (k === 1 && hash2(c + tick * 0.37, r * 1.3) < 0.04) k = 2;
       else if (k === 3 && hash2(c * 1.7 - tick * 0.29, r) < 0.05) k = 2;
       ctx.fillStyle = INK[k];
-      ctx.fillRect(ox + c * C, oy + r * C, C - 1, C - 1);
+      if (fa < 1) {
+        ctx.globalAlpha = fa; ctx.fillRect(ox + c * C, oy + r * C, C - 1, C - 1);
+        ctx.globalAlpha = foamA(fa); ctx.fillStyle = FOAM; ctx.fillRect(ox + c * C, oy + r * C, C - 1, C - 1);
+        ctx.globalAlpha = 1;
+      } else ctx.fillRect(ox + c * C, oy + r * C, C - 1, C - 1);
     }
   }
 
