@@ -10,6 +10,7 @@ import { initDuo } from './duo';
 import { initContact } from './contact';
 import { initBoard } from './board';
 import { initLane } from './lane';
+import { initProjects } from './projects';
 import { reduced } from './util';
 
 initField();
@@ -24,6 +25,7 @@ initDuo();
 initContact();
 initBoard();
 initLane();
+initProjects();
 
 /* the project grid on the page's 9px grid: its top on a grid line and every row a whole number of cells tall,
    so the card edges fall on grid lines (widths and gaps are whole cells in global.css) */

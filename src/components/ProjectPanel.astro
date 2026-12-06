@@ -1,0 +1,127 @@
+---
+/* One project, opened over the landing page in a panel (projects.ts). Everything is in the page's HTML, so the
+   project text is read and indexed with the rest of the page; the recordings load only when the panel opens. */
+import { projects, testimonials } from '../data/site';
+import type { Project } from '../data/site';
+
+interface Props {
+  p: Project;
+  i: number;
+}
+const { p, i } = Astro.props;
+const n = projects.length;
+const prev = projects[(i + n - 1) % n], next = projects[(i + 1) % n];
+const t = p.testimonial ? testimonials[p.testimonial] : null;
+const pad = (k: number) => String(k).padStart(2, '0');
+const files = p.shots.map((_, k) => (k === 0 ? 'card' : pad(k)));
+const id = `work-${p.slug}`;
+const facts: [string, string][] = [
+  ['Client', p.client],
+  ...(p.location ? [['Location', p.location] as [string, string]] : []),
+  ['Year', p.year],
+  ['Services', p.services.join(', ')],
+  ...(p.design ? [['Design', p.design] as [string, string]] : []),
+];
+/* a 7 by 7 pixel cross */
+const cross = Array.from({ length: 7 }, (_, k) => `M${k} ${k}h1v1h-1zM${6 - k} ${k}h1v1h-1z`).join('');
+---
+
+<dialog class="pm" id={id} aria-labelledby={`${id}-h`}>
+  <div class="pmbar">
+    <p class="mono">Project {p.no} / {pad(n)} · {p.year}</p>
+    <button class="pmx" type="button" data-close aria-label="Close project">
+      <svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path d={cross} fill="currentColor" /></svg>
+    </button>
+  </div>
+
+  <header class="pmhd">
+    <h2 id={`${id}-h`}>{p.name}</h2>
+    <p class="pmsub">{p.title}</p>
+    <p class="pmtags">
+      {p.awards.length > 0 && <span class={`tag t-${p.slug}`}>{p.awards.length} awards</span>}
+      <a class="pmsite mono" href={p.url} target="_blank" rel="noopener">{p.domain} ↗</a>
+    </p>
+  </header>
+
+  <div class="strip" tabindex="0" role="region" aria-label={`${p.name}: screen recordings of the website`}>
+    <ol class="strk">
+      {
+        p.shots.map((s, k) => (
+          <li class="shot" style={`--i:${k}`}>
+            <div class="sv">
+              <video src={`/media/${p.slug}/${files[k]}.mp4`} poster={`/media/${p.slug}/${files[k]}.webp`} muted loop playsinline preload="none" aria-label={`${p.name} website: ${s}`} />
+            </div>
+            <p class="scap"><span class="mono">{pad(k + 1)}</span><span>{s}</span></p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+  <div class="sctl">
+    <button class="sbtn" type="button" data-dir="-1" aria-label="Previous recording">
+      <svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 3h7v1H0zM1 2h1v1H1zM2 1h1v1H2zM3 0h1v1H3zM1 4h1v1H1zM2 5h1v1H2zM3 6h1v1H3z" fill="currentColor" /></svg>
+    </button>
+    <button class="sbtn" type="button" data-dir="1" aria-label="Next recording">
+      <svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 3h7v1H0zM5 2h1v1H5zM4 1h1v1H4zM3 0h1v1H3zM5 4h1v1H5zM4 5h1v1H4zM3 6h1v1H3z" fill="currentColor" /></svg>
+    </button>
+    <span class="srail" aria-hidden="true"><i></i></span>
+    <span class="snum mono" aria-hidden="true"><b>01</b> / {pad(p.shots.length)}</span>
+  </div>
+
+  <div class="pmbody">
+    <div class="pmtext">
+      <p class="pmlead">{p.lead}</p>
+      {
+        p.sections.map((s) => (
+          <section>
+            <h3>{s.h}</h3>
+            {s.p.map((x) => <p>{x}</p>)}
+            {s.points && <ul class="pmpts">{s.points.map((x) => <li>{x}</li>)}</ul>}
+          </section>
+        ))
+      }
+    </div>
+    <aside class="pmside" aria-label={`${p.name} in short`}>
+      <dl class="pmfacts">
+        <div><dt class="mono">Website</dt><dd><a href={p.url} target="_blank" rel="noopener">{p.domain} ↗</a></dd></div>
+        {facts.map(([k, v]) => <div><dt class="mono">{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+      {
+        p.awards.length > 0 && (
+          <div class="pmaw">
+            <p class="mono">Awards · {p.awards.length}</p>
+            <ul>
+              {p.awards.map((a) => (
+                <li><a href={a.url} target="_blank" rel="noopener"><b>{a.org}</b><span>{a.title}</span><i aria-hidden="true">↗</i></a></li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+      <div class="pmcta">
+        <a class="btn" href="#contact" data-close>Start a similar project</a>
+        <a class="pmvisit mono" href={p.url} target="_blank" rel="noopener">Visit {p.domain} ↗</a>
+      </div>
+    </aside>
+  </div>
+
+  {
+    t && (
+      <figure class="pmq">
+        <blockquote>
+          <p>“{t.quote[0]}”</p>
+          {t.quote[1] && <p>“{t.quote[1]}”</p>}
+        </blockquote>
+        <figcaption>
+          <img src={t.photo} alt="" width="45" height="45" loading="lazy" />
+          <span><b>{t.who}</b><span class="mono">{t.role}</span></span>
+        </figcaption>
+      </figure>
+    )
+  }
+
+  <nav class="pmnav" aria-label="More projects">
+    <a href={`#work-${prev.slug}`}><span class="mono">← Previous</span><b>{prev.name}</b></a>
+    <a href={`#work-${next.slug}`}><span class="mono">Next →</span><b>{next.name}</b></a>
+  </nav>
+</dialog>

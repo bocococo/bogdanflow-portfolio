@@ -1,8 +1,26 @@
 ---
 import Base from '../layouts/Base.astro';
+import ProjectPanel from '../components/ProjectPanel.astro';
 import { site, projects, testimonials, process, stack } from '../data/site';
 
 const quotes = Object.values(testimonials);
+
+/* structured data: who builds the sites, and the selected work as a list of creative works */
+const home = 'https://bogdanflow.com/';
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'Person', '@id': `${home}#me`, name: site.name, jobTitle: site.role, description: site.description, url: home,
+      address: { '@type': 'PostalAddress', addressCountry: 'BA' },
+      knowsAbout: ['Webflow development', 'Figma to Webflow', 'Web animation', 'Web apps', 'AI-assisted development with Claude', 'Web design'] },
+    { '@type': 'ItemList', name: 'Selected work', itemListElement: projects.map((p, i) => ({
+      '@type': 'ListItem', position: i + 1,
+      item: { '@type': 'CreativeWork', '@id': `${home}#work-${p.slug}`, name: p.name, headline: p.title, description: p.lead, url: p.url,
+        dateCreated: p.year, image: `${home}media/${p.slug}/card.webp`, creator: { '@id': `${home}#me` },
+        ...(p.awards.length ? { award: p.awards.map((a) => `${a.org}: ${a.title}`) } : {}) },
+    })) },
+  ],
+};
 
 /* Pixel gradient over the bottom of each project card, used as a mask over the page colour: pixels (8px squares
    on the 9px grid) in full rows, each row a small step more opaque towards the bottom along an ease-in curve, so
@@ -26,6 +44,7 @@ const ditherSvg = (() => {
 ---
 
 <Base>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
   <section class="hero" id="hero">
     <div class="hart hart-home" data-art><p class="plate"><em>The Starry Night</em> · Vincent van Gogh, 1889</p></div>
     <div class="hhead hmin">
@@ -47,7 +66,7 @@ const ditherSvg = (() => {
     <div class="wrap pgrid" style={`--pxg:${ditherSvg}`}>
         {
           projects.map((p) => (
-            <a class="slide reveal" href={`/work/${p.slug}/`}>
+            <a class="slide reveal" href={`#work-${p.slug}`} aria-haspopup="dialog">
               <div class="csm">
                 <video src={`/media/${p.slug}/card.mp4`} poster={`/media/${p.slug}/card.webp`} autoplay loop muted playsinline preload="none" />
                 <span class="pxg" aria-hidden="true" />
@@ -168,7 +187,7 @@ const ditherSvg = (() => {
           {
             projects.filter((p) => p.awards.length).map((p) => (
               <div class="awc reveal">
-                <a class="awn" href={`/work/${p.slug}/`}><em>{p.name}</em><sup>{p.awards.length}</sup></a>
+                <a class="awn" href={`#work-${p.slug}`} aria-haspopup="dialog"><em>{p.name}</em><sup>{p.awards.length}</sup></a>
                 <ul>
                   {p.awards.map((a) => (
                     <li><a href={a.url} target="_blank" rel="noopener"><b>{a.org}</b><span>{a.title}</span></a></li>
@@ -205,4 +224,6 @@ const ditherSvg = (() => {
       </div>
     </div>
   </section>
+
+  <Fragment slot="after">{projects.map((p, i) => <ProjectPanel p={p} i={i} />)}</Fragment>
 </Base>

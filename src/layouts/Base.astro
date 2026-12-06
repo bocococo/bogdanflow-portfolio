@@ -68,6 +68,7 @@ const INKS = [
     {display?.css && <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />}
     {display?.css && <link rel="stylesheet" href={display.css} />}
     {display && <style set:html={displayCss} />}
+    <slot name="head" />
   </head>
   <body>
     <canvas id="field" aria-hidden="true"></canvas>
@@ -156,6 +157,8 @@ const INKS = [
         </nav>
       </div>
     </footer>
+
+    <slot name="after" />
 
     <script>
       import '../motion/main';
