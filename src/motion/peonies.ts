@@ -1,17 +1,17 @@
 /* About, second half: Nadežda Petrović's Kosovo Peonies (peonies-data.ts) on the page's pixel grid, beside the words
-   about me, finished as the page scrolls. It comes in like water, as the other paintings do, and is already most of
-   the way there: the same picture in the same colours, with about a tenth of it still to do, the touches that stand
-   out from what is around them (a light on a cloud, a white peony, a dark stroke in the hills), each one painted
-   over with its surroundings for now; and the peonies are a weaker red. The scroll then puts the touches in, here
+   about me, finished as the page scrolls. It is there from the start, with no entrance, and already most of the
+   way done: the same picture in the same colours, with about three tenths of it still to do, the touches that
+   stand out most from what is around them (a light on a cloud, a white peony, a dark stroke in the hills), each one
+   painted over with its surroundings for now; and the peonies are a weaker red. The scroll then puts the touches in, here
    and there, and brings the red of the field up to full strength, from the front to the far edge. On wide screens
    the block stays pinned while its track scrolls by, as David's does; on narrow ones the painting follows the
    block's way up the screen. Scrolling back takes the touches off again. The cursor works as on the other
    paintings: a clear hole, the picture pushed outward, a ring of pixels turning round it. */
-import { fit, hash2, reduced, lens, smooth, lensTarget, entrance, floodT, floodU, floodA, foamA, FOAM, SPIN } from './util';
+import { fit, hash2, reduced, lens, smooth, lensTarget, SPIN } from './util';
 import { CELL } from './grid';
 import { PEONIES as S } from './peonies-data';
 
-const SHARE = 0.1; /* how much of the picture is left to the scroll */
+const SHARE = 0.3; /* how much of the picture is left to the scroll */
 const MUTE = 0.42; /* how far the peonies start toward a grey green */
 
 const rgb = (h: string) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
@@ -35,7 +35,6 @@ export function initPeonies() {
   const el: HTMLCanvasElement = cv; /* for the closures below */
   const st = fit(el), ctx = st.ctx, C = CELL, still = reduced();
   let pp = still ? 1 : 0, pmx = 0, pmy = 0, pstr = 0, ptgt = 0;
-  const flood = entrance(el, 2.2);
 
   let plan: Plan | null = null;
   const planFor = (cols: number, rows: number): Plan => {
@@ -82,7 +81,7 @@ export function initPeonies() {
       for (let q = 1; q < v.length; q++) if (v[q] > v[m]) m = q;
       start[i] = m; score[i] = v[m] ? apart(ink[i], m) : 0;
     }
-    /* the tenth that stands out most is left to the scroll, put on here and there, a few at a time */
+    /* the three tenths that stand out most are left to the scroll, put on here and there, a few at a time */
     const ranked = Array.from(score.filter((_, i) => ink[i] >= 0)).sort((a, b) => a - b);
     const cut = Math.max(1, ranked[Math.floor(ranked.length * (1 - SHARE))] ?? 1);
     for (let i = 0; i < n; i++) {
@@ -121,8 +120,7 @@ export function initPeonies() {
     pp += (tg - pp) * 0.07; showWords(tg);
     [pmx, pmy, ptgt] = lensTarget(el);
     pstr += (ptgt - pstr) * 0.09;
-    const T = floodT(flood);
-    if (T < 0 || cols < 1 || rows < 1) return;
+    if (cols < 1 || rows < 1) return;
     const P = planFor(cols, rows);
     const R = Math.max(120, Math.min(210, innerHeight * 0.22)), sw = still ? 0 : (performance.now() / 1000) * SPIN;
     const put = (c: number, r: number, col: string, a: number) => {
@@ -134,8 +132,6 @@ export function initPeonies() {
       /* the edges break up into loose pixels, as on the other paintings */
       const edgeD = Math.min(c + 1, cols - c, r + 1, rows - r), band = 2 + 2 * (0.5 + 0.5 * Math.sin((c + r) * 0.37 + 2.1)) + hash2((c >> 1) + 3.3, r >> 2) * 2;
       if (edgeD < band && hash2(c + 2.2, r + 0.5) < 1 - edgeD / band) continue;
-      const fa = T > 8 ? 1 : floodA(T, floodU(r / rows, c / cols, c, r));
-      if (fa <= 0) continue;
       let fc = c, fr = r;
       if (pstr > 0.01) {
         const dx = ox + (c + 0.5) * C - pmx, dy = oy + (r + 0.5) * C - pmy, d = Math.hypot(dx, dy) + 0.001;
@@ -150,10 +146,9 @@ export function initPeonies() {
       if (k < 0) continue;
       /* the colour it starts as, its own touch over that, and a peony's full red over the weaker one */
       const pe = P.peony[i], a = P.th[i] < 0 ? 1 : smooth((pp - P.th[i]) / 0.06), own = pe ? WEAK[k] : S.ink[k];
-      put(c, r, a >= 0.99 ? own : pe ? WEAK[P.start[i]] : S.ink[P.start[i]], fa);
-      if (a > 0.01 && a < 0.99) put(c, r, own, a * fa);
-      if (pe) put(c, r, S.ink[k], a * smooth((pp - P.tf[i]) / 0.25) * fa);
-      if (fa < 1) put(c, r, FOAM, foamA(fa));
+      put(c, r, a >= 0.99 ? own : pe ? WEAK[P.start[i]] : S.ink[P.start[i]], 1);
+      if (a > 0.01 && a < 0.99) put(c, r, own, a);
+      if (pe) put(c, r, S.ink[k], a * smooth((pp - P.tf[i]) / 0.25));
     }
     ctx.globalAlpha = 1;
   }
