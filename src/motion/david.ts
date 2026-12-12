@@ -20,11 +20,22 @@ export function initDavid() {
   const st = fit(cv), ctx = st.ctx, C = CELL, still = reduced();
   let pp = still ? 1 : 0, pmx = 0, pmy = 0, pstr = 0, ptgt = 0;
 
-  /* how far each bit of air is from the figure, in sprite pixels: the stone furthest from it goes first */
-  const far = new Map<Sprite, [Int16Array, number]>();
-  const distOf = (S: Sprite) => {
-    let got = far.get(S);
-    if (got) return got;
+  /* the head laid out on this block's cells: the largest sprite that fits, one sprite pixel to one cell, centred and
+     standing on the bottom, with air round it out to the block's edges, so the uncut slab fills the whole block; and how
+     far each bit of air is from the figure, in cells, so the stone furthest from it goes first */
+  type Plan = { S: Sprite; sc: number; c0: number; r0: number; q: number; dist: Int16Array; dmax: number };
+  let plan: Plan | null = null, planKey = '';
+  const planFor = (cols: number, rows: number): Plan => {
+    if (plan && planKey === cols + 'x' + rows) return plan;
+    let F = DAVIDS[0];
+    for (const d of DAVIDS) if (d.w <= cols && d.h <= rows) F = d;
+    /* only a block smaller than the smallest sprite scales it down */
+    let S = F, sc = Math.min(1, cols / F.w, rows / F.h), c0 = Math.floor((cols - F.w * sc) / 2), r0 = rows - Math.round(F.h * sc);
+    if (sc === 1) {
+      const px = new Uint8Array(cols * rows);
+      for (let y = 0; y < F.h; y++) px.set(F.px.subarray(y * F.w, (y + 1) * F.w), (r0 + y) * cols + c0);
+      S = { w: cols, h: rows, px }; c0 = r0 = 0;
+    }
     const dist = new Int16Array(S.w * S.h).fill(-1), q: number[] = [];
     for (let i = 0; i < S.px.length; i++) if (S.px[i]) { dist[i] = 0; q.push(i); }
     let dmax = 1;
@@ -35,8 +46,10 @@ export function initDavid() {
         dist[j] = d; if (d > dmax) dmax = d; q.push(j);
       }
     }
-    far.set(S, got = [dist, dmax]);
-    return got;
+    /* the rough planes come in blocks of about three cells (four pixels of the first, 84-pixel head at this size), so
+       the roughing-out looks the same as before */
+    planKey = cols + 'x' + rows;
+    return plan = { S, sc, c0, r0, q: (4 * Math.min(cols / 84, rows / 126)) / sc, dist, dmax };
   };
 
   const pagePos = () => { let x = 0, y = 0; for (let e: HTMLElement | null = cv; e; e = e.offsetParent as HTMLElement | null) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; };
@@ -68,11 +81,7 @@ export function initDavid() {
     pp += (tg - pp) * 0.07; showWords(tg);
     [pmx, pmy, ptgt] = lensTarget(cv);
     pstr += (ptgt - pstr) * 0.09;
-    /* the largest sprite that fits, drawn one sprite pixel to one cell; only a block smaller than the smallest scales it */
-    let S = DAVIDS[0];
-    for (const d of DAVIDS) if (d.w <= cols && d.h <= rows) S = d;
-    const [dist, dmax] = distOf(S);
-    const sc = Math.min(1, cols / S.w, rows / S.h), c0 = Math.floor((cols - S.w * sc) / 2), r0 = rows - Math.round(S.h * sc);
+    const { S, sc, c0, r0, q, dist, dmax } = planFor(cols, rows);
     const R = Math.max(120, Math.min(210, innerHeight * 0.22)), sw = still ? 0 : (performance.now() / 1000) * SPIN;
     const put = (c: number, r: number, col: string, a: number) => { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.fillRect(ox + c * C, oy + r * C, C - 1, C - 1); };
 
@@ -103,7 +112,7 @@ export function initDavid() {
         const w1 = smooth((pp - (th - 0.26)) / 0.12), w2 = smooth((pp - (th - 0.08)) / 0.12);
         if (w2 < 0.99) {
           if (w1 < 0.99) put(c, r, stone, 1);
-          if (w1 > 0.01) { const k = S.px[(sy & ~3) * S.w + (sx & ~3)] || tone; put(c, r, MARBLE[k < 3 ? 2 : k < 5 ? 3 : 5], w1); }
+          if (w1 > 0.01) { const k = S.px[Math.floor(Math.floor(sy / q) * q) * S.w + Math.floor(Math.floor(sx / q) * q)] || tone; put(c, r, MARBLE[k < 3 ? 2 : k < 5 ? 3 : 5], w1); }
         }
         if (w2 > 0.01) put(c, r, MARBLE[tone], w2);
       }
