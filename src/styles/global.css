@@ -18,6 +18,7 @@
 
   /* light surfaces on the dark page */
   --inv-bg: #f2eeff; --inv-fg: #07040f; /* buttons, slider arrows, hovered rows */
+  --hov: #d2c6ff; --hov-fg: #07040f; /* every button on hover: a light purple */
   --card-bg: #150d33; --card-fg: #f2eeff; /* quote cards */
 
   --cell: 14px;
@@ -159,7 +160,7 @@ main { position: relative; z-index: 2; }
 .bot { display: block; width: 126px; height: 126px; margin: 2px auto 18px; transform-origin: 50% 60%; transition: transform 0.3s ease; overflow: visible; }
 .bot.hop { animation: hop 0.62s cubic-bezier(0.3, 1.5, 0.5, 1); }
 .bot.tilt { transform: rotate(-8deg) scale(0.95); }
-@keyframes hop { 0% { transform: translateY(0); } 28% { transform: translateY(-18px); } 52% { transform: translateY(0); } 68% { transform: translateY(-7px); } 100% { transform: translateY(0); } }
+@keyframes hop { 0% { transform: translateY(0); } 28% { transform: translateY(-21px); } 52% { transform: translateY(0); } 68% { transform: translateY(-7px); } 100% { transform: translateY(0); } }
 .spark { position: absolute; z-index: 6; pointer-events: none; width: var(--pd); height: var(--pd); animation: spark 0.9s steps(8) forwards; }
 @keyframes spark { 0% { opacity: 1; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
 
@@ -644,11 +645,13 @@ html[data-theme='light'] { --rule-sec: #cbbfa6; --rule-row: #d7ccb6; --rule-fiel
 .fld.bad > i { transform: none; clip-path: inset(0 0 0 0); background: repeating-linear-gradient(90deg, var(--sig) 0 var(--pd), transparent var(--pd) var(--pc)); }
 
 /* buttons keep their colour on hover; the cells inside do the work (buttons.ts) */
-.btn:hover { background: var(--inv-bg); color: var(--inv-fg); }
-.hmin .hbtn:hover { background: #7656fa; color: #fff; }
+/* on hover every button turns a light purple, and the cells inside sparkle in the strong colours */
+.btn:hover, .hmin .hbtn:hover, .toplink:hover { background: var(--hov); color: var(--hov-fg); }
 .btn .pxfx, .toplink .pxfx { position: absolute; inset: 0; z-index: 1; display: block; overflow: hidden; pointer-events: none; }
-.pxfx i { position: absolute; width: var(--pd); height: var(--pd); opacity: 0; transition: opacity 0.6s ease; }
-.pxfx i.on { opacity: 1; transition-duration: 0.35s; }
+.pxfx i { position: absolute; width: var(--pd); height: var(--pd); opacity: 0; transition: opacity 0.1s steps(1, end); } /* on and off sharply, no half tones */
+.pxfx i.on { opacity: 1; transition: none; }
+.pxfx i.gl { animation: glint 0.16s steps(1, end); } /* some cells flash white for a moment as they light */
+@keyframes glint { 0% { background-color: #fff; } }
 .toplink { overflow: hidden; }
 .toplink:hover { border-color: var(--grid); }
 .toplink .lbl { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 8px; }
@@ -809,3 +812,13 @@ dialog.pm:focus { outline: none; }
   .meadow .plate { position: static; margin-top: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .bztrack { height: auto; } }
+
+/* ===== services heading: the two marks at the page's pixel size on the centre line, the words under them ===== */
+.ehb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 0; }
+.duo { display: flex; align-items: flex-end; justify-content: flex-start; gap: 0; width: 100%; transform-origin: 0 100%; }
+.duo .bw { flex: none; }
+.duo .bot { margin: 0; } /* the sizes come from duo.ts, a cell of the mark to a cell of the page */
+.duo .plus { flex: none; display: block; overflow: visible; color: var(--muted); }
+.ed .eb { margin-top: calc(var(--cell) * 3); }
+.toplink { transition: transform 0.4s var(--out), border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease; }
+@media (max-width: 900px) { .ehb { grid-template-columns: minmax(0, 1fr); align-items: start; row-gap: calc(var(--cell) * 3); } }
