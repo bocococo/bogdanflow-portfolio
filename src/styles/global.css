@@ -792,3 +792,20 @@ dialog.pm:focus { outline: none; }
   dialog.pm, .pm .shot { transform: none; transition: opacity 0.2s ease; transition-delay: 0s; }
   main, footer, #field, .toplink { transition: none; }
 }
+
+/* ===== fifth pass: the peony field, beside the words about me, under David ===== */
+.meadow { position: relative; margin: 0; width: 100%; aspect-ratio: 500 / 393; }
+.meadow canvas { display: block; width: 100%; height: 100%; }
+.meadow .plate { position: absolute; left: 0; top: calc(100% + 8px); margin: 0; }
+.bztrack { margin-top: clamp(72px, 9vw, 160px); }
+@media (min-width: 901px) {
+  /* the words on the left, the painting on the right at an explicit size, the block centred on the screen */
+  .bztrack { height: 240vh; }
+  .ab.bz { --mw: min(calc(66vh * 500 / 393), 46vw, 700px); --mh: calc(var(--mw) * 393 / 500); grid-template-columns: minmax(0, 1fr) var(--mw); height: auto; min-height: var(--mh); top: max(54px, calc((100vh - var(--mh)) / 2)); top: max(54px, calc((100svh - var(--mh)) / 2)); }
+  .meadow { width: var(--mw); height: var(--mh); aspect-ratio: auto; justify-self: end; }
+}
+@media (max-width: 900px) {
+  .meadow { max-width: 560px; }
+  .meadow .plate { position: static; margin-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .bztrack { height: auto; } }
