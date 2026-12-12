@@ -7,13 +7,13 @@
    pixels with no blocks. Nothing flips: every cell blends from
    one state to the next, and the grid of the pinned block stays put. Scrolling back puts the stone back. The cursor
    works as on the paintings: a clear hole, the picture pushed outward, a ring of pixels turning round it. */
-import { fit, hash2, reduced, lens, smooth, isLight, lensTarget, SPIN } from './util';
+import { fit, hash2, reduced, lens, smooth, lensTarget, SPIN } from './util';
 import { CELL } from './grid';
 import { DAVIDS, type Sprite } from './david-data';
 
-/* white marble on the dark page; on the light page the same figure in blues, so it stands off the paper */
-const MARBLE = isLight() ? ['', '#0f1445', '#1d2f8f', '#2c50cf', '#5a82ea', '#93b0f5', '#c9d8fb'] : ['', '#2e2654', '#544a80', '#7c72a8', '#a69dcb', '#cec7e8', '#f4f0ff'];
-const STONE = isLight() ? ['#8493d2', '#909dd8', '#9da9df'] : ['#4d4377', '#5a4f88', '#685c98'];
+/* white marble on the dark page */
+const MARBLE = ['', '#2e2654', '#544a80', '#7c72a8', '#a69dcb', '#cec7e8', '#f4f0ff'];
+const STONE = ['#4d4377', '#5a4f88', '#685c98'];
 
 export function initDavid() {
   const cv = document.getElementById('david') as HTMLCanvasElement | null;

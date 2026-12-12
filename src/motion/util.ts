@@ -55,8 +55,6 @@ export function lensTarget(cv: HTMLElement): [number, number, number] {
   const inside = ptr.on && ptr.x >= r.left && ptr.x <= r.right && ptr.y >= r.top && ptr.y <= r.bottom;
   return [ptr.x - r.left, ptr.y - r.top, inside && !scrolling() ? 1 : 0];
 }
-/** The light version of the site (html[data-theme=light], set in the head from ?theme=light). */
-export const isLight = () => document.documentElement.dataset.theme === 'light';
 export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const finePointer = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
 
