@@ -8,7 +8,7 @@
    works as on the paintings: a clear hole, the picture pushed outward, a ring of pixels turning round it. */
 import { fit, hash2, reduced, lens, smooth, isLight, lensTarget, SPIN } from './util';
 import { CELL } from './grid';
-import { DAVID as S } from './david-data';
+import { DAVIDS, type Sprite } from './david-data';
 
 /* white marble on the dark page; on the light page the same figure in blues, so it stands off the paper */
 const MARBLE = isLight() ? ['', '#0f1445', '#1d2f8f', '#2c50cf', '#5a82ea', '#93b0f5', '#c9d8fb'] : ['', '#2e2654', '#544a80', '#7c72a8', '#a69dcb', '#cec7e8', '#f4f0ff'];
@@ -21,16 +21,23 @@ export function initDavid() {
   let pp = still ? 1 : 0, pmx = 0, pmy = 0, pstr = 0, ptgt = 0;
 
   /* how far each bit of air is from the figure, in sprite pixels: the stone furthest from it goes first */
-  const dist = new Int16Array(S.w * S.h).fill(-1), q: number[] = [];
-  for (let i = 0; i < S.px.length; i++) if (S.px[i]) { dist[i] = 0; q.push(i); }
-  let dmax = 1;
-  for (let h = 0; h < q.length; h++) {
-    const i = q[h], x = i % S.w, d = dist[i] + 1;
-    for (const j of [x > 0 ? i - 1 : -1, x < S.w - 1 ? i + 1 : -1, i - S.w, i + S.w]) {
-      if (j < 0 || j >= dist.length || dist[j] >= 0) continue;
-      dist[j] = d; if (d > dmax) dmax = d; q.push(j);
+  const far = new Map<Sprite, [Int16Array, number]>();
+  const distOf = (S: Sprite) => {
+    let got = far.get(S);
+    if (got) return got;
+    const dist = new Int16Array(S.w * S.h).fill(-1), q: number[] = [];
+    for (let i = 0; i < S.px.length; i++) if (S.px[i]) { dist[i] = 0; q.push(i); }
+    let dmax = 1;
+    for (let h = 0; h < q.length; h++) {
+      const i = q[h], x = i % S.w, d = dist[i] + 1;
+      for (const j of [x > 0 ? i - 1 : -1, x < S.w - 1 ? i + 1 : -1, i - S.w, i + S.w]) {
+        if (j < 0 || j >= dist.length || dist[j] >= 0) continue;
+        dist[j] = d; if (d > dmax) dmax = d; q.push(j);
+      }
     }
-  }
+    far.set(S, got = [dist, dmax]);
+    return got;
+  };
 
   const pagePos = () => { let x = 0, y = 0; for (let e: HTMLElement | null = cv; e; e = e.offsetParent as HTMLElement | null) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; };
 
@@ -61,7 +68,11 @@ export function initDavid() {
     pp += (tg - pp) * 0.07; showWords(tg);
     [pmx, pmy, ptgt] = lensTarget(cv);
     pstr += (ptgt - pstr) * 0.09;
-    const sc = Math.min(cols / S.w, rows / S.h), c0 = Math.floor((cols - S.w * sc) / 2), r0 = rows - Math.round(S.h * sc);
+    /* the largest sprite that fits, drawn one sprite pixel to one cell; only a block smaller than the smallest scales it */
+    let S = DAVIDS[0];
+    for (const d of DAVIDS) if (d.w <= cols && d.h <= rows) S = d;
+    const [dist, dmax] = distOf(S);
+    const sc = Math.min(1, cols / S.w, rows / S.h), c0 = Math.floor((cols - S.w * sc) / 2), r0 = rows - Math.round(S.h * sc);
     const R = Math.max(120, Math.min(210, innerHeight * 0.22)), sw = still ? 0 : (performance.now() / 1000) * SPIN;
     const put = (c: number, r: number, col: string, a: number) => { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.fillRect(ox + c * C, oy + r * C, C - 1, C - 1); };
 
