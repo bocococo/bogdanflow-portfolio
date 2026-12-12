@@ -9,7 +9,7 @@ export function initCrumble() {
   cv.setAttribute('aria-hidden', 'true');
   cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;';
   document.body.appendChild(cv);
-  const ctx = cv.getContext('2d')!, DPR = Math.min(devicePixelRatio || 1, 2), BL = 14;
+  const ctx = cv.getContext('2d')!, DPR = Math.min(devicePixelRatio || 1, 2), BL = 11;
   const off = document.createElement('canvas'), offc = off.getContext('2d', { willReadFrequently: true })!;
   let W = 0, H = 0, target: HTMLVideoElement | HTMLImageElement | null = null, running = false;
   const size = () => { W = innerWidth; H = innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); };

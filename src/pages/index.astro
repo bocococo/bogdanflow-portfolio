@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import ProjectPanel from '../components/ProjectPanel.astro';
 import { site, projects, testimonials, process, stack } from '../data/site';
+import { CELL } from '../motion/grid';
 
 const quotes = Object.values(testimonials);
 
@@ -22,11 +23,11 @@ const ld = {
   ],
 };
 
-/* Pixel gradient over the bottom of each project card, used as a mask over the page colour: pixels (8px squares
-   on the 9px grid) in full rows, each row a small step more opaque towards the bottom along an ease-in curve, so
+/* Pixel gradient over the bottom of each project card, used as a mask over the page colour: pixels (cells of the
+   page grid, a pixel smaller than the cell) in full rows, each row a small step more opaque towards the bottom along an ease-in curve, so
    the media dissolves softly into the page; the lines between pixels fade with them, slightly stronger. */
 const ditherSvg = (() => {
-  const C = 9, COLS = 32, ROWS = 20;
+  const C = CELL, COLS = 32, ROWS = 26; /* about 180px high */
   let rows = '';
   for (let r = 0; r < ROWS; r++) {
     const k = (r + 1) / ROWS, op = 0.98 * k ** 2.1; /* top row ~0, bottom row 0.98 */
@@ -39,7 +40,7 @@ const ditherSvg = (() => {
     rows += `<g fill-opacity="${op.toFixed(3)}">${cells}</g><g fill-opacity="${line.toFixed(3)}">${lines}</g>`;
   }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${COLS * C}" height="${ROWS * C}" shape-rendering="crispEdges" fill="#000">${rows}</svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  return { url: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, w: COLS * C, h: ROWS * C };
 })();
 ---
 
@@ -63,7 +64,7 @@ const ditherSvg = (() => {
   </section>
 
   <section class="work" id="work" aria-label="Selected work">
-    <div class="wrap pgrid" style={`--pxg:${ditherSvg}`}>
+    <div class="wrap pgrid" style={`--pxg:${ditherSvg.url};--pxgw:${ditherSvg.w}px;--pxgh:${ditherSvg.h}px`}>
         {
           projects.map((p) => (
             <a class="slide reveal" href={`#work-${p.slug}`} aria-haspopup="dialog">

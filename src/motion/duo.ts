@@ -5,6 +5,7 @@
    - Claw'd: the eyes follow the cursor and blink, the legs shuffle every few seconds, and on
      hover it raises its arms, hops and throws sparks. */
 import { finePointer, reduced } from './util';
+import { CELL } from './grid';
 
 const NS = 'http://www.w3.org/2000/svg';
 const WF_BLUE = '#146ef5', WF_SHINE = '#6aa6ff', CLAUDE = '#d97757', INK = '#0b0b0f';
@@ -141,9 +142,9 @@ export function initDuo() {
     for (let i = 0; i < 10; i++) {
       const s = document.createElement('i'), ang = -Math.PI * (0.15 + 0.7 * Math.random()), dist = 46 + Math.random() * 50;
       s.className = 'spark'; s.style.background = colors[i % colors.length];
-      s.style.left = 'calc(50% - 4px)'; s.style.top = '40px';
-      s.style.setProperty('--dx', `${Math.round((Math.cos(ang) * dist) / 9) * 9}px`);
-      s.style.setProperty('--dy', `${Math.round((Math.sin(ang) * dist) / 9) * 9}px`);
+      s.style.left = `calc(50% - ${CELL >> 1}px)`; s.style.top = '40px';
+      s.style.setProperty('--dx', `${Math.round((Math.cos(ang) * dist) / CELL) * CELL}px`);
+      s.style.setProperty('--dy', `${Math.round((Math.sin(ang) * dist) / CELL) * CELL}px`);
       host.appendChild(s); setTimeout(() => s.remove(), 900);
     }
   };

@@ -1,8 +1,9 @@
-/* The footer drawing board: draw on the page's own 9px grid in the site's colours, with three brush sizes, an
+/* The footer drawing board: draw on the page's own pixel grid in the site's colours, with three brush sizes, an
    eraser, undo and clear. A drawing is only cells and colours, so it goes out in the background (send.ts) inside the
    email itself: as a picture made of coloured square emoji, and as a short code in a link that opens the exact
    drawing on this board, where it can be downloaded as a PNG. */
 import { PAL } from './util';
+import { CELL } from './grid';
 import { send, validContact, dropsAt, failText } from './send';
 
 const INKS = ['#146ef5', '#7b5cff', '#d97757', '#ff9a2e', document.documentElement.dataset.theme === 'light' ? '#120b2e' : '#f2eeff', '#8fb6ff']; /* the same order as the swatches in Base.astro */
@@ -11,7 +12,7 @@ export function initBoard() {
   const host = document.querySelector<HTMLElement>('[data-board]');
   const cv = host?.querySelector('canvas');
   if (!host || !cv) return;
-  const ctx = cv.getContext('2d')!, C = 9, DPR = Math.min(devicePixelRatio || 1, 2);
+  const ctx = cv.getContext('2d')!, C = CELL, DPR = Math.min(devicePixelRatio || 1, 2);
   let cols = 0, rows = 0, ox = 0, oy = 0, grid: Uint8Array = new Uint8Array(0);
   let ink = 1, size = 1, erase = false, drawing = false, lx = 0, ly = 0;
   const undo: Uint8Array[] = [];

@@ -12,6 +12,7 @@ import { initBoard } from './board';
 import { initLane } from './lane';
 import { initProjects } from './projects';
 import { reduced } from './util';
+import { CELL } from './grid';
 
 initField();
 initReveal();
@@ -27,16 +28,16 @@ initBoard();
 initLane();
 initProjects();
 
-/* the project grid on the page's 9px grid: its top on a grid line and every row a whole number of cells tall,
+/* the project grid on the page's pixel grid: its top on a grid line and every row a whole number of cells tall,
    so the card edges fall on grid lines (widths and gaps are whole cells in global.css) */
 const pg = document.querySelector<HTMLElement>('.pgrid');
 if (pg) {
   const snap = () => {
     pg.style.gridAutoRows = ''; pg.style.marginTop = '';
     const h = Math.max(...[...pg.children].map((s) => (s as HTMLElement).offsetHeight));
-    pg.style.gridAutoRows = `${Math.ceil(h / 9) * 9}px`;
+    pg.style.gridAutoRows = `${Math.ceil(h / CELL) * CELL}px`;
     const y = pg.getBoundingClientRect().top + scrollY; /* fractional, so the top lands exactly on a grid line */
-    pg.style.marginTop = `${((9 - (y % 9)) % 9).toFixed(2)}px`;
+    pg.style.marginTop = `${((CELL - (y % CELL)) % CELL).toFixed(2)}px`;
   };
   snap(); document.fonts?.ready.then(snap); addEventListener('load', snap); addEventListener('resize', snap);
 }

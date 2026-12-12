@@ -1,10 +1,11 @@
-/* Process visual: Hokusai's Great Wave on the page's 9px grid (wave-data.ts), the full width of the screen.
+/* Process visual: Hokusai's Great Wave on the page's pixel grid (wave-data.ts), the full width of the screen.
    The sea heaves, foam flickers, spray falls under the claw and through the grey sky, the sky darkens towards
    the horizon as in the print, and the cursor pushes the pixels apart. Each step below frames its own part of
    the print: hover (or tap) a step and the view glides in on it, like a loupe over the woodblock. On wide screens
    the steps stand in a column over the right end of the print, and the wave breaks up into pixels before them;
    its bottom edge breaks up too, like the hero painting's. */
 import { fit, hash2, reduced, lens, SPIN, isLight, lensTarget, entrance, floodT, floodU, floodA, foamA, FOAM } from './util';
+import { CELL } from './grid';
 import { WAVE } from './wave-data';
 
 /* the print's classes: navy, Webflow blue, a greyer pale blue, the print's cream foam, Claude-orange boats,
@@ -23,7 +24,7 @@ const VIEWS = [
 export function initFlow() {
   const cv = document.getElementById('flow') as HTMLCanvasElement | null;
   if (!cv) return;
-  const st = fit(cv), ctx = st.ctx, C = 9, still = reduced();
+  const st = fit(cv), ctx = st.ctx, C = CELL, still = reduced();
   let clk = 0, pmx = 0, pmy = 0, pstr = 0, ptgt = 0, ST = -1;
   /* the view: left, top and width in WAVE cells (height follows the canvas shape). It glides from one framing to the
      next in a fixed time with an ease in and out, so it starts gently and settles exactly, with no long creeping tail */
@@ -37,19 +38,19 @@ export function initFlow() {
      and the boats never drop out and nothing pops when the view changes scale */
   const WT = [1, 1, 1, 1.25, 1, 1.6, 0.8], votes = new Float32Array(7);
 
-  /* the column's pixel line follows the cursor up and down on the 9px grid; CSS eases it between positions */
+  /* the column's pixel line follows the cursor up and down on the pixel grid; CSS eases it between positions */
   panel?.addEventListener('pointermove', (e) => {
-    const r = panel.getBoundingClientRect(), y = Math.max(0, Math.min(r.height - 62, e.clientY - r.top - 31));
-    panel.style.setProperty('--ry', `${Math.round(y / 9) * 9}px`);
+    const r = panel.getBoundingClientRect(), y = Math.max(0, Math.min(r.height - 7 * C, e.clientY - r.top - 3.5 * C));
+    panel.style.setProperty('--ry', `${Math.round(y / C) * C}px`);
   }, { passive: true });
   document.querySelectorAll<HTMLElement>('#process .step').forEach((el, i) => {
     el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') { ST = i; if (still) requestAnimationFrame(settle); } });
     el.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch' && ST === i) { ST = -1; if (still) requestAnimationFrame(settle); } });
     el.addEventListener('click', () => { if (!matchMedia('(hover: hover)').matches) { ST = ST === i ? -1 : i; if (still) requestAnimationFrame(settle); } });
     el.addEventListener('pointermove', (e) => {
-      /* in a row, the pixel line under the step tracks the cursor on the 9px grid */
-      const r = el.getBoundingClientRect(), x = Math.max(0, Math.min(r.width - 62, e.clientX - r.left - 31));
-      el.style.setProperty('--lx', `${Math.round(x / 9) * 9}px`);
+      /* in a row, the pixel line under the step tracks the cursor on the pixel grid */
+      const r = el.getBoundingClientRect(), x = Math.max(0, Math.min(r.width - 7 * C, e.clientX - r.left - 3.5 * C));
+      el.style.setProperty('--lx', `${Math.round(x / C) * C}px`);
     }, { passive: true });
   });
 
@@ -68,7 +69,7 @@ export function initFlow() {
     return [vx, vy, (vh * cols) / rows];
   }
 
-  /* the canvas's position on the page, without transforms, so its cells can sit on the page's 9px grid */
+  /* the canvas's position on the page, without transforms, so its cells can sit on the page's pixel grid */
   const pagePos = () => { let x = 0, y = 0; for (let e: HTMLElement | null = cv!; e; e = e.offsetParent as HTMLElement | null) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; };
 
   function frame() {

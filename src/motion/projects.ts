@@ -4,6 +4,7 @@
    a link to one opens it. Inside, the screen recordings run as a strip from left to right: drag it, swipe it or
    use the arrows, and only the recordings in view play. */
 import { reduced } from './util';
+import { CELL } from './grid';
 
 export function initProjects() {
   const dlgs = [...document.querySelectorAll<HTMLDialogElement>('dialog.pm')];
@@ -29,9 +30,9 @@ export function initProjects() {
       const max = strip.scrollWidth - strip.clientWidth, k = at();
       num.textContent = String(k + 1).padStart(2, '0');
       bPrev.disabled = strip.scrollLeft < 4; bNext.disabled = strip.scrollLeft > max - 4;
-      /* the rail fills in whole 9px cells */
-      const W = rail.clientWidth, cells = Math.floor((W + 1) / 9), on = Math.max(1, Math.round(((k + 1) / shots.length) * cells));
-      fill.style.width = `${on * 9 - 1}px`;
+      /* the rail fills in whole cells */
+      const W = rail.clientWidth, cells = Math.floor((W + 1) / CELL), on = Math.max(1, Math.round(((k + 1) / shots.length) * cells));
+      fill.style.width = `${on * CELL - 1}px`;
     };
     let raf = 0;
     strip.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; sync(); }); }, { passive: true });

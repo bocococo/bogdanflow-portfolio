@@ -11,12 +11,12 @@ import { stamp, textCols, GLYPH_H } from './font';
 import { SECRETS, PEEKS, bitmapOf } from './secrets';
 import { PAL, colorOf, hash2, lens, scrolling, entrance, floodT, floodU, floodA, foamA, FOAM, SPIN } from './util';
 import { STARRY, STARRY_COLORS } from './starry-data';
+import { CELL } from './grid';
 
-const CELL = 9;
 /* the cursor trail in deep blues and violets, dark enough that text over it stays readable */
 const DARK = ['#141a4a', '#1b1f5e', '#251f6e', '#2f2379', '#392884'];
 const darkOf = (v: number) => (v < 0.3 ? '' : v < 0.46 ? DARK[0] : v < 0.62 ? DARK[1] : v < 0.78 ? DARK[2] : v < 0.9 ? DARK[3] : DARK[4]);
-const BRUSH = 10;
+const BRUSH = 13; /* the trail's radius in cells, about 90px */
 /* a regular five-pointed star on the grid, 17 cells wide and 15 high */
 const STAR = [
   '........#........',
@@ -123,7 +123,7 @@ export function initField() {
   function follow(x: number, y: number, radius: number, buf = heat) {
     if (pmx < 0) { pmx = x; pmy = y; }
     const dx = x - pmx, dy = y - pmy, n = Math.max(1, Math.min(48, Math.round(Math.hypot(dx, dy) / (CELL * 0.8))));
-    for (let s = 1; s <= n; s++) splat(pmx + (dx * s) / n, pmy + (dy * s) / n, 0.16, radius, buf);
+    for (let s = 1; s <= n; s++) splat(pmx + (dx * s) / n, pmy + (dy * s) / n, 0.123, radius, buf); /* a wider brush in smaller cells: less heat each, so the trail keeps its strength */
     pmx = x; pmy = y;
   }
 

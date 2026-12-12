@@ -1,12 +1,13 @@
 /* About section: Michelangelo's David (david-data.ts) carved out of a block as the page scrolls. On wide screens the
    block and the text beside it stay pinned in the middle of the screen (.abtrack is tall, .ab sticks) and the scroll
    through the track drives the carving, the paragraphs arriving one by one as it goes; on narrow screens the carving
-   follows the block's way up the screen. The canvas starts as a plain slab of stone on the 9px grid. The stone
+   follows the block's way up the screen. The canvas starts as a plain slab of stone on the pixel grid. The stone
    around the figure fades away from the outside in, until only the outline of the head is left; then the surface is
    worked from the top down, first in rough planes, then in its six real tones. Nothing flips: every cell blends from
    one state to the next, and the grid of the pinned block stays put. Scrolling back puts the stone back. The cursor
    works as on the paintings: a clear hole, the picture pushed outward, a ring of pixels turning round it. */
 import { fit, hash2, reduced, lens, smooth, isLight, lensTarget, SPIN } from './util';
+import { CELL } from './grid';
 import { DAVID as S } from './david-data';
 
 /* white marble on the dark page; on the light page the same figure in blues, so it stands off the paper */
@@ -16,7 +17,7 @@ const STONE = isLight() ? ['#8493d2', '#909dd8', '#9da9df'] : ['#4d4377', '#5a4f
 export function initDavid() {
   const cv = document.getElementById('david') as HTMLCanvasElement | null;
   if (!cv) return;
-  const st = fit(cv), ctx = st.ctx, C = 9, still = reduced();
+  const st = fit(cv), ctx = st.ctx, C = CELL, still = reduced();
   let pp = still ? 1 : 0, pmx = 0, pmy = 0, pstr = 0, ptgt = 0;
 
   /* how far each bit of air is from the figure, in sprite pixels: the stone furthest from it goes first */

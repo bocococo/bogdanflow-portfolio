@@ -1,8 +1,9 @@
-/* Contact section: Van Gogh's Sunflowers on the page's 9px grid (sunflowers-data.ts), beside the form. The flower
+/* Contact section: Van Gogh's Sunflowers on the page's pixel grid (sunflowers-data.ts), beside the form. The flower
    heads sway a little above the still vase, petals and seeds flicker, and the cursor works as on the other two
    paintings: a clear hole, the picture pushed outward in whole cells, and a ring of pixels turning round the hole.
    Whole cells only, lined up with the grid behind, and the edges break up into loose pixels like the others. */
 import { fit, hash2, reduced, lens, isLight, lensTarget, entrance, floodT, floodU, floodA, foamA, FOAM, SPIN } from './util';
+import { CELL } from './grid';
 import { SUNFLOWERS as S } from './sunflowers-data';
 
 /* yellow and orange petals, ochre seed heads, rust, dark centres, two greens, lime centres and the cream vase; the
@@ -15,7 +16,7 @@ const WT = [1, 1, 1, 1, 1.3, 1.6, 1.1, 1.3, 1.3, 1, 0.9];
 export function initSunflowers() {
   const cv = document.getElementById('sunflowers') as HTMLCanvasElement | null;
   if (!cv) return;
-  const st = fit(cv), ctx = st.ctx, C = 9, still = reduced();
+  const st = fit(cv), ctx = st.ctx, C = CELL, still = reduced();
   let clk = 0, pmx = 0, pmy = 0, pstr = 0, ptgt = 0;
   const votes = new Float32Array(INK.length);
   const flood = entrance(cv, 2.2); /* the colour runs in from the top */
