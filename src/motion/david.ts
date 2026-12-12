@@ -3,7 +3,8 @@
    through the track drives the carving, the paragraphs arriving one by one as it goes; on narrow screens the carving
    follows the block's way up the screen. The canvas starts as a plain slab of stone on the pixel grid. The stone
    around the figure fades away from the outside in, until only the outline of the head is left; then the surface is
-   worked from the top down, first in rough planes, then in its six real tones. Nothing flips: every cell blends from
+   worked from the top down, first in a rough form of three tones, then in its six real tones, every step in single
+   pixels with no blocks. Nothing flips: every cell blends from
    one state to the next, and the grid of the pinned block stays put. Scrolling back puts the stone back. The cursor
    works as on the paintings: a clear hole, the picture pushed outward, a ring of pixels turning round it. */
 import { fit, hash2, reduced, lens, smooth, isLight, lensTarget, SPIN } from './util';
@@ -23,7 +24,7 @@ export function initDavid() {
   /* the head laid out on this block's cells: the largest sprite that fits, one sprite pixel to one cell, centred and
      standing on the bottom, with air round it out to the block's edges, so the uncut slab fills the whole block; and how
      far each bit of air is from the figure, in cells, so the stone furthest from it goes first */
-  type Plan = { S: Sprite; sc: number; c0: number; r0: number; q: number; dist: Int16Array; dmax: number };
+  type Plan = { S: Sprite; sc: number; c0: number; r0: number; rough: Uint8Array; dist: Int16Array; dmax: number };
   let plan: Plan | null = null, planKey = '';
   const planFor = (cols: number, rows: number): Plan => {
     if (plan && planKey === cols + 'x' + rows) return plan;
@@ -46,10 +47,22 @@ export function initDavid() {
         dist[j] = d; if (d > dmax) dmax = d; q.push(j);
       }
     }
-    /* the rough planes come in blocks of about three cells (four pixels of the first, 84-pixel head at this size), so
-       the roughing-out looks the same as before */
+    /* the rough form: each pixel's tone softened with its neighbours and broken up with a little grain, in three tones,
+       so the roughing-out is all small pixels with no blocks or straight edges in it */
+    const rough = new Uint8Array(S.w * S.h);
+    for (let y = 0; y < S.h; y++) for (let x = 0; x < S.w; x++) {
+      const i = y * S.w + x;
+      if (!S.px[i]) continue;
+      let sum = 0, n = 0;
+      for (let v = Math.max(0, y - 2); v <= Math.min(S.h - 1, y + 2); v++) for (let u = Math.max(0, x - 2); u <= Math.min(S.w - 1, x + 2); u++) {
+        const t = S.px[v * S.w + u];
+        if (t) { sum += t; n++; }
+      }
+      const k = sum / n + (hash2(x * 1.7 + 3.3, y * 1.1 + 8.2) - 0.5) * 1.6;
+      rough[i] = k < 3 ? 2 : k < 5 ? 3 : 5;
+    }
     planKey = cols + 'x' + rows;
-    return plan = { S, sc, c0, r0, q: (4 * Math.min(cols / 84, rows / 126)) / sc, dist, dmax };
+    return plan = { S, sc, c0, r0, rough, dist, dmax };
   };
 
   const pagePos = () => { let x = 0, y = 0; for (let e: HTMLElement | null = cv; e; e = e.offsetParent as HTMLElement | null) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; };
@@ -81,7 +94,7 @@ export function initDavid() {
     pp += (tg - pp) * 0.07; showWords(tg);
     [pmx, pmy, ptgt] = lensTarget(cv);
     pstr += (ptgt - pstr) * 0.09;
-    const { S, sc, c0, r0, q, dist, dmax } = planFor(cols, rows);
+    const { S, sc, c0, r0, rough, dist, dmax } = planFor(cols, rows);
     const R = Math.max(120, Math.min(210, innerHeight * 0.22)), sw = still ? 0 : (performance.now() / 1000) * SPIN;
     const put = (c: number, r: number, col: string, a: number) => { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.fillRect(ox + c * C, oy + r * C, C - 1, C - 1); };
 
@@ -107,12 +120,12 @@ export function initDavid() {
         const a = 1 - smooth((pp - th) / 0.07);
         if (a > 0.01) put(c, r, stone, a);
       } else {
-        /* the figure: worked from the crown down, rough planes first, then the real tones */
+        /* the figure: worked from the crown down, the rough form first, then the real tones */
         const th = 0.56 + 0.34 * (sy / S.h) + hash2(fc + 2.4, fr + 9.1) * 0.06;
         const w1 = smooth((pp - (th - 0.26)) / 0.12), w2 = smooth((pp - (th - 0.08)) / 0.12);
         if (w2 < 0.99) {
           if (w1 < 0.99) put(c, r, stone, 1);
-          if (w1 > 0.01) { const k = S.px[Math.floor(Math.floor(sy / q) * q) * S.w + Math.floor(Math.floor(sx / q) * q)] || tone; put(c, r, MARBLE[k < 3 ? 2 : k < 5 ? 3 : 5], w1); }
+          if (w1 > 0.01) put(c, r, MARBLE[rough[i]], w1);
         }
         if (w2 > 0.01) put(c, r, MARBLE[tone], w2);
       }
