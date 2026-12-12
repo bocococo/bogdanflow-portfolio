@@ -6,6 +6,21 @@ import { CELL } from '../motion/grid';
 
 const quotes = Object.values(testimonials);
 
+/* the services' icons, drawn in the page's pixels: one letter a cell, 9 by 7 cells, a 6px square in each 7px cell
+   (buttons.ts and duo.ts use the same grid). --x lets a hover rebuild the icon column by column. */
+const INK: Record<string, string> = { b: '#146ef5', p: '#7b5cff', o: '#d97757', s: '#ff9a2e', w: '#f2eeff', c: '#f3eddf', m: '#a69cca' };
+const ICONS: Record<string, string[]> = {
+  site: ['bbbbbbbbb', 'bwbwbwbbb', 'b.......b', 'b.pppp..b', 'b.......b', 'b.oo.ww.b', 'bbbbbbbbb'], /* a page in a browser */
+  code: ['....o....', '..p.o.p..', '.p.sos.p.', 'p.oowoo.p', '.p.sos.p.', '..p.o.p..', '....o....'], /* code brackets round Claude's spark */
+  app: ['ppppppppp', 'pwpwppppp', 'p.....s.p', 'p...b.s.p', 'p.w.b.s.p', 'p.w.b.s.p', 'ppppppppp'], /* a dashboard */
+  pen: ['......oo.', '.....woo.', '....sswo.', '...sss...', '..sss....', '.ccs.....', 'mc.......'], /* a pencil */
+};
+const pxIcon = (name: string) => {
+  const m = ICONS[name], sq = ((CELL - 1) / CELL).toFixed(4);
+  const cells = m.flatMap((row, y) => [...row].map((ch, x) => (ch === '.' ? '' : `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" fill="${INK[ch]}" style="--x:${x}"/>`))).join('');
+  return `<svg class="pxi" viewBox="0 0 ${m[0].length} ${m.length}" width="${m[0].length * CELL}" height="${m.length * CELL}" shape-rendering="crispEdges">${cells}</svg>`;
+};
+
 /* structured data: who builds the sites, and the selected work as a list of creative works */
 const home = 'https://bogdanflow.com/';
 const ld = {
@@ -50,7 +65,7 @@ const ditherSvg = (() => {
     <div class="hart hart-home" data-art><p class="plate"><em>The Starry Night</em> · Vincent van Gogh, 1889</p></div>
     <div class="hhead hmin">
       <h1 class="hl"><span class="ln"><span>Built to the <em>pixel.</em></span></span></h1>
-      <p class="hsub">Senior web developer with ten years in the craft and more than 200 clients. I build websites in Webflow and apps in code with Claude, and deliver them exactly as designed.</p>
+      <p class="hsub">Senior web developer, ten years in the craft and over 200 clients. I build websites in Webflow and apps in code with Claude, delivered exactly as designed.</p>
       <div class="hcta"><a class="btn hbtn" href="#contact">Start a project</a><a class="hmore mono" href="#work">See the work ↓</a></div>
     </div>
   </section>
@@ -150,10 +165,10 @@ const ditherSvg = (() => {
           <p>Two tools, used together. Webflow where your team needs to run the site, and code written with Claude where the idea needs more than a CMS can give.</p>
         </div>
         <ol class="svc">
-          <li class="reveal"><span class="mono">01</span><h3>Webflow <em>development</em></h3><p>Marketing sites, CMS builds and migrations, structured so your team can edit and publish without calling a developer.</p></li>
-          <li class="reveal"><span class="mono">02</span><h3>Vibe coding <em>with Claude</em></h3><p>Custom sites, generative visuals and interactions written in code, the way this one is. The speed of AI with a senior developer checking every line.</p></li>
-          <li class="reveal"><span class="mono">03</span><h3>Web <em>apps</em></h3><p>Dashboards, internal tools and small products with real logic behind them, from a working prototype to something people log into.</p></li>
-          <li class="reveal"><span class="mono">04</span><h3>Design, <em>when needed</em></h3><p>No designer on the project? I take it from the brief to a finished interface, then build what I drew.</p></li>
+          <li class="reveal"><span class="mono">01</span><h3><span class="pxw" set:html={pxIcon('site')} /><span>Webflow <em>development</em></span></h3><p>Marketing sites, CMS builds and migrations, structured so your team can edit and publish without calling a developer.</p></li>
+          <li class="reveal"><span class="mono">02</span><h3><span class="pxw" set:html={pxIcon('code')} /><span>Vibe coding <em>with Claude</em></span></h3><p>Custom sites, generative visuals and interactions written in code, the way this one is. The speed of AI with a senior developer checking every line.</p></li>
+          <li class="reveal"><span class="mono">03</span><h3><span class="pxw" set:html={pxIcon('app')} /><span>Web <em>apps</em></span></h3><p>Dashboards, internal tools and small products with real logic behind them, from a working prototype to something people log into.</p></li>
+          <li class="reveal"><span class="mono">04</span><h3><span class="pxw" set:html={pxIcon('pen')} /><span>Design, <em>when needed</em></span></h3><p>No designer on the project? I take it from the brief to a finished interface, then build what I drew.</p></li>
         </ol>
         <p class="stack reveal">{stack.map((x, n) => <>{n > 0 && <i> / </i>}{n % 2 ? <em>{x.t.replace('.', '')}</em> : x.t.replace('.', '')}</>)}</p>
       </div>

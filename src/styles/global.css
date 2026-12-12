@@ -18,7 +18,7 @@
 
   /* light surfaces on the dark page */
   --inv-bg: #f2eeff; --inv-fg: #07040f; /* buttons, slider arrows, hovered rows */
-  --hov: #d2c6ff; --hov-fg: #07040f; /* every button on hover: a light purple */
+  --hov: #3b21a3; /* every button on hover: a dark purple, painted in by buttons.ts */
   --card-bg: #150d33; --card-fg: #f2eeff; /* quote cards */
 
   --cell: 14px;
@@ -546,7 +546,7 @@ h1 em, h2 em, h3 em, .nums em, .stack em, .awn em { font-family: var(--serif); f
 .svc { list-style: none; margin: clamp(56px, 8vw, 126px) 0 0; padding: 0; }
 .svc li { display: grid; grid-template-columns: 54px minmax(0, 1fr) minmax(0, 1fr); gap: 18px 36px; align-items: baseline; padding: clamp(24px, 3vw, 45px) 0; border-top: 1px solid var(--line); }
 .svc li:last-child { border-bottom: 1px solid var(--line); }
-.svc span { color: var(--c4); font-size: 11px; letter-spacing: 0.14em; }
+.svc li > span { color: var(--c4); font-size: 11px; letter-spacing: 0.14em; }
 .svc h3 { margin: 0; font-family: var(--display); font-weight: 500; font-size: clamp(26px, 3.4vw, 54px); line-height: 1.02; letter-spacing: -0.04em; transition: transform 0.5s var(--out); }
 .svc li:hover h3 { transform: translateX(var(--pc)); }
 .ed .svc p { margin: 0; max-width: 44ch; font-size: clamp(15px, 1.2vw, 18px); line-height: 1.55; }
@@ -632,13 +632,13 @@ html .htag, html .mark { animation-name: riseIn; animation-duration: 1.4s; anima
 .fld.bad > i { transform: none; clip-path: inset(0 0 0 0); background: repeating-linear-gradient(90deg, var(--sig) 0 var(--pd), transparent var(--pd) var(--pc)); }
 
 /* buttons keep their colour on hover; the cells inside do the work (buttons.ts) */
-/* on hover every button turns a light purple, and the cells inside sparkle in the strong colours */
-.btn:hover, .hmin .hbtn:hover, .toplink:hover { background: var(--hov); color: var(--hov-fg); }
+/* on hover a button keeps its own colour underneath; buttons.ts paints the dark purple over it in pixels */
+.btn:hover { background: var(--inv-bg); color: var(--inv-fg); }
+.hmin .hbtn:hover { background: #7656fa; color: #fff; }
+.btn .lbl, .toplink .lbl { transition: color 0.3s ease 0.1s; }
+.btn.hov .lbl, .toplink.hov .lbl { color: #fff; }
+.pxfx canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .btn .pxfx, .toplink .pxfx { position: absolute; inset: 0; z-index: 1; display: block; overflow: hidden; pointer-events: none; }
-.pxfx i { position: absolute; width: var(--pd); height: var(--pd); opacity: 0; transition: opacity 0.1s steps(1, end); } /* on and off sharply, no half tones */
-.pxfx i.on { opacity: 1; transition: none; }
-.pxfx i.gl { animation: glint 0.16s steps(1, end); } /* some cells flash white for a moment as they light */
-@keyframes glint { 0% { background-color: #fff; } }
 .toplink { overflow: hidden; }
 .toplink:hover { border-color: var(--grid); }
 .toplink .lbl { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 8px; }
@@ -807,3 +807,22 @@ dialog.pm:focus { outline: none; }
 .ed .eb { margin-top: calc(var(--cell) * 3); }
 .toplink { transition: transform 0.4s var(--out), border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease; }
 @media (max-width: 900px) { .ehb { grid-template-columns: minmax(0, 1fr); align-items: start; row-gap: calc(var(--cell) * 3); } }
+
+/* the hero fits a laptop screen: the title, the two lines under it and the button all in view, the painting taking
+   what height is left */
+.hero { --hfs: calc((100vw - 2 * var(--gutter)) / 8.47); }
+@media (min-width: 900px) {
+  .hart.hart-home { height: clamp(260px, min(64vh, calc(100svh - var(--hfs) * 0.975 - 3.1 * clamp(15px, 1.15vw, 18px) - 88px)), 720px); }
+  .hmin .hsub { max-width: calc(var(--hfs) * 4.2); text-wrap: balance; }
+}
+
+/* services: a pixel icon beside each name, on the page's grid; a hover rebuilds it column by column */
+.svc li { align-items: center; }
+.svc h3 { display: flex; align-items: center; gap: calc(var(--pc) * 3); }
+.svc h3 > span:last-child { min-width: 0; }
+.pxw { flex: none; display: block; line-height: 0; }
+.pxi { display: block; overflow: visible; }
+.svc li:hover .pxi rect { animation: pxcol 1ms both; animation-delay: calc(var(--x) * 40ms); }
+@keyframes pxcol { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 900px) { .svc h3 { gap: calc(var(--pc) * 2); } }
+@media (prefers-reduced-motion: reduce) { .svc li:hover .pxi rect { animation: none; } }
