@@ -12,7 +12,7 @@ import { CELL } from './grid';
 import { PEONIES as S } from './peonies-data';
 
 const SHARE = 0.3; /* how much of the picture is left to the scroll */
-const MUTE = 0.42; /* how far the peonies start toward a grey green */
+const MUTE = 0.62; /* how far the peonies start toward a grey green */
 
 const rgb = (h: string) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 const hex = (c: number[]) => '#' + c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
