@@ -412,10 +412,10 @@ span.fci b { color: var(--muted); }
    the gradient fades away and the name slides out below the media ===== */
 .pgrid .slide { position: relative; z-index: 1; --tf: clamp(26px, 2.6vw, 40px); }
 /* the project grid sits on the page's pixel grid: it starts on a grid line, every card is a whole number of cells wide
-   and high, two cells apart, so the grid squares around the cards are never cut (main.ts lines the rows up vertically) */
+   and high, five cells apart, so the grid squares around the cards are never cut (main.ts lines the rows up vertically) */
 .work { padding-left: round(up, var(--gutter), var(--pc)); }
-.pgrid { column-gap: calc(2 * var(--pc)); row-gap: var(--pc); /* one cell: each card already keeps room under it for its name on hover */ grid-template-columns: repeat(3, round(down, calc((100% - 4 * var(--pc)) / 3), var(--pc))); justify-content: start; }
-@media (max-width: 1000px) { .pgrid { grid-template-columns: repeat(2, round(down, calc((100% - 2 * var(--pc)) / 2), var(--pc))); } }
+.pgrid { column-gap: calc(5 * var(--pc)); row-gap: var(--pc); /* one cell: each card already keeps room under it for its name on hover */ grid-template-columns: repeat(3, round(down, calc((100% - 10 * var(--pc)) / 3), var(--pc))); justify-content: start; }
+@media (max-width: 1000px) { .pgrid { grid-template-columns: repeat(2, round(down, calc((100% - 5 * var(--pc)) / 2), var(--pc))); } }
 @media (max-width: 620px) { .pgrid { grid-template-columns: round(down, 100%, var(--pc)); } }
 .pgrid .slide { container-type: inline-size; }
 .pgrid .csm { width: 100%; aspect-ratio: auto; height: round(calc(100cqw * 308 / 518), var(--pc)); overflow: visible; }
@@ -428,13 +428,13 @@ span.fci b { color: var(--muted); }
 .pgrid .csm .pxg { position: absolute; left: 0; right: 0; bottom: 0; height: var(--pxgh); z-index: 1; pointer-events: none; background: var(--paper);
   -webkit-mask: var(--pxg) repeat-x left bottom / var(--pxgw) var(--pxgh); mask: var(--pxg) repeat-x left bottom / var(--pxgw) var(--pxgh); transition: transform 0.6s var(--out), opacity 0.5s ease; }
 /* the name keeps 8px under it for a thin orange underline, drawn left to right once the name has slid out below the media */
-.pgrid .slide .t { position: relative; z-index: 2; margin: 14px 0 0; width: fit-content; max-width: calc(100% - 32px); padding-bottom: 8px; font-size: var(--tf); line-height: 1.05; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+.pgrid .slide .t { position: relative; z-index: 2; margin: 4px 0 0; width: fit-content; max-width: calc(100% - 32px); padding-bottom: 8px; font-size: var(--tf); line-height: 1.05; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   background: linear-gradient(var(--c4), var(--c4)) left bottom / 0% 2px no-repeat;
-  transform: translate(16px, calc(-100% - 22px)); transition: transform 0.6s var(--out), background-size 0.25s ease; }
+  transform: translate(16px, calc(-100% - 12px)); transition: transform 0.6s var(--out), background-size 0.25s ease; }
 /* without a mouse the name never slides out, so the card keeps no room for it and the rows sit three cells apart */
 @media not all and (hover: hover) and (pointer: fine) {
   .pgrid { row-gap: calc(3 * var(--pc)); }
-  .pgrid .slide .t { margin-bottom: calc(-1.05 * var(--tf) - 22px); }
+  .pgrid .slide .t { margin-bottom: calc(-1.05 * var(--tf) - 12px); }
 }
 @media (hover: hover) and (pointer: fine) {
   .pgrid .slide:hover, .pgrid .slide:focus-visible { z-index: 3; }
