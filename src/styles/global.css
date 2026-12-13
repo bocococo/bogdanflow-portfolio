@@ -213,7 +213,6 @@ main { position: relative; z-index: 2; }
 .slide { flex: 0 0 auto; width: min(86vw, 518px); display: flex; flex-direction: column; text-decoration: none; color: inherit; }
 .csm { position: relative; width: 100%; aspect-ratio: 518 / 308; overflow: hidden; background: var(--paper); } /* the page colour, so no coloured hairline shows at a fractional edge */
 .csm video, .csm img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; pointer-events: none; }
-.slide .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 18px; color: var(--muted); }
 .slide .t { font-size: clamp(22px, 2.2vw, 30px); font-weight: 500; letter-spacing: -0.03em; margin-top: 8px; }
 .slide .d { color: var(--body); font-size: 14.5px; line-height: 1.5; margin-top: 9px; max-width: 44ch; }
 .slide .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
@@ -410,14 +409,14 @@ span.fci b { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .pgrid .slide { transition: none; } }
 
 /* ===== project card: the name sits inside the media over a pixel gradient; on hover
-   the gradient fades away and the name slides below the media, pushing the meta row down ===== */
+   the gradient fades away and the name slides out below the media ===== */
 .pgrid .slide { position: relative; z-index: 1; --tf: clamp(26px, 2.6vw, 40px); }
 /* the project grid sits on the page's pixel grid: it starts on a grid line, every card is a whole number of cells wide
    and high, two cells apart, so the grid squares around the cards are never cut (main.ts lines the rows up vertically) */
 .work { padding-left: round(up, var(--gutter), var(--pc)); }
-.pgrid { column-gap: calc(2 * var(--pc)); row-gap: round(clamp(calc(2 * var(--pc)), 1.4vw, calc(5 * var(--pc))), var(--pc)); /* with the room kept under each card for its name on hover, half the old space between rows */ grid-template-columns: repeat(3, round(down, calc((100% - 4 * var(--pc)) / 3), var(--pc))); justify-content: start; }
+.pgrid { column-gap: calc(2 * var(--pc)); row-gap: var(--pc); /* one cell: each card already keeps room under it for its name on hover */ grid-template-columns: repeat(3, round(down, calc((100% - 4 * var(--pc)) / 3), var(--pc))); justify-content: start; }
 @media (max-width: 1000px) { .pgrid { grid-template-columns: repeat(2, round(down, calc((100% - 2 * var(--pc)) / 2), var(--pc))); } }
-@media (max-width: 620px) { .pgrid { grid-template-columns: round(down, 100%, var(--pc)); row-gap: var(--pc); } }
+@media (max-width: 620px) { .pgrid { grid-template-columns: round(down, 100%, var(--pc)); } }
 .pgrid .slide { container-type: inline-size; }
 .pgrid .csm { width: 100%; aspect-ratio: auto; height: round(calc(100cqw * 308 / 518), var(--pc)); overflow: visible; }
 /* the award count sits in the media's top-right corner; with a mouse, on hover it slides out to just above that corner */
@@ -432,15 +431,17 @@ span.fci b { color: var(--muted); }
 .pgrid .slide .t { position: relative; z-index: 2; margin: 14px 0 0; width: fit-content; max-width: calc(100% - 32px); padding-bottom: 8px; font-size: var(--tf); line-height: 1.05; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   background: linear-gradient(var(--c4), var(--c4)) left bottom / 0% 2px no-repeat;
   transform: translate(16px, calc(-100% - 22px)); transition: transform 0.6s var(--out), background-size 0.25s ease; }
-.pgrid .slide .below { transform: translateY(calc(-1.05 * var(--tf) - 22px)); transition: transform 0.6s var(--out); }
-.pgrid .slide .meta { margin-top: 14px; }
+/* without a mouse the name never slides out, so the card keeps no room for it and the rows sit three cells apart */
+@media not all and (hover: hover) and (pointer: fine) {
+  .pgrid { row-gap: calc(3 * var(--pc)); }
+  .pgrid .slide .t { margin-bottom: calc(-1.05 * var(--tf) - 22px); }
+}
 @media (hover: hover) and (pointer: fine) {
   .pgrid .slide:hover, .pgrid .slide:focus-visible { z-index: 3; }
   .pgrid .slide:hover .t, .pgrid .slide:focus-visible .t { transform: none; background-size: 100% 2px; transition: transform 0.6s var(--out), background-size 0.6s var(--out) 0.32s; }
-  .pgrid .slide:hover .below, .pgrid .slide:focus-visible .below { transform: none; }
   .pgrid .slide:hover .pxg, .pgrid .slide:focus-visible .pxg { transform: translateY(35%); opacity: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .pgrid .slide .t, .pgrid .slide .below, .pgrid .csm .pxg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pgrid .slide .t, .pgrid .csm .pxg { transition: none; } }
 
 /* ===== home hero: the painting, then the title with a short paragraph under it, both on the same left edge ===== */
 .hhead.hmin { --hfs: calc((100vw - 2 * var(--gutter)) / 8.47); /* 75% of the size that would fill the width */

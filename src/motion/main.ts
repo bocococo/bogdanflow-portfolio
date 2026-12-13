@@ -46,6 +46,28 @@ if (pg) {
   snap(); document.fonts?.ready.then(snap); addEventListener('load', snap); addEventListener('resize', snap);
 }
 
+/* "See the work" glides down to the projects instead of jumping; a wheel, touch or key stops the glide */
+const more = document.querySelector<HTMLAnchorElement>('.hmore');
+const goal = more && document.querySelector<HTMLElement>(more.hash);
+if (more && goal) more.addEventListener('click', (e) => {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  const y0 = scrollY, d = goal.getBoundingClientRect().top;
+  if (reduced() || Math.abs(d) < 2) { scrollTo(0, y0 + d); return; }
+  const dur = Math.min(1700, 800 + Math.abs(d) * 0.6), t0 = performance.now();
+  const ease = (k: number) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
+  let on = true;
+  const stop = () => { on = false; ['wheel', 'touchstart', 'keydown'].forEach((n) => removeEventListener(n, stop)); };
+  ['wheel', 'touchstart', 'keydown'].forEach((n) => addEventListener(n, stop, { passive: true }));
+  const glide = (now: number) => {
+    if (!on) return;
+    const k = Math.min(1, (now - t0) / dur);
+    scrollTo(0, y0 + d * ease(k));
+    if (k < 1) requestAnimationFrame(glide); else stop();
+  };
+  requestAnimationFrame(glide);
+});
+
 /* for whoever opens the console */
 console.log('%c Built to the pixel. %c\nEvery animation on this site is hand-written canvas code, no libraries.\nTry typing "flow" anywhere, or rest the cursor in a corner of the screen.',
   'background:#146ef5;color:#fff;font:600 14px monospace;padding:4px 8px', 'color:#d97757;font:12px monospace');
