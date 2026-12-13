@@ -18,8 +18,8 @@
 
   /* light surfaces on the dark page */
   --inv-bg: #f2eeff; --inv-fg: #07040f; /* buttons, slider arrows, hovered rows */
-  --btn: #7656fa; /* every button: the site purple, a touch deeper so white text passes AA */
-  --hov: #5236cc; /* every button on hover: a deeper purple, painted in by buttons.ts */
+  --btn: #d97757; /* every button: Claude's orange, the site's own accent */
+  --hov: #b4573b; /* every button on hover: a deeper orange, painted in by buttons.ts */
   --card-bg: #150d33; --card-fg: #f2eeff; /* quote cards */
 
   --cell: 14px;
@@ -241,8 +241,8 @@ main { position: relative; z-index: 2; }
 @media (max-width: 720px) { .tq { width: calc(45 * var(--pc)); min-height: calc(46 * var(--pc)); padding: calc(3 * var(--pc)); } .tq img { width: calc(12 * var(--pc)); height: calc(12 * var(--pc)); } }
 
 /* ===== buttons ===== */
-/* one button across the site: purple, mono capitals, stepped pixel corners; on hover it turns a deeper purple in
-   cells (buttons.ts) */
+/* one button across the site: Claude's orange, mono capitals, stepped pixel corners; on hover it turns a deeper
+   orange in cells (buttons.ts) */
 .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; border: 0; cursor: pointer; text-decoration: none; font-family: var(--mono); font-size: 14.3px; font-weight: 400; line-height: 1; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; padding: 12px 22px; background: var(--btn); color: #fff; clip-path: var(--px); }
 .btn:hover { background: var(--btn); color: #fff; }
 .btn .lbl { position: relative; z-index: 2; }
@@ -338,6 +338,7 @@ span.fci b { color: var(--muted); }
 /* the contact button that stays in the top right corner once the hero has scrolled away: the same button */
 .toplink { position: fixed; top: var(--cell); right: var(--gutter); z-index: 60; transform: translateY(calc(-100% - var(--cell) - 4px)); pointer-events: none; transition: transform 0.4s var(--out); }
 .toplink.show { transform: none; pointer-events: auto; }
+.btn.toplink { --btn: #146ef5; --hov: #0f55c4; } /* the corner button alone is the site's blue, deepening on hover the same way */
 
 /* ===== 404 ===== */
 .nf { position: relative; z-index: 2; min-height: 100vh; display: grid; place-items: center; text-align: center; padding: var(--gutter); }
@@ -822,14 +823,3 @@ dialog.pm:focus { outline: none; }
 @media (max-width: 900px) { .svc h3 { gap: calc(var(--pc) * 2); } }
 @media (prefers-reduced-motion: reduce) { .svc li:hover .pxi rect { animation: none; } }
 
-/* colour trial in the hero: five versions of the button side by side, each with its own colour and hover colour;
-   once one is picked it becomes --btn and --hov for every button and this goes */
-.hcta.hvars { align-items: flex-start; gap: 18px 21px; }
-.hv { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 9px; }
-.hv > .mono { font-size: 10px; letter-spacing: 0.14em; color: var(--muted); }
-.hvars .hmore { line-height: 38px; }
-.btn.v-p1 { --btn: #7656fa; --hov: #5236cc; }
-.btn.v-p2 { --btn: #8b3dff; --hov: #6a26d9; }
-.btn.v-o1 { --btn: #d97757; --hov: #b4573b; }
-.btn.v-o2 { --btn: #e05a1a; --hov: #b5440e; }
-.btn.v-b1 { --btn: #146ef5; --hov: #0f55c4; }

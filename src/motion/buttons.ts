@@ -1,8 +1,8 @@
 /* Buttons: on hover (or keyboard focus) a button changes colour in the page's own pixels. Cells of the 7px grid,
-   lined up with the grid behind the page, turn dark purple in a soft wave that spreads from where the pointer came
+   lined up with the grid behind the page, turn a deeper shade in a soft wave that spreads from where the pointer came
    in; each cell grows from a dot to a full square as it fades in, so the colour settles into one even fill. Leaving
    runs the wave back out from where the pointer left. The label turns white part way through. The button's own
-   colour stays underneath; the purple is drawn on a canvas between it and the label. */
+   colour stays underneath; the deeper shade is drawn on a canvas between it and the label. */
 import { hash2, reduced } from './util';
 import { CELL } from './grid';
 
@@ -21,7 +21,7 @@ export function initButtons() {
     const ctx = cv.getContext('2d');
     if (!ctx) return;
 
-    let W = 0, H = 0, ox = 0, oy = 0, cols = 0, rows = 0, ink = '#5236cc';
+    let W = 0, H = 0, ox = 0, oy = 0, cols = 0, rows = 0, ink = '#b4573b';
     let v = new Float32Array(0), from = new Float32Array(0), wait = new Float32Array(0);
     let goal = 0, t0 = 0, raf = 0, over = false;
 
