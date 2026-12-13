@@ -243,7 +243,7 @@ main { position: relative; z-index: 2; }
 /* ===== buttons ===== */
 /* one button across the site: purple, mono capitals, stepped pixel corners; on hover it turns a deeper purple in
    cells (buttons.ts) */
-.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; border: 0; cursor: pointer; text-decoration: none; font-family: var(--mono); font-size: 14.3px; font-weight: 500; line-height: 1; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; padding: 12px 22px; background: var(--btn); color: #fff; clip-path: var(--px); }
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; border: 0; cursor: pointer; text-decoration: none; font-family: var(--mono); font-size: 14.3px; font-weight: 400; line-height: 1; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; padding: 12px 22px; background: var(--btn); color: #fff; clip-path: var(--px); }
 .btn:hover { background: var(--btn); color: #fff; }
 .btn .lbl { position: relative; z-index: 2; }
 .btn .pxfx { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; pointer-events: none; }
@@ -633,8 +633,8 @@ html .htag, html .mark { animation-name: riseIn; animation-duration: 1.4s; anima
 /* buttons keep their colour on hover; the cells inside do the work (buttons.ts) */
 /* on hover a button keeps its own colour underneath; buttons.ts paints the dark purple over it in pixels */
 .btn:hover { background: var(--btn); color: #fff; }
-.btn .lbl, .toplink .lbl { transition: color 0.3s ease 0.1s; }
-.btn.hov .lbl, .toplink.hov .lbl { color: #fff; }
+.btn .lbl, .toplink .lbl { transition: color 0.3s ease 0.1s, font-weight 0.45s var(--out); }
+.btn.hov .lbl, .toplink.hov .lbl { color: #fff; font-weight: 650; } /* the label is light at rest and fills out on hover; a mono face keeps its width */
 .pxfx canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .btn .pxfx, .toplink .pxfx { position: absolute; inset: 0; z-index: 1; display: block; overflow: hidden; pointer-events: none; }
 
