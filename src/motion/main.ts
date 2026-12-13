@@ -37,6 +37,14 @@ initProjects();
 const pg = document.querySelector<HTMLElement>('.pgrid');
 if (pg) {
   const snap = () => {
+    /* with a mouse the name slides out beside the sector and year: where both would not fit on one row, the sector fades while it is out */
+    pg.querySelectorAll<HTMLElement>('.slide').forEach((sl) => {
+      const t = sl.querySelector('.t'), m = sl.querySelector<HTMLElement>('.cmeta');
+      if (!t || !m) return;
+      sl.classList.remove('tight');
+      const rg = document.createRange(); rg.selectNodeContents(t);
+      sl.classList.toggle('tight', rg.getBoundingClientRect().width + m.offsetWidth + 24 > sl.clientWidth);
+    });
     pg.style.gridAutoRows = ''; pg.style.marginTop = '';
     const h = Math.max(...[...pg.children].map((s) => (s as HTMLElement).offsetHeight));
     pg.style.gridAutoRows = `${Math.ceil(h / CELL) * CELL}px`;

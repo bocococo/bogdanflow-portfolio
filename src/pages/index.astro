@@ -88,6 +88,7 @@ const ditherSvg = (() => {
                 <video src={`/media/${p.slug}/card.mp4`} poster={`/media/${p.slug}/card.webp`} autoplay loop muted playsinline preload="none" />
                 <span class="pxg" aria-hidden="true" />
                 {p.awards.length > 0 && <span class={`tag ctag t-${p.slug}`}>{p.awards.length} awards</span>}
+                <p class="cmeta mono"><span class="sec">{p.sector} · </span>{p.year}</p>
               </div>
               <p class="t">{p.name}</p>
             </a>

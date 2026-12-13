@@ -22,6 +22,8 @@ export type Project = {
   domain: string;
   url: string;
   year: string;
+  /* a word or two for the card, under the media beside the year: what kind of business the site is for */
+  sector: string;
   client: string;
   location?: string;
   design?: string;
@@ -46,6 +48,7 @@ export const projects: Project[] = [
     domain: 'modden.co',
     url: 'https://www.modden.co/',
     year: '2024',
+    sector: 'Design agency',
     client: 'Design and technology agency',
     location: 'Los Angeles, USA',
     design: 'Vitali Zahharov',
@@ -103,6 +106,7 @@ export const projects: Project[] = [
     domain: 'muko.agency',
     url: 'https://www.muko.agency/',
     year: '2024',
+    sector: 'Digital agency',
     client: 'Independent digital agency',
     design: 'Vitali Zahharov',
     card: 'An independent digital agency, live two weeks after the Figma handover. Two awards.',
@@ -156,6 +160,7 @@ export const projects: Project[] = [
     domain: 'dima-plotnikov.com',
     url: 'https://www.dima-plotnikov.com/',
     year: '2024',
+    sector: 'Portfolio',
     client: 'Product Design Lead, personal portfolio',
     design: 'Dima Plotnikov',
     card: 'The portfolio of a Product Design Lead with 13 years behind him. Four awards.',
@@ -212,6 +217,7 @@ export const projects: Project[] = [
     domain: 'helioproduction.fr',
     url: 'https://www.helioproduction.fr/',
     year: '2023',
+    sector: 'Solar energy',
     client: 'Solar panels, solar carports and heat pumps',
     location: 'South of France',
     card: 'A solar energy company in France, with a savings calculator that does the selling.',
@@ -263,6 +269,7 @@ export const projects: Project[] = [
     domain: 'agro-drony.sk',
     url: 'https://www.agro-drony.sk/',
     year: '2023',
+    sector: 'Agriculture',
     client: 'Agricultural drones and drone services',
     location: 'Slovakia',
     card: 'Agricultural drone services in Slovakia: crop monitoring, spraying and data, explained simply.',
@@ -313,6 +320,7 @@ export const projects: Project[] = [
     domain: 'oggo.ch',
     url: 'https://www.oggo.ch/',
     year: '2023',
+    sector: 'IT services',
     client: 'IT services for businesses on Mac',
     location: 'Geneva, Switzerland',
     card: 'A Geneva IT company for businesses that work on Mac, with services found in a few clicks.',

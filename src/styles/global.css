@@ -431,9 +431,15 @@ span.fci b { color: var(--muted); }
 .pgrid .slide .t { position: relative; z-index: 2; margin: 4px 0 0; width: fit-content; max-width: calc(100% - 32px); padding-bottom: 8px; font-size: var(--tf); line-height: 1.05; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   background: linear-gradient(var(--c4), var(--c4)) left bottom / 0% 2px no-repeat;
   transform: translate(16px, calc(-100% - 12px)); transition: transform 0.6s var(--out), background-size 0.25s ease; }
-/* without a mouse the name never slides out, so the card keeps no room for it and the rows sit three cells apart */
+/* under the media on the right: the sector and the year, small, their tops as far below the media as the name's
+   capitals on hover (0.15em of the name is its half-leading plus the room above its capitals, less about 1px the same for the mono) */
+.pgrid .csm .cmeta { position: absolute; right: 0; top: calc(100% + 3px + 0.15 * var(--tf)); margin: 0; line-height: 1; color: var(--muted); white-space: nowrap; }
+.pgrid .csm .cmeta .sec { transition: opacity 0.3s ease; }
+/* where the name and the line would not fit side by side, the sector fades out while the name is out (main.ts sets .tight) */
+@media (hover: hover) and (pointer: fine) { .pgrid .slide.tight:hover .cmeta .sec, .pgrid .slide.tight:focus-visible .cmeta .sec { opacity: 0; } }
+/* without a mouse the name never slides out, so the card keeps room only for the sector and year line */
 @media not all and (hover: hover) and (pointer: fine) {
-  .pgrid { row-gap: calc(3 * var(--pc)); }
+  .pgrid { row-gap: calc(6 * var(--pc)); }
   .pgrid .slide .t { margin-bottom: calc(-1.05 * var(--tf) - 12px); }
 }
 @media (hover: hover) and (pointer: fine) {
