@@ -427,13 +427,13 @@ span.fci b { color: var(--muted); }
 }
 .pgrid .csm .pxg { position: absolute; left: 0; right: 0; bottom: 0; height: var(--pxgh); z-index: 1; pointer-events: none; background: var(--paper);
   -webkit-mask: var(--pxg) repeat-x left bottom / var(--pxgw) var(--pxgh); mask: var(--pxg) repeat-x left bottom / var(--pxgw) var(--pxgh); transition: transform 0.6s var(--out), opacity 0.5s ease; }
-/* the name keeps 8px under it for a thin orange underline, drawn left to right once the name has slid out below the media */
+/* the name keeps 8px of room under it, so its place inside the media and the space between rows stay as they were */
 .pgrid .slide .t { position: relative; z-index: 2; margin: 4px 0 0; width: fit-content; max-width: calc(100% - 32px); padding-bottom: 8px; font-size: var(--tf); line-height: 1.05; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  background: linear-gradient(var(--c4), var(--c4)) left bottom / 0% 2px no-repeat;
-  transform: translate(16px, calc(-100% - 12px)); transition: transform 0.6s var(--out), background-size 0.25s ease; }
+  transform: translate(16px, calc(-100% - 12px)); transition: transform 0.6s var(--out); }
 /* under the media on the right: the sector and the year, small, their tops as far below the media as the name's
    capitals on hover (0.15em of the name is its half-leading plus the room above its capitals, less about 1px the same for the mono) */
-.pgrid .csm .cmeta { position: absolute; right: 0; top: calc(100% + 3px + 0.15 * var(--tf)); margin: 0; line-height: 1; color: var(--muted); white-space: nowrap; }
+/* a near-white held back to 60% at rest; on hover it comes up to full, light but not pure white */
+.pgrid .csm .cmeta { position: absolute; right: 0; top: calc(100% + 3px + 0.15 * var(--tf)); margin: 0; line-height: 1; color: #e4def5; opacity: 0.6; white-space: nowrap; transition: opacity 0.4s ease; }
 .pgrid .csm .cmeta .sec { transition: opacity 0.3s ease; }
 /* where the name and the line would not fit side by side, the sector fades out while the name is out (main.ts sets .tight) */
 @media (hover: hover) and (pointer: fine) { .pgrid .slide.tight:hover .cmeta .sec, .pgrid .slide.tight:focus-visible .cmeta .sec { opacity: 0; } }
@@ -444,10 +444,11 @@ span.fci b { color: var(--muted); }
 }
 @media (hover: hover) and (pointer: fine) {
   .pgrid .slide:hover, .pgrid .slide:focus-visible { z-index: 3; }
-  .pgrid .slide:hover .t, .pgrid .slide:focus-visible .t { transform: none; background-size: 100% 2px; transition: transform 0.6s var(--out), background-size 0.6s var(--out) 0.32s; }
+  .pgrid .slide:hover .t, .pgrid .slide:focus-visible .t { transform: none; }
+  .pgrid .slide:hover .cmeta, .pgrid .slide:focus-visible .cmeta { opacity: 1; }
   .pgrid .slide:hover .pxg, .pgrid .slide:focus-visible .pxg { transform: translateY(35%); opacity: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .pgrid .slide .t, .pgrid .csm .pxg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pgrid .slide .t, .pgrid .csm .pxg, .pgrid .csm .cmeta { transition: none; } }
 
 /* ===== home hero: the painting, then the title with a short paragraph under it, both on the same left edge ===== */
 .hhead.hmin { --hfs: calc((100vw - 2 * var(--gutter)) / 8.47); /* 75% of the size that would fill the width */
