@@ -37,13 +37,15 @@ initProjects();
 const pg = document.querySelector<HTMLElement>('.pgrid');
 if (pg) {
   const snap = () => {
-    /* with a mouse the name slides out beside the sector and year: where both would not fit on one row, the sector fades while it is out */
+    /* the name and the sector and year line share a row, inside the media (16px in from each side) and under it on hover:
+       where both would not fit, the sector fades and the year stands alone (.tight0 inside, .tight under) */
     pg.querySelectorAll<HTMLElement>('.slide').forEach((sl) => {
       const t = sl.querySelector('.t'), m = sl.querySelector<HTMLElement>('.cmeta');
       if (!t || !m) return;
-      sl.classList.remove('tight');
       const rg = document.createRange(); rg.selectNodeContents(t);
-      sl.classList.toggle('tight', rg.getBoundingClientRect().width + m.offsetWidth + 24 > sl.clientWidth);
+      const need = rg.getBoundingClientRect().width + m.offsetWidth + 24;
+      sl.classList.toggle('tight', need > sl.clientWidth);
+      sl.classList.toggle('tight0', need + 32 > sl.clientWidth);
     });
     pg.style.gridAutoRows = ''; pg.style.marginTop = '';
     const h = Math.max(...[...pg.children].map((s) => (s as HTMLElement).offsetHeight));
