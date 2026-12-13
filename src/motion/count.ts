@@ -1,128 +1,121 @@
-/* The numbers under the work, drawn in the page's pixels: each figure is the display face laid onto the 7px grid in
-   near-white, cell by cell. When the row comes into view every digit rolls up from below like an odometer to its
-   value, the lower places turning more laps, a cell at a time, all of them settling together; the figures follow
-   one another from left to right. The text stays in the page for reading aids and is only made transparent. */
-import { fit, reduced } from './util';
-import { CELL } from './grid';
-import { pagePos } from './snap';
+/* The numbers under the work count up like a mechanical counter when they come into view. Each place of the figure is
+   a wheel in the figure's own type that rolls up from below. The count runs from nothing to the value quickly at first
+   and slows as it nears it, the more so the bigger the number, so 200 races through its lower places and lands one
+   step at a time. A place turns only while the one to its right rolls over from 9 to 0, as a real counter carries; the
+   leading places roll in from blank and the suffix rises in as the count lands. The figure's text stays in the page
+   (transparent while the wheels turn) and is shown again once they stop, so the settled figure is the text itself. */
+import { reduced } from './util';
 
-const INK = '#f2eeff', K = 4, GAP = 2, GAPX = 2, DUR = 2.2, STAG = 0.18;
+const STAG = 0.16; /* seconds between figures that arrive together, left to right */
+const FADE = 0.14; /* the soft band above and below each wheel, in em; the settled digit sits clear of it */
 
-/* each character of the face as cells, cropped to its ink; a little heavier than the type so every stroke is at
-   least two cells wide. The digits' flat cap height is stretched by a few percent to whole cells, so flat tops and
-   the baseline fall on cell edges and the round digits' overshoot is cut off: every figure starts and ends on the
-   same rows */
-type Glyph = { w: number; bm: Uint8Array };
-type Face = { H: number; dw: number; g: Record<string, Glyph>; top: number };
-function raster(cs: CSSStyleDeclaration): Face {
-  const C = CELL, font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-  const fs = parseFloat(cs.fontSize), lh = parseFloat(cs.lineHeight) || fs, sw = Math.max(fs * 0.022, 16 - fs * 0.09); /* stems of about 16px or more */
-  const m = document.createElement('canvas').getContext('2d')!;
-  m.font = font;
-  const all = m.measureText('0123456789'), a = m.measureText('7').actualBoundingBoxAscent; /* the 7's flat top is the cap height */
-  const H = Math.max(5, Math.round(a / C)), sy = (H * C) / a;
-  const g: Record<string, Glyph> = {};
-  for (const ch of '0123456789') {
-    const cw = Math.ceil(m.measureText(ch).width / C) + 6, cv = document.createElement('canvas');
-    cv.width = cw * K; cv.height = H * K;
-    const x = cv.getContext('2d', { willReadFrequently: true })!;
-    x.scale(K / C, (K / C) * sy); x.font = font; x.fillStyle = x.strokeStyle = '#fff'; x.lineWidth = sw; x.lineJoin = 'round';
-    x.fillText(ch, 3 * C, a); x.strokeText(ch, 3 * C, a);
-    const px = x.getImageData(0, 0, cw * K, H * K).data, full = new Uint8Array(cw * H);
-    let c0 = cw, c1 = -1;
-    for (let r = 0; r < H; r++) for (let c = 0; c < cw; c++) {
-      let s = 0;
-      for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) s += px[((r * K + j) * cw * K + c * K + i) * 4 + 3];
-      if (s > K * K * 255 * 0.5) { full[r * cw + c] = 1; c0 = Math.min(c0, c); c1 = Math.max(c1, c); }
-    }
-    const w = Math.max(1, c1 - c0 + 1), bm = new Uint8Array(w * H);
-    for (let r = 0; r < H; r++) for (let c = 0; c < w; c++) bm[r * w + c] = full[r * cw + c0 + c];
-    g[ch] = { w, bm };
-  }
-  /* the plus drawn as a clean cross of two-cell bars, centred on the digits, rather than traced from the face */
-  {
-    let w = Math.max(6, Math.round(H * 0.45)); if (w % 2) w++;
-    const bm = new Uint8Array(w * H), y0 = Math.round(H / 2) - 1, x0 = w / 2 - 1, top = y0 - (w / 2 - 1);
-    for (let r = 0; r < H; r++) for (let c = 0; c < w; c++) {
-      if ((r === y0 || r === y0 + 1) || ((c === x0 || c === x0 + 1) && r >= top && r < top + w)) bm[r * w + c] = 1;
-    }
-    g['+'] = { w, bm };
-  }
-  /* where the figures' tops fall in the line box, so their baseline sits on the text's */
-  const fa = all.fontBoundingBoxAscent, fd = all.fontBoundingBoxDescent;
-  return { H, dw: Math.max(...[...'0123456789'].map((ch) => g[ch].w)), g, top: (lh - fa - fd) / 2 + fa - H * C };
+type Wheel = { win: HTMLElement; g: [HTMLElement, HTMLElement]; s: [string, string]; j: number; fin: string };
+type Fig = {
+  el: HTMLElement; k: number; v: string; suf: string; V: number; pw: number; D: number; t0: number; done: boolean;
+  odo: HTMLElement | null; wh: Wheel[]; S: number; wd: Record<string, number>;
+};
+
+/* where wheel j stands when the count is at n: the units follow the count, every place to the left moves only during
+   the last step before it carries */
+function pos(n: number, j: number) {
+  if (j === 0) return n;
+  const q = 10 ** j, I = Math.floor(n / q), r = n - I * q;
+  return I + Math.min(1, Math.max(0, r - (q - 1)));
 }
 
 export function initCount() {
-  const els = [...document.querySelectorAll<HTMLElement>('.nums .pxn')];
-  if (!els.length) return;
-  const still = reduced();
+  const els = [...document.querySelectorAll<HTMLElement>('.nums .cnt')];
+  if (!els.length || reduced()) return;
+  const meas = document.createElement('canvas').getContext('2d')!;
   let raf = 0;
 
-  const figs = els.map((el, k) => {
-    const v = el.dataset.v || '', suf = el.dataset.suf || '';
-    /* the symbols each place rolls through: blank, then digits. The leftmost place and the suffix rise straight in
-       from blank, so they keep their own width and the figure starts flush with the text under it; every place to the
-       right turns one more lap than the one before and sits in a slot as wide as the widest digit */
-    const slots = [...v].map((ch, j) => ({ ch, F: j ? 1 + +ch + 10 * j : 1, roll: j > 0 })).concat(suf ? [{ ch: suf, F: 1, roll: false }] : []);
-    const cv = document.createElement('canvas');
-    cv.setAttribute('aria-hidden', 'true');
-    el.appendChild(cv);
-    const f = { el, cv, k, slots, t0: -1, face: null as Face | null, st: null as ReturnType<typeof fit> | null, ox: 0, oy: 0, R0: 0, c0: 0 };
-    f.st = fit(cv, () => { if (f.st) { lay(f); draw(f, performance.now() / 1000); } });
-    return f;
+  const figs: Fig[] = els.map((el, k) => {
+    const v = el.dataset.v || '', suf = el.dataset.suf || '', V = +v, L = Math.log10(Math.max(V, 1));
+    /* a steeper ease and a longer run for a bigger number: fast out of the gate, a slow last step */
+    return { el, k, v, suf, V, pw: 2.5 + L, D: 1.8 + 0.4 * L, t0: -1, done: false, odo: null, wh: [], S: 0, wd: {} };
   });
-  type Fig = (typeof figs)[number];
 
-  function lay(f: Fig) {
-    const C = CELL, p = pagePos(f.cv);
-    f.face = raster(getComputedStyle(f.el));
-    f.ox = (C - (((p.x % C) + C) % C)) % C; f.oy = (C - (((p.y % C) + C) % C)) % C;
-    /* the canvas reaches a cell past the figure on every side */
-    f.R0 = Math.round((C + f.face.top - f.oy) / C); f.c0 = Math.round((C - f.ox) / C);
+  /* lays the wheels over the text: each sits on its character's place, its window a little taller than the digits */
+  function build(f: Fig) {
+    f.odo?.remove();
+    const el = f.el, cs = getComputedStyle(el), fs = parseFloat(cs.fontSize);
+    meas.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    let asc = 0, dsc = 0;
+    for (const ch of '0123456789' + f.suf) {
+      const m = meas.measureText(ch);
+      f.wd[ch] = m.width; asc = Math.max(asc, m.actualBoundingBoxAscent); dsc = Math.max(dsc, m.actualBoundingBoxDescent);
+    }
+    const er = el.getBoundingClientRect(), probe = document.createElement('span');
+    probe.style.cssText = 'display:inline-block;width:0;height:0';
+    el.appendChild(probe);
+    const base = probe.getBoundingClientRect().top - er.top; /* the baseline, from the top of the line */
+    probe.remove();
+    /* whole pixels, so a wheel's digit lands exactly where the text's does */
+    const pad = Math.round(FADE * fs + 2), top = Math.round(base - asc) - pad, wx = Math.round(0.2 * fs);
+    f.S = Math.ceil(base + dsc - top) + pad;
+    const node = el.firstChild as Text, rg = document.createRange(), text = f.v + f.suf;
+    const odo = document.createElement('span');
+    odo.className = 'odo'; odo.setAttribute('aria-hidden', 'true');
+    f.wh = [...text].map((fin, i) => {
+      rg.setStart(node, i); rg.setEnd(node, i + 1);
+      const left = rg.getBoundingClientRect().left - er.left, win = document.createElement('span');
+      win.className = 'wh';
+      win.style.cssText = `left:${left - wx}px;top:${top}px;width:${f.wd[fin] + 2 * wx}px;height:${f.S}px`;
+      const g = [0, 1].map(() => {
+        const s = document.createElement('span');
+        s.style.cssText = `left:${wx}px;top:${-top}px`;
+        win.appendChild(s);
+        return s;
+      }) as [HTMLElement, HTMLElement];
+      odo.appendChild(win);
+      return { win, g, s: ['', ''] as [string, string], j: i < f.v.length ? f.v.length - 1 - i : -1, fin };
+    });
+    el.appendChild(odo);
+    f.odo = odo;
   }
 
   function draw(f: Fig, now: number) {
-    const st = f.st!, ctx = st.ctx, F = f.face, C = CELL;
-    if (!F || !st.w) return;
-    ctx.clearRect(0, 0, st.w, st.h); ctx.fillStyle = INK;
-    const u = still ? 1 : f.t0 < 0 ? 0 : Math.min(1, Math.max(0, (now - f.t0) / DUR)), e = 1 - (1 - u) ** 4, P = F.H + GAP;
-    let col = f.c0;
-    for (const s of f.slots) {
-      const W = s.roll ? F.dw : F.g[s.ch].w;
-      const off = Math.round(s.F * e * P), i = Math.floor(off / P), o = off - i * P;
-      for (let r = 0; r < F.H; r++) {
-        let k = i, rr = r + o;
-        if (rr >= P) { k++; rr -= P; }
-        if (rr >= F.H || k === 0) continue; /* the gap between two symbols, or the blank before the first */
-        const gl = F.g[s.roll ? String((k - 1) % 10) : s.ch];
-        if (!gl) continue;
-        const x0 = col + ((W - gl.w) >> 1);
-        for (let c = 0; c < gl.w; c++) if (gl.bm[rr * gl.w + c]) ctx.fillRect(f.ox + (x0 + c) * C, f.oy + (f.R0 + r) * C, C - 1, C - 1);
+    if (f.done || !f.odo) return;
+    const u = f.t0 < 0 ? 0 : Math.min(1, Math.max(0, (now - f.t0) / f.D));
+    if (u >= 1) { f.done = true; f.odo.remove(); f.odo = null; f.el.classList.remove('on'); return; }
+    const n = f.V * (1 - (1 - u) ** f.pw);
+    for (const w of f.wh) {
+      let p: number;
+      if (w.j < 0) { const q = Math.min(1, Math.max(0, (u - 0.5) / 0.5)); p = 1 - (1 - q) ** 3; }
+      else p = pos(n, w.j);
+      const k = Math.floor(p), fr = p - k;
+      for (let i = 0; i < 2; i++) {
+        const kk = k + i;
+        const sym = w.j < 0 ? (kk >= 1 ? w.fin : '') : w.j > 0 && kk === 0 ? '' : String(kk % 10);
+        if (w.s[i] !== sym) { w.s[i] = sym; w.g[i].textContent = sym; }
+        const dx = sym ? (f.wd[w.fin] - (f.wd[sym] ?? f.wd[w.fin])) / 2 : 0;
+        const dy = (i - fr) * f.S;
+        w.g[i].style.transform = Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01 ? '' : `translate(${dx}px,${dy}px)`;
       }
-      col += W + GAPX;
     }
   }
 
   const loop = () => {
     const now = performance.now() / 1000;
     figs.forEach((f) => draw(f, now));
-    raf = figs.some((f) => f.t0 >= 0 && now < f.t0 + DUR + 0.1) ? requestAnimationFrame(loop) : 0;
+    raf = figs.some((f) => f.t0 >= 0 && !f.done) ? requestAnimationFrame(loop) : 0;
   };
 
   document.fonts.ready.then(() => {
-    figs.forEach((f) => { lay(f); f.el.classList.add('on'); draw(f, performance.now() / 1000); });
-    if (still) return;
+    figs.forEach((f) => { build(f); f.el.classList.add('on'); draw(f, 0); });
     /* each figure starts as it comes into view; figures that arrive together (a row on a wide screen) follow one
        another from left to right */
     const io = new IntersectionObserver((es) => {
       const now = performance.now() / 1000;
       es.filter((e) => e.isIntersecting).map((e) => figs.find((f) => f.el === e.target)!).sort((p, q) => p.k - q.k)
-        .forEach((f, n) => { f.t0 = now + n * STAG; io.unobserve(f.el); });
+        .forEach((f, i) => { f.t0 = now + i * STAG; io.unobserve(f.el); });
       if (!raf) raf = requestAnimationFrame(loop);
     }, { threshold: 0.6 });
     figs.forEach((f) => io.observe(f.el));
   });
-  /* a resize redraws the figures where they are now, mid-roll or settled */
-  addEventListener('resize', () => requestAnimationFrame(() => figs.forEach((f) => { lay(f); draw(f, performance.now() / 1000); })));
+  /* a resize lays the wheels again where the text now is, mid-roll or waiting */
+  addEventListener('resize', () => requestAnimationFrame(() => figs.forEach((f) => {
+    if (f.done) return;
+    build(f); draw(f, performance.now() / 1000);
+  })));
 }
