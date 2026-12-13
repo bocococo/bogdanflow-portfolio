@@ -1,13 +1,7 @@
 /* Pixel pictures set in the text (the services' icons) are moved by under a cell so that their cells land on the
    page's grid, the way the paintings and the two marks do. Measured to the fraction of a pixel, less
-   whatever a reveal or a hover has moved them by for the moment.
-   The hero's button is fitted to the grid as well: four pixels short of whole cells and set two pixels past a grid
-   line, so the cells of its hover colour (buttons.ts) are cut to the same five pixels at all four edges. Its
-   height stays as designed: 38px is six cells less four. Sideways the whole hero text moves with it, by under half
-   a cell, so the button keeps its edge in line with the text above. */
+   whatever a reveal or a hover has moved them by for the moment. */
 import { CELL } from './grid';
-
-const TRIM = 4, INSET = 2; /* px the button falls short of whole cells, and how far past a grid line it starts */
 
 /* where an element is laid out on the page, to the fraction of a pixel, less any slide it or its parents are in the
    middle of (a reveal, an entrance, a hover) */
@@ -23,27 +17,14 @@ function pagePos(el: HTMLElement) {
 
 export function initSnap() {
   const els = [...document.querySelectorAll<HTMLElement>('.pxw')];
-  const hb = document.querySelector<HTMLElement>('.hbtn'), row = hb?.closest<HTMLElement>('.hcta') ?? null;
-  const block = hb?.closest<HTMLElement>('.hhead') ?? row;
-  if (!els.length && !row) return;
+  if (!els.length) return;
   const snap = (v: number) => Math.round(v / CELL) * CELL - v;
-  /* the shortest move that puts v INSET past a grid line */
-  const toGrid = (v: number) => { const d = (((v - INSET) % CELL) + CELL) % CELL; return d > CELL / 2 ? CELL - d : -d; };
   const place = () => {
     els.forEach((el) => {
       el.style.transform = '';
       const p = pagePos(el);
       el.style.transform = `translate(${snap(p.x).toFixed(2)}px, ${snap(p.y).toFixed(2)}px)`;
     });
-    if (hb && row && block) {
-      block.style.translate = ''; row.style.translate = ''; hb.style.width = ''; hb.style.height = '';
-      const p = pagePos(hb);
-      /* the width grows to fit the label, the height keeps to the nearest fit */
-      hb.style.width = `${Math.ceil((p.w + TRIM) / CELL) * CELL - TRIM}px`;
-      hb.style.height = `${Math.round((p.h + TRIM) / CELL) * CELL - TRIM}px`;
-      block.style.translate = `${toGrid(p.x).toFixed(2)}px 0px`;
-      row.style.translate = `0px ${toGrid(p.y).toFixed(2)}px`;
-    }
   };
   let queued = 0;
   const soon = () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; place(); }); };

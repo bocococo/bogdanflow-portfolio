@@ -18,6 +18,7 @@
 
   /* light surfaces on the dark page */
   --inv-bg: #f2eeff; --inv-fg: #07040f; /* buttons, slider arrows, hovered rows */
+  --btn: #7656fa; /* every button: the site purple, a touch deeper so white text passes AA */
   --hov: #5236cc; /* every button on hover: a deeper purple, painted in by buttons.ts */
   --card-bg: #150d33; --card-fg: #f2eeff; /* quote cards */
 
@@ -122,8 +123,6 @@ main { position: relative; z-index: 2; }
 .ed p { font-size: clamp(15px, 1.15vw, 18px); line-height: 1.62; margin: 0 0 1.05em; color: var(--body); max-width: 68ch; }
 .ed p:last-child { margin-bottom: 0; }
 .ed strong { font-weight: 500; color: var(--ink); }
-.ed .lnk { color: var(--ink); text-decoration: none; background: repeating-linear-gradient(90deg, var(--ink) 0 4px, transparent 4px 7px) left bottom / 100% 2px no-repeat; padding-bottom: 3px; transition: background-size 0.45s var(--out); }
-.ed .lnk:hover { background-size: 0% 2px; background-position: right bottom; }
 
 /* rows: awards, toolbox, project facts */
 .pts { list-style: none; margin: calc(var(--cell) * 2) 0 0; padding: 0; }
@@ -242,8 +241,10 @@ main { position: relative; z-index: 2; }
 @media (max-width: 720px) { .tq { width: calc(45 * var(--pc)); min-height: calc(46 * var(--pc)); padding: calc(3 * var(--pc)); } .tq img { width: calc(12 * var(--pc)); height: calc(12 * var(--pc)); } }
 
 /* ===== buttons ===== */
-.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; border: 0; cursor: pointer; text-decoration: none; font-family: inherit; font-size: clamp(15px, 1.2vw, 18px); font-weight: 500; letter-spacing: -0.01em; padding: 16px 36px; background: var(--inv-bg); color: var(--inv-fg); transition: background 0.2s; clip-path: var(--px); }
-.btn:hover { background: var(--c2); color: #fff; }
+/* one button across the site: purple, mono capitals, stepped pixel corners; on hover it turns a deeper purple in
+   cells (buttons.ts) */
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; border: 0; cursor: pointer; text-decoration: none; font-family: var(--mono); font-size: 14.3px; font-weight: 500; line-height: 1; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; padding: 12px 22px; background: var(--btn); color: #fff; clip-path: var(--px); }
+.btn:hover { background: var(--btn); color: #fff; }
 .btn .lbl { position: relative; z-index: 2; }
 .btn .pxfx { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; pointer-events: none; }
 .ed .btn { margin-top: calc(var(--cell) * 1.5); }
@@ -334,10 +335,9 @@ span.fci b { color: var(--muted); }
 .fbar nav { display: flex; gap: 20px; flex-wrap: wrap; }
 
 /* fixed contact tab, slides in after the hero */
-.toplink { position: fixed; top: 0; right: 0; z-index: 60; display: inline-flex; align-items: center; gap: 8px; height: calc(var(--cell) * 3); padding: 0 18px; color: var(--ink); text-decoration: none; background: var(--paper); border: 1px solid var(--grid); border-top: 0; border-right: 0; transform: translateY(-100%); pointer-events: none; transition: transform 0.4s var(--out), border-color 0.2s ease; }
+/* the contact button that stays in the top right corner once the hero has scrolled away: the same button */
+.toplink { position: fixed; top: var(--cell); right: var(--gutter); z-index: 60; transform: translateY(calc(-100% - var(--cell) - 4px)); pointer-events: none; transition: transform 0.4s var(--out); }
 .toplink.show { transform: none; pointer-events: auto; }
-.toplink:hover { border-color: var(--ink); }
-.toplink svg { width: 14px; height: 14px; }
 
 /* ===== 404 ===== */
 .nf { position: relative; z-index: 2; min-height: 100vh; display: grid; place-items: center; text-align: center; padding: var(--gutter); }
@@ -449,8 +449,7 @@ span.fci b { color: var(--muted); }
 .hmin .hl { font-size: var(--hfs); line-height: 0.95; letter-spacing: -0.045em; white-space: nowrap; margin-left: -0.04em; }
 .hmin .hsub { margin-top: max(8px, calc(var(--hfs) * 0.04)); /* close under the title */ max-width: 57ch; font-size: clamp(15px, 1.15vw, 18px); font-weight: 300; line-height: 1.55; color: var(--body); animation: stepIn 0.9s steps(6) 0.4s both; }
 @media (max-width: 720px) { .hart.hart-home { height: auto; } .hhead.hmin { padding-top: calc(var(--cell) * 1.5); } /* the painting runs to the bottom of its box on phones */ }
-.hmin .hbtn { margin-top: calc(var(--cell) * 1.5); padding: 12px 22px; clip-path: var(--px); font-family: var(--mono); font-size: 14.3px; font-weight: 500; line-height: 1; letter-spacing: 0.12em; text-transform: uppercase; background: #7656fa; color: #fff; animation: stepIn 0.9s steps(6) 0.55s both; } /* the site purple, a touch deeper so white text passes AA */
-.hmin .hbtn:hover { background: var(--c2); }
+.hmin .hbtn { margin-top: calc(var(--cell) * 1.5); animation: stepIn 0.9s steps(6) 0.55s both; }
 @media (min-width: 900px) {
   /* the paragraph tucks up beside the descender of the title's "p", so it stays narrower than the space left of it */
   .hmin .hsub { margin-top: calc(var(--hfs) * -0.1); max-width: min(57ch, calc(var(--hfs) * 4.2)); }
@@ -633,16 +632,11 @@ html .htag, html .mark { animation-name: riseIn; animation-duration: 1.4s; anima
 
 /* buttons keep their colour on hover; the cells inside do the work (buttons.ts) */
 /* on hover a button keeps its own colour underneath; buttons.ts paints the dark purple over it in pixels */
-.btn:hover { background: var(--inv-bg); color: var(--inv-fg); }
-.hmin .hbtn:hover { background: #7656fa; color: #fff; }
-.hmin .hbtn { --hov-in: #4429b2; --hov-out: #5e42d8; } /* on hover a gradient of cells: darker inside, lighter round the edge */
+.btn:hover { background: var(--btn); color: #fff; }
 .btn .lbl, .toplink .lbl { transition: color 0.3s ease 0.1s; }
 .btn.hov .lbl, .toplink.hov .lbl { color: #fff; }
 .pxfx canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .btn .pxfx, .toplink .pxfx { position: absolute; inset: 0; z-index: 1; display: block; overflow: hidden; pointer-events: none; }
-.toplink { overflow: hidden; }
-.toplink:hover { border-color: var(--grid); }
-.toplink .lbl { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 8px; }
 
 /* captions: the work in the serif, then the artist and year, small and quiet; under a large picture on the right */
 .plate { font-family: var(--sans); font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--muted); }
@@ -656,7 +650,8 @@ html .htag, html .mark { animation-name: riseIn; animation-duration: 1.4s; anima
    and white, so the panel is the only thing in colour ===== */
 html { scrollbar-gutter: stable; } /* locking the page while a panel is open leaves the layout where it is */
 html.pm-open { overflow: hidden; }
-main, footer, #field, .toplink { transition: filter 0.8s ease; }
+main, footer, #field { transition: filter 0.8s ease; }
+.toplink { transition: transform 0.4s var(--out), filter 0.8s ease, opacity 0.3s ease; }
 html.pm-open main, html.pm-open footer, html.pm-open #field, html.pm-open .toplink { filter: grayscale(1) brightness(0.6); }
 /* the strip beside the scrollbar takes the same grey, and the contact tab steps aside for the panel's cross */
 html { transition: background-color 0.8s ease; }
@@ -806,7 +801,6 @@ dialog.pm:focus { outline: none; }
 .duo .bot { margin: 0; } /* the sizes come from duo.ts, a cell of the mark to a cell of the page */
 .duo .plus { flex: none; display: block; overflow: visible; color: var(--muted); }
 .ed .eb { margin-top: calc(var(--cell) * 3); }
-.toplink { transition: transform 0.4s var(--out), border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease; }
 @media (max-width: 900px) { .ehb { grid-template-columns: minmax(0, 1fr); align-items: start; row-gap: calc(var(--cell) * 3); } }
 
 /* the hero fits a laptop screen: the title, the two lines under it and the button all in view, the painting taking

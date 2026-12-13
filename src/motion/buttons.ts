@@ -2,18 +2,13 @@
    lined up with the grid behind the page, turn dark purple in a soft wave that spreads from where the pointer came
    in; each cell grows from a dot to a full square as it fades in, so the colour settles into one even fill. Leaving
    runs the wave back out from where the pointer left. The label turns white part way through. The button's own
-   colour stays underneath; the purple is drawn on a canvas between it and the label.
-   A button that sets --hov-in and --hov-out (the hero's) settles into a gradient of cells instead of one colour:
-   darker in the middle, lighter toward its edges, each cell one shade. */
+   colour stays underneath; the purple is drawn on a canvas between it and the label. */
 import { hash2, reduced } from './util';
 import { CELL } from './grid';
 
 const SPREAD = 260; /* ms from the first cell to the farthest one */
 const JITTER = 70; /* ms of unevenness in the wave, so it reads as pixels rather than a circle */
 const DUR = 260; /* ms one cell takes */
-
-/* '#rrggbb' as [r, g, b], or null */
-const hex = (v: string) => { const m = /^#([0-9a-f]{6})$/i.exec(v.trim()); return m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : null; };
 
 export function initButtons() {
   const C = CELL, still = reduced();
@@ -26,7 +21,7 @@ export function initButtons() {
     const ctx = cv.getContext('2d');
     if (!ctx) return;
 
-    let W = 0, H = 0, ox = 0, oy = 0, cols = 0, rows = 0, ink = '#3b21a3', shade: string[] = [];
+    let W = 0, H = 0, ox = 0, oy = 0, cols = 0, rows = 0, ink = '#5236cc';
     let v = new Float32Array(0), from = new Float32Array(0), wait = new Float32Array(0);
     let goal = 0, t0 = 0, raf = 0, over = false;
 
@@ -39,32 +34,13 @@ export function initButtons() {
       cols = Math.ceil((W - ox) / C); rows = Math.ceil((H - oy) / C);
       const n = cols * rows;
       v = new Float32Array(n); from = new Float32Array(n); wait = new Float32Array(n);
-      const cs = getComputedStyle(b);
-      ink = cs.getPropertyValue('--hov').trim() || ink;
-      const inn = hex(cs.getPropertyValue('--hov-in')), out = hex(cs.getPropertyValue('--hov-out'));
-      shade = inn && out ? cellShades(inn, out) : [];
-    };
-    /* the gradient: an oval, darkest at the middle of the button and lighter out to its edges, in five shades.
-       Where one shade gives way to the next the two alternate cell by cell (an ordered dither), so the steps break
-       up into pixels instead of drawing lines */
-    const BAYER = [0, 0.5, 0.75, 0.25];
-    const cellShades = (inn: number[], out: number[]) => {
-      const list: string[] = [];
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        const x0 = Math.max(0, ox + c * C), x1 = Math.min(W, ox + (c + 1) * C), y0 = Math.max(0, oy + r * C), y1 = Math.min(H, oy + (r + 1) * C);
-        const u = Math.abs((x0 + x1) / 2 - W / 2) / (W / 2), w = Math.abs((y0 + y1) / 2 - H / 2) / (H / 2);
-        const d = Math.min(1, Math.hypot(u, w) / 1.1), t = 1 - d * d * (3 - 2 * d);
-        const q = Math.min(4, Math.floor(t * 4 + BAYER[(c & 1) + (r & 1) * 2])) / 4;
-        list.push(`rgb(${out.map((o, j) => Math.round(o + (inn[j] - o) * q)).join(',')})`);
-      }
-      return list;
+      ink = getComputedStyle(b).getPropertyValue('--hov').trim() || ink;
     };
 
     const draw = (t: number) => {
       raf = 0;
       let busy = false;
       ctx.clearRect(0, 0, W, H); ctx.fillStyle = ink;
-      const grad = shade.length === rows * cols;
       for (let r = 0, i = 0; r < rows; r++) for (let c = 0; c < cols; c++, i++) {
         const k = still ? 1 : Math.max(0, Math.min(1, (t - t0 - wait[i]) / DUR));
         if (k < 1) busy = true;
@@ -74,12 +50,11 @@ export function initButtons() {
            so no seam shows between them */
         const s = v[i] > 0.995 ? C + 1 : Math.max(1, Math.round(C * (0.25 + 0.75 * v[i]))), d = Math.floor((C - Math.min(C, s)) / 2);
         ctx.globalAlpha = Math.min(1, v[i] * 1.4);
-        if (grad) ctx.fillStyle = shade[i];
         ctx.fillRect(ox + c * C + d, oy + r * C + d, s, s);
       }
       ctx.globalAlpha = 1;
       if (busy) raf = requestAnimationFrame(draw);
-      else if (goal === 1 && !grad) ctx.fillRect(0, 0, W, H); /* settled: one even fill (a gradient keeps its cells) */
+      else if (goal === 1) ctx.fillRect(0, 0, W, H); /* settled: one even fill */
     };
 
     /* start a wave toward `to` from (x, y) in the button's own coordinates */

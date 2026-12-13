@@ -5,7 +5,7 @@
    - a design-tool selection frame (with live dimensions) around the headline you are near
    - a click sets off a little firework going up: a fan of cells thrown upward that slow down and fade, one colour family a click
    - a single-colour star for a cursor in the awards that glides after it; its colour changes on its own, sweeping across it pixel by pixel
-   - the hero's button: on hover the trail rests and fades, so the button's own colour change has the stage
+   - on a button the trail rests and fades, so the button's own colour change has the stage
    - secrets: small pixel notes about painting, the web and code, hidden in the grid near the corners of the sections,
      that show only around the cursor, and little things that peek in when the cursor rests in a corner of the screen */
 import { stamp, textCols, GLYPH_H } from './font';
@@ -80,8 +80,7 @@ export function initField() {
   const heroIn = entrance(artEl, 2.6, 0.15); /* the night sky runs in from the left */
 
 
-  /* the hero's button: while the pointer is on it the trail rests */
-  const hb = document.querySelector<HTMLElement>('.hbtn');
+  /* while the pointer is on a button the trail rests */
   let onHb = false;
 
   /* the width the canvas is laid out at: the window less any scrollbar. Drawn to that, its cells stay exactly 7px
@@ -177,10 +176,10 @@ export function initField() {
   }
 
 
-  if (hb && !touch) {
-    hb.addEventListener('mouseenter', () => { onHb = true; });
-    hb.addEventListener('mouseleave', () => { onHb = false; });
-  }
+  if (!touch) document.querySelectorAll('.btn').forEach((b) => {
+    b.addEventListener('mouseenter', () => { onHb = true; });
+    b.addEventListener('mouseleave', () => { onHb = false; });
+  });
 
   /* ---------- input ---------- */
   const zoneOf = (el: Element | null) => (el?.closest?.('[data-zone]') as HTMLElement | null)?.dataset.zone || '';
@@ -239,7 +238,7 @@ export function initField() {
     } else if (hov && mx >= 0) {
       const fr = onHb ? null : nearFrame(mx, my, 90);
       if (fr) stampFrame(fr);
-      if (onHb) { pmx = mx; pmy = my; } /* on the hero's button the trail rests and fades */
+      if (onHb) { pmx = mx; pmy = my; } /* on a button the trail rests and fades */
       else if (zone === 'star') { pmx = mx; pmy = my; } /* the star is the cursor here (drawn in draw) */
       else if (overBeach() || overWave() || overBoard()) { pmx = mx; pmy = my; } /* no trail on the paintings (they part instead) or on the drawing board */
       else if (scrolling()) { pmx = mx; pmy = my; } /* while the page moves the trail rests, and scrolls away with it */
