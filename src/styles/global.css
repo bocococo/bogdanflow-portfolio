@@ -821,3 +821,15 @@ dialog.pm:focus { outline: none; }
 @keyframes pxcol { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 900px) { .svc h3 { gap: calc(var(--pc) * 2); } }
 @media (prefers-reduced-motion: reduce) { .svc li:hover .pxi rect { animation: none; } }
+
+/* colour trial in the hero: five versions of the button side by side, each with its own colour and hover colour;
+   once one is picked it becomes --btn and --hov for every button and this goes */
+.hcta.hvars { align-items: flex-start; gap: 18px 21px; }
+.hv { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 9px; }
+.hv > .mono { font-size: 10px; letter-spacing: 0.14em; color: var(--muted); }
+.hvars .hmore { line-height: 38px; }
+.btn.v-p1 { --btn: #7656fa; --hov: #5236cc; }
+.btn.v-p2 { --btn: #8b3dff; --hov: #6a26d9; }
+.btn.v-o1 { --btn: #d97757; --hov: #b4573b; }
+.btn.v-o2 { --btn: #e05a1a; --hov: #b5440e; }
+.btn.v-b1 { --btn: #146ef5; --hov: #0f55c4; }
