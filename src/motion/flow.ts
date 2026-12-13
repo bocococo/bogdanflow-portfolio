@@ -1,6 +1,6 @@
 /* Process visual: Hokusai's Great Wave on the page's pixel grid (wave-data.ts), the full width of the screen.
-   The sea heaves, foam flickers, spray falls under the claw and through the grey sky, the sky darkens towards
-   the horizon as in the print, and the cursor pushes the pixels apart. Each step below frames its own part of
+   The sea heaves, foam flickers, spray falls under the claw and through the grey sky, the grey sky behind Fuji
+   is a flat field of mixed pixels, and the cursor pushes the pixels apart. Each step below frames its own part of
    the print: hover (or tap) a step and the view glides in on it, like a loupe over the woodblock. On wide screens
    the steps stand in a column over the right end of the print, and the wave breaks up into pixels before them;
    its bottom edge breaks up too, like the hero painting's. */
@@ -11,6 +11,9 @@ import { WAVE } from './wave-data';
 /* the print's classes: navy, Webflow blue, a greyer pale blue, the print's cream foam, Claude-orange boats,
    and the grey of the sky behind Fuji */
 const INK = ['', '#16246b', '#146ef5', '#9cc2ea', '#f3eddf', '#d97757', '#8a83a6'];
+/* the grey sky behind Fuji: every cell one of three close greys, scattered evenly, so it reads as pixels like
+   the rest of the print, with no fade from top to bottom */
+const SKY = ['#2a2640', '#38334f', '#48425f'];
 
 /* centre x across the print (0..1), centre y down its height (0..1) and zoom, for each step */
 const VIEWS = [
@@ -145,11 +148,13 @@ export function initFlow() {
           if (spray) { k = 4; al = 0.75; } else continue;
         } else if (k === 4) { if (hash2(c + tick * 0.37, r * 1.3) < 0.05) k = 3; }
         else if (k === 1) { if (hash2(c * 1.9 - tick * 0.21, r * 2.3) < 0.02) k = 4; }
-        else if (k === 6) {
-          /* the grey sky deepens towards the horizon, and the spray falls through it */
-          if (spray) k = 4; else al = 0.08 + 0.74 * Math.min(1, Math.max(0, (v - 0.66) / 0.28));
+        let ink = INK[k];
+        if (k === 6) {
+          /* the grey sky, with the spray falling through it */
+          if (spray) ink = INK[4];
+          else { const g = hash2(c * 1.31 + 7.7, r * 0.97 + 3.1); ink = SKY[g < 0.3 ? 0 : g < 0.75 ? 1 : 2]; }
         }
-        ctx.globalAlpha = al * fa; ctx.fillStyle = INK[k];
+        ctx.globalAlpha = al * fa; ctx.fillStyle = ink;
         ctx.fillRect(ox + c * C, oy + r * C, C - 1, C - 1);
         if (fa < 1) { ctx.globalAlpha = foamA(fa); ctx.fillStyle = FOAM; ctx.fillRect(ox + c * C, oy + r * C, C - 1, C - 1); }
       }
