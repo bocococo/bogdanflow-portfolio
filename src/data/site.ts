@@ -217,7 +217,7 @@ export const projects: Project[] = [
     domain: 'helioproduction.fr',
     url: 'https://www.helioproduction.fr/',
     year: '2023',
-    sector: 'Solar energy',
+    sector: 'Solar',
     client: 'Solar panels, solar carports and heat pumps',
     location: 'South of France',
     card: 'A solar energy company in France, with a savings calculator that does the selling.',

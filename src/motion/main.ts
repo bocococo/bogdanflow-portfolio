@@ -13,6 +13,7 @@ import { initContact } from './contact';
 import { initBoard } from './board';
 import { initLane } from './lane';
 import { initProjects } from './projects';
+import { initCount } from './count';
 import { reduced } from './util';
 import { CELL } from './grid';
 
@@ -31,6 +32,7 @@ initContact();
 initBoard();
 initLane();
 initProjects();
+initCount();
 
 /* the project grid on the page's pixel grid: its top on a grid line and every row a whole number of cells tall,
    so the card edges fall on grid lines (widths and gaps are whole cells in global.css) */
@@ -43,7 +45,7 @@ if (pg) {
       const t = sl.querySelector('.t'), m = sl.querySelector<HTMLElement>('.cmeta');
       if (!t || !m) return;
       const rg = document.createRange(); rg.selectNodeContents(t);
-      const need = rg.getBoundingClientRect().width + m.offsetWidth + 24;
+      const need = rg.getBoundingClientRect().width + m.offsetWidth + 12;
       sl.classList.toggle('tight', need > sl.clientWidth);
       sl.classList.toggle('tight0', need + 32 > sl.clientWidth);
     });

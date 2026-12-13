@@ -5,7 +5,7 @@ import { CELL } from './grid';
 
 /* where an element is laid out on the page, to the fraction of a pixel, less any slide it or its parents are in the
    middle of (a reveal, an entrance, a hover) */
-function pagePos(el: HTMLElement) {
+export function pagePos(el: HTMLElement) {
   const r = el.getBoundingClientRect();
   let x = r.left + scrollX, y = r.top + scrollY;
   for (let e: HTMLElement | null = el; e; e = e.parentElement) {

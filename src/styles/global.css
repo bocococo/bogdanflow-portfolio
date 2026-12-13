@@ -39,6 +39,8 @@
 
 *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+/* selected text in the site's violet */
+::selection { background: #7b5cff; color: #fff; }
 body {
   margin: 0; background: var(--paper); color: var(--ink); overflow-x: hidden;
   font-family: var(--sans); font-weight: 400; line-height: 1.5;
@@ -502,6 +504,10 @@ h1 em, h2 em, h3 em, .nums em, .stack em, .awn em { font-family: var(--serif); f
 .nums b { display: block; font-family: var(--display); font-weight: 500; font-size: clamp(64px, 11vw, 184px); line-height: 0.9; letter-spacing: -0.06em; }
 .nums span { display: block; margin-top: 14px; font-size: clamp(15px, 1.4vw, 22px); line-height: 1.25; color: var(--body); }
 .nums em { display: block; color: var(--ink); font-size: 1.15em; }
+/* the figures are drawn in the page's cells by count.ts, over their own text, which stays (transparent) for reading aids */
+.nums .pxn { position: relative; }
+.nums .pxn.on { color: transparent; }
+.nums .pxn canvas { position: absolute; left: calc(-1 * var(--pc)); top: calc(-1 * var(--pc)); width: calc(100% + 2 * var(--pc)); height: calc(100% + 2 * var(--pc)); pointer-events: none; }
 
 /* awards: one column per site, its name in the serif with the count, the awards as quiet lines */
 .aw { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 54px 36px; margin-top: clamp(64px, 9vw, 144px); }
@@ -544,6 +550,9 @@ h1 em, h2 em, h3 em, .nums em, .stack em, .awn em { font-family: var(--serif); f
 .nums { padding: 0 var(--gutter); }
 .nums .wrap { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .nums b { font-size: clamp(64px, 12vw, 200px); }
+/* the figures are drawn in 7px cells, so below 1000px they go one to a row and stay at least 112px tall: big enough
+   for the digits to read in cells */
+@media (max-width: 1000px) { .nums .wrap { grid-template-columns: minmax(0, 1fr); } .nums b { font-size: clamp(112px, 26vw, 176px); } }
 
 /* about: the block on the left, the words on the right */
 .ab { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); gap: 54px clamp(36px, 7vw, 126px); align-items: center; margin-top: clamp(48px, 6vw, 96px); }
