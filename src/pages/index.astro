@@ -8,12 +8,13 @@ const quotes = Object.values(testimonials);
 
 /* the services' icons, drawn in the page's pixels: one letter a cell, 9 by 7 cells, a 6px square in each 7px cell
    (buttons.ts and duo.ts use the same grid). --x lets a hover rebuild the icon column by column. */
-const INK: Record<string, string> = { b: '#146ef5', p: '#7b5cff', o: '#d97757', s: '#ff9a2e', w: '#f2eeff', c: '#f3eddf', m: '#a69cca' };
+/* the services' icons: line drawings in two blues with one orange detail each, on the page's cells */
+const INK: Record<string, string> = { b: '#146ef5', l: '#8fb6ff', o: '#d97757' };
 const ICONS: Record<string, string[]> = {
-  site: ['bbbbbbbbb', 'bwbwbwbbb', 'b.......b', 'b.pppp..b', 'b.......b', 'b.oo.ww.b', 'bbbbbbbbb'], /* a page in a browser */
-  code: ['....o....', '..p.o.p..', '.p.sos.p.', 'p.oowoo.p', '.p.sos.p.', '..p.o.p..', '....o....'], /* code brackets round Claude's spark */
-  app: ['ppppppppp', 'pwpwppppp', 'p.....s.p', 'p...b.s.p', 'p.w.b.s.p', 'p.w.b.s.p', 'ppppppppp'], /* a dashboard */
-  pen: ['......oo.', '.....woo.', '....sswo.', '...sss...', '..sss....', '.ccs.....', 'mc.......'], /* a pencil */
+  site: ['bbbbbbbbb', 'b.o.....b', 'bbbbbbbbb', 'b.......b', 'b.llll..b', 'b.......b', 'bbbbbbbbb'], /* a browser window */
+  code: ['.........', '..b...b..', '.b..o..b.', 'b..ooo..b', '.b..o..b.', '..b...b..', '.........'], /* brackets round Claude's spark */
+  app: ['.........', '......o..', '....b.o..', '....b.o..', '..l.b.o..', '..l.b.o..', 'bbbbbbbbb'], /* a bar chart */
+  pen: ['.......ll', '......bb.', '.....bb..', '....bb...', '...bb....', '..bb.....', '.o.......'], /* a pencil */
 };
 const pxIcon = (name: string) => {
   const m = ICONS[name], sq = ((CELL - 1) / CELL).toFixed(4);
@@ -89,12 +90,6 @@ const ditherSvg = (() => {
                 {p.awards.length > 0 && <span class={`tag ctag t-${p.slug}`}>{p.awards.length} awards</span>}
               </div>
               <p class="t">{p.name}</p>
-              <div class="below">
-                <div class="meta mono">
-                  <span>{p.no} · {p.domain}</span>
-                  <span>{p.year}</span>
-                </div>
-              </div>
             </a>
           ))
         }
