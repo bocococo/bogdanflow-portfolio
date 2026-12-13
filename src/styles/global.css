@@ -635,6 +635,7 @@ html .htag, html .mark { animation-name: riseIn; animation-duration: 1.4s; anima
 /* on hover a button keeps its own colour underneath; buttons.ts paints the dark purple over it in pixels */
 .btn:hover { background: var(--inv-bg); color: var(--inv-fg); }
 .hmin .hbtn:hover { background: #7656fa; color: #fff; }
+.hmin .hbtn { --hov-in: #4429b2; --hov-out: #5e42d8; } /* on hover a gradient of cells: darker inside, lighter round the edge */
 .btn .lbl, .toplink .lbl { transition: color 0.3s ease 0.1s; }
 .btn.hov .lbl, .toplink.hov .lbl { color: #fff; }
 .pxfx canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }

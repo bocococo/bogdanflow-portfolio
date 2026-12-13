@@ -5,7 +5,7 @@
    - a design-tool selection frame (with live dimensions) around the headline you are near
    - a click sets off a little firework going up: a fan of cells thrown upward that slow down and fade, one colour family a click
    - a single-colour star for a cursor in the awards that glides after it; its colour changes on its own, sweeping across it pixel by pixel
-   - the hero's button: on hover the trail rests and a line of white pixels draws itself around the button
+   - the hero's button: on hover the trail rests and fades, so the button's own colour change has the stage
    - secrets: small pixel notes about painting, the web and code, hidden in the grid near the corners of the sections,
      that show only around the cursor, and little things that peek in when the cursor rests in a corner of the screen */
 import { stamp, textCols, GLYPH_H } from './font';
@@ -80,10 +80,9 @@ export function initField() {
   const heroIn = entrance(artEl, 2.6, 0.15); /* the night sky runs in from the left */
 
 
-  /* the hero's button and its ring of white cells, one cell out: rv is how far in each cell of the ring is */
+  /* the hero's button: while the pointer is on it the trail rests */
   const hb = document.querySelector<HTMLElement>('.hbtn');
-  let onHb = false, rv = new Float32Array(0), rFrom = new Float32Array(0), rWait = new Float32Array(0), rGoal = 0, rT0 = 0;
-  let redraw: (() => void) | null = null; /* with reduced motion nothing loops: the ring is drawn on demand */
+  let onHb = false;
 
   /* the width the canvas is laid out at: the window less any scrollbar. Drawn to that, its cells stay exactly 7px
      where a scrollbar takes room (Windows, some Linux) instead of being squeezed to fit */
@@ -178,64 +177,9 @@ export function initField() {
   }
 
 
-  /* ---------- the hero button's ring ----------
-     On hover a line of white cells draws itself around the hero's button, one cell out, from where the pointer came
-     in, running both ways round to meet on the far side; leaving runs it back out from where the pointer left. The
-     corner cells are left out, so the line turns each corner in a step, like the button's own corners. snap.ts sizes
-     and sets the button so the line sits the same small gap from it on every side. */
-  const R_SPREAD = 300, R_JIT = 40, R_DUR = 220; /* ms round to the far side, of unevenness, and one cell takes */
-  /* the ring's cells as [column, page row], clockwise from the top left */
-  function ringCells(): [number, number][] {
-    if (!hb) return [];
-    const r = hb.getBoundingClientRect(), py = ysh();
-    if (r.width < 2) return [];
-    const c0 = Math.floor(r.left / CELL) - 1, c1 = Math.ceil(r.right / CELL), r0 = Math.floor((r.top + py) / CELL) - 1, r1 = Math.ceil((r.bottom + py) / CELL);
-    const out: [number, number][] = [];
-    for (let c = c0 + 1; c < c1; c++) out.push([c, r0]);
-    for (let y = r0 + 1; y < r1; y++) out.push([c1, y]);
-    for (let c = c1 - 1; c > c0; c--) out.push([c, r1]);
-    for (let y = r1 - 1; y > r0; y--) out.push([c0, y]);
-    return out;
-  }
-  const fitRing = (n: number) => {
-    if (rv.length === n) return;
-    const keep = rv; rv = new Float32Array(n); rv.set(keep.subarray(0, Math.min(n, keep.length)));
-    rFrom = new Float32Array(n); rWait = new Float32Array(n);
-  };
-  /* start the ring toward `to` from (x, y) in the window */
-  function ringWave(x: number, y: number, to: number) {
-    const cells = ringCells(), n = cells.length, py = ysh();
-    if (!n) return;
-    fitRing(n);
-    let e = 0, bd = Infinity;
-    cells.forEach(([c, pr], i) => { const d = Math.hypot((c + 0.5) * CELL - x, (pr + 0.5) * CELL - py - y); if (d < bd) { bd = d; e = i; } });
-    for (let i = 0; i < n; i++) { const k = Math.abs(i - e), d = Math.min(k, n - k) / (n / 2); rWait[i] = d * R_SPREAD + hash2(i * 1.3 + 0.7, 4.1) * R_JIT; }
-    rFrom.set(rv); rGoal = to; rT0 = performance.now();
-    redraw?.();
-  }
-  function drawRing(sy: number) {
-    if (!rv.length) return;
-    const cells = ringCells(), now = performance.now(), s = CELL - 1;
-    if (!cells.length) return;
-    fitRing(cells.length);
-    ctx!.fillStyle = '#fff';
-    for (let i = 0; i < cells.length; i++) {
-      const k = reduce ? 1 : Math.max(0, Math.min(1, (now - rT0 - rWait[i]) / R_DUR));
-      const v = (rv[i] = rFrom[i] + (rGoal - rFrom[i]) * (1 - (1 - k) ** 3));
-      if (v < 0.01) continue;
-      /* each cell grows from a dot to the full square as it comes in, like the button's own colour */
-      const [c, pr] = cells[i], z = v > 0.99 ? s : Math.max(2, Math.round(s * (0.3 + 0.7 * v))), d = (s - z) >> 1;
-      ctx!.globalAlpha = Math.min(1, v * 1.5);
-      ctx!.fillRect(c * CELL + d, pr * CELL - sy + d, z, z);
-    }
-    ctx!.globalAlpha = 1;
-  }
   if (hb && !touch) {
-    const mid = (): [number, number] => { const r = hb.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
-    hb.addEventListener('mouseenter', (e) => { onHb = true; ringWave(e.clientX, e.clientY, 1); });
-    hb.addEventListener('mouseleave', (e) => { onHb = false; if (!hb.matches(':focus-visible')) ringWave(e.clientX, e.clientY, 0); });
-    hb.addEventListener('focus', () => { if (hb.matches(':focus-visible') && !onHb) ringWave(...mid(), 1); });
-    hb.addEventListener('blur', () => { if (!onHb && rGoal === 1) ringWave(...mid(), 0); });
+    hb.addEventListener('mouseenter', () => { onHb = true; });
+    hb.addEventListener('mouseleave', () => { onHb = false; });
   }
 
   /* ---------- input ---------- */
@@ -295,7 +239,7 @@ export function initField() {
     } else if (hov && mx >= 0) {
       const fr = onHb ? null : nearFrame(mx, my, 90);
       if (fr) stampFrame(fr);
-      if (onHb) { pmx = mx; pmy = my; } /* on the hero's button the trail rests and fades; the button gets its ring */
+      if (onHb) { pmx = mx; pmy = my; } /* on the hero's button the trail rests and fades */
       else if (zone === 'star') { pmx = mx; pmy = my; } /* the star is the cursor here (drawn in draw) */
       else if (overBeach() || overWave() || overBoard()) { pmx = mx; pmy = my; } /* no trail on the paintings (they part instead) or on the drawing board */
       else if (scrolling()) { pmx = mx; pmy = my; } /* while the page moves the trail rests, and scrolls away with it */
@@ -530,7 +474,6 @@ export function initField() {
         for (let y = y0 + 1; y < y1; y++) { edge(c0, y); edge(c1, y); }
       }
     }
-    drawRing(sy);
     if (framed && !touch) drawBadge(framed); /* on phones the badge would sit on the caption under the painting */
     ctx!.restore();
     void ns;
@@ -539,7 +482,6 @@ export function initField() {
   if (reduce) {
     /* static: no loop, no cursor effects; redraw only when the page moves */
     const once = () => { heat.fill(0); trail.fill(0); step(0); draw(0); };
-    redraw = once;
     once();
     addEventListener('scroll', once, { passive: true });
     document.fonts?.ready.then(once);
