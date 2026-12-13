@@ -1,27 +1,33 @@
-/* The numbers under the work count up like a mechanical counter when they come into view. Each place of the figure is
-   a wheel in the figure's own type that rolls up from below. The count runs from nothing to the value quickly at first
-   and slows as it nears it, the more so the bigger the number, so 200 races through its lower places and lands one
-   step at a time. A place turns only while the one to its right rolls over from 9 to 0, as a real counter carries; the
-   leading places roll in from blank and the suffix rises in as the count lands. The figure's text stays in the page
-   (transparent while the wheels turn) and is shown again once they stop, so the settled figure is the text itself. */
+/* The numbers under the work roll up to their value when they come into view, like the wheels of a counter. Each
+   place of the figure is a wheel in the figure's own type that rolls up from below. The last place drives: it turns
+   one calm lap and on to its digit, and every place before it steps only as the last one does, so the wheels move
+   together in one rhythm and the figure always reads as a number on its way up (9, 10, 11, 12; 199, 200), the leading
+   places rolling in from blank. The pace eases in, stays unhurried and settles slowly; the suffix rises in as the
+   wheels land. The figure's text stays in the page (transparent while the wheels turn) and is shown again once they
+   stop, so the settled figure is the text itself. */
 import { reduced } from './util';
 
-const STAG = 0.16; /* seconds between figures that arrive together, left to right */
-const FADE = 0.14; /* the soft band above and below each wheel, in em; the settled digit sits clear of it */
+const STAG = 0.2;   /* seconds between figures that arrive together, left to right */
+const D = 3.2;      /* seconds the wheels turn */
+const FADE = 0.14;  /* the soft band above and below each wheel, in em; the settled digit sits clear of it */
 
-type Wheel = { win: HTMLElement; g: [HTMLElement, HTMLElement]; s: [string, string]; j: number; fin: string };
+/* a soft start, the pace at its quickest about a third of the way in and a long, gentle landing:
+   cubic-bezier(0.35, 0.15, 0.3, 1) */
+function ease(u: number) {
+  const x1 = 0.35, y1 = 0.15, x2 = 0.3, y2 = 1;
+  if (u <= 0) return 0;
+  if (u >= 1) return 1;
+  const B = (t: number, a: number, b: number) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+  let lo = 0, hi = 1, t = u;
+  for (let i = 0; i < 24; i++) { t = (lo + hi) / 2; if (B(t, x1, x2) < u) lo = t; else hi = t; }
+  return B(t, y1, y2);
+}
+
+type Wheel = { win: HTMLElement; g: [HTMLElement, HTMLElement]; s: [string, string]; j: number; fin: string; at: number[] };
 type Fig = {
-  el: HTMLElement; k: number; v: string; suf: string; V: number; pw: number; D: number; t0: number; done: boolean;
+  el: HTMLElement; k: number; v: string; suf: string; t0: number; done: boolean; Q: number;
   odo: HTMLElement | null; wh: Wheel[]; S: number; wd: Record<string, number>;
 };
-
-/* where wheel j stands when the count is at n: the units follow the count, every place to the left moves only during
-   the last step before it carries */
-function pos(n: number, j: number) {
-  if (j === 0) return n;
-  const q = 10 ** j, I = Math.floor(n / q), r = n - I * q;
-  return I + Math.min(1, Math.max(0, r - (q - 1)));
-}
 
 export function initCount() {
   const els = [...document.querySelectorAll<HTMLElement>('.nums .cnt')];
@@ -30,9 +36,9 @@ export function initCount() {
   let raf = 0;
 
   const figs: Fig[] = els.map((el, k) => {
-    const v = el.dataset.v || '', suf = el.dataset.suf || '', V = +v, L = Math.log10(Math.max(V, 1));
-    /* a steeper ease and a longer run for a bigger number: fast out of the gate, a slow last step */
-    return { el, k, v, suf, V, pw: 2.5 + L, D: 1.8 + 0.4 * L, t0: -1, done: false, odo: null, wh: [], S: 0, wd: {} };
+    const v = el.dataset.v || '', suf = el.dataset.suf || '';
+    /* the steps the last place turns: one lap and on to its digit */
+    return { el, k, v, suf, t0: -1, done: false, Q: 10 + +(v.slice(-1) || 0), odo: null, wh: [], S: 0, wd: {} };
   });
 
   /* lays the wheels over the text: each sits on its character's place, its window a little taller than the digits */
@@ -68,7 +74,14 @@ export function initCount() {
         return s;
       }) as [HTMLElement, HTMLElement];
       odo.appendChild(win);
-      return { win, g, s: ['', ''] as [string, string], j: i < f.v.length ? f.v.length - 1 - i : -1, fin };
+      /* which of the last place's steps each wheel turns with. The last place turns with all of them. A place before it
+         rolls from blank to its digit (a 0 one lap round): where the count is small enough to be counted for real it
+         carries the way a counter does, as the place to its right rolls from 9 to 0; otherwise its steps are spread
+         evenly over the last place's, ending on the last one, so every wheel lands together */
+      const j = i < f.v.length ? f.v.length - 1 - i : -1, d = +fin, P = j <= 0 ? 0 : d || 10, Q = f.Q;
+      const at = j === 0 ? [...Array(Q)].map((_, n) => n + 1) : [...Array(P)].map((_, n) =>
+        P * 10 ** j <= Q ? (n + 1) * 10 ** j : Math.round(((n + 1) * Q) / P));
+      return { win, g, s: ['', ''] as [string, string], j, fin, at };
     });
     el.appendChild(odo);
     f.odo = odo;
@@ -76,13 +89,15 @@ export function initCount() {
 
   function draw(f: Fig, now: number) {
     if (f.done || !f.odo) return;
-    const u = f.t0 < 0 ? 0 : Math.min(1, Math.max(0, (now - f.t0) / f.D));
-    if (u >= 1) { f.done = true; f.odo.remove(); f.odo = null; f.el.classList.remove('on'); return; }
-    const n = f.V * (1 - (1 - u) ** f.pw);
+    const t = f.t0 < 0 ? 0 : now - f.t0;
+    if (t >= D) { f.done = true; f.odo.remove(); f.odo = null; f.el.classList.remove('on'); return; }
+    const q = f.Q * ease(t / D); /* where the last place stands, in steps */
     for (const w of f.wh) {
-      let p: number;
-      if (w.j < 0) { const q = Math.min(1, Math.max(0, (u - 0.5) / 0.5)); p = 1 - (1 - q) ** 3; }
-      else p = pos(n, w.j);
+      /* a wheel's position: the steps of the last place it turns with that are done, and the one in progress; the
+         suffix rises over the last 45% of the run */
+      let p = 0;
+      if (w.j < 0) p = ease(Math.min(1, Math.max(0, (t / D - 0.55) / 0.45)));
+      else for (const s of w.at) p += Math.min(1, Math.max(0, q - (s - 1)));
       const k = Math.floor(p), fr = p - k;
       for (let i = 0; i < 2; i++) {
         const kk = k + i;
