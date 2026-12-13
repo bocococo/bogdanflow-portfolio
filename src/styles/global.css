@@ -18,7 +18,7 @@
 
   /* light surfaces on the dark page */
   --inv-bg: #f2eeff; --inv-fg: #07040f; /* buttons, slider arrows, hovered rows */
-  --hov: #3b21a3; /* every button on hover: a dark purple, painted in by buttons.ts */
+  --hov: #5236cc; /* every button on hover: a deeper purple, painted in by buttons.ts */
   --card-bg: #150d33; --card-fg: #f2eeff; /* quote cards */
 
   --cell: 14px;
