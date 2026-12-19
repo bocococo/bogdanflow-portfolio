@@ -6,19 +6,28 @@ import { CELL } from '../motion/grid';
 
 const quotes = Object.values(testimonials);
 
-/* the services' icons, drawn in the page's pixels: one letter a cell, 9 by 7 cells, a 6px square in each 7px cell
-   (buttons.ts and duo.ts use the same grid). --x lets a hover rebuild the icon column by column. */
-/* the services' icons: line drawings in two blues with one orange detail each, on the page's cells */
-const INK: Record<string, string> = { b: '#146ef5', l: '#8fb6ff', o: '#d97757' };
-const ICONS: Record<string, string[]> = {
-  site: ['bbbbbbbbb', 'b.o.....b', 'bbbbbbbbb', 'b.......b', 'b.llll..b', 'b.......b', 'bbbbbbbbb'], /* a browser window */
-  code: ['.........', '..b...b..', '.b..o..b.', 'b..ooo..b', '.b..o..b.', '..b...b..', '.........'], /* brackets round Claude's spark */
-  app: ['.........', '......o..', '....b.o..', '....b.o..', '..l.b.o..', '..l.b.o..', 'bbbbbbbbb'], /* a bar chart */
-  pen: ['.......ll', '......bb.', '.....bb..', '....bb...', '...bb....', '..bb.....', '.o.......'], /* a pencil */
+/* the services' icons: a tile of 11 by 11 of the page's cells each, in the colour of its tool, lit from above like
+   the two marks beside the heading (a lighter top edge, a darker bottom one), with a white sign on it: a browser
+   window, a terminal prompt, a chart, a pencil. B = the tile, w = the sign, a = one accent, k = a cell that blinks.
+   --x lets a hover rebuild the icon column by column. */
+type Tile = { base: string; top: string; low: string; w: string; a: string; m: string[] };
+const ICONS: Record<string, Tile> = {
+  site: { base: '#146ef5', top: '#4a90ff', low: '#0b55cc', w: '#ffffff', a: '#146ef5', m: [
+    '.BBBBBBBBB.', 'BBBBBBBBBBB', 'BwwwwwwwwwB', 'BwawawwwwwB', 'BwwwwwwwwwB', 'BwBBBBBBBwB', 'BwBwwwkBBwB', 'BwBBBBBBBwB', 'BwwwwwwwwwB', 'BBBBBBBBBBB', '.BBBBBBBBB.'] },
+  code: { base: '#d97757', top: '#ec9a75', low: '#b45a3c', w: '#ffffff', a: '#ffffff', m: [
+    '.BBBBBBBBB.', 'BBBBBBBBBBB', 'BBBBBBBBBBB', 'BBwBBBBBBBB', 'BBBwBBBBBBB', 'BBBBwBBBBBB', 'BBBwBBBBBBB', 'BBwBBBkkkBB', 'BBBBBBBBBBB', 'BBBBBBBBBBB', '.BBBBBBBBB.'] },
+  app: { base: '#7b5cff', top: '#a08cff', low: '#5a3fd6', w: '#ffffff', a: '#ffb46b', m: [
+    '.BBBBBBBBB.', 'BBBBBBBBBBB', 'BBBBBBBBaaB', 'BBBBBBBBwwB', 'BBBBBwwBwwB', 'BBBBBwwBwwB', 'BBwwBwwBwwB', 'BBwwBwwBwwB', 'BBwwBwwBwwB', 'BBBBBBBBBBB', '.BBBBBBBBB.'] },
+  pen: { base: '#f2eeff', top: '#ffffff', low: '#b9aee6', w: '#120b23', a: '#d97757', m: [
+    '.BBBBBBBBB.', 'BBBBBBBBBBB', 'BBBBBBBwwBB', 'BBBBBBwwwBB', 'BBBBBwwwBBB', 'BBBBwwwBBBB', 'BBBwwwBBBBB', 'BBwwwBBBBBB', 'BBawBBBBBBB', 'BBBBBBBBBBB', '.BBBBBBBBB.'] },
 };
 const pxIcon = (name: string) => {
-  const m = ICONS[name], sq = ((CELL - 1) / CELL).toFixed(4);
-  const cells = m.flatMap((row, y) => [...row].map((ch, x) => (ch === '.' ? '' : `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" fill="${INK[ch]}" style="--x:${x}"/>`))).join('');
+  const t = ICONS[name], m = t.m, sq = ((CELL - 1) / CELL).toFixed(4), on = (y: number, x: number) => y >= 0 && y < m.length && m[y][x] !== '.';
+  const cells = m.flatMap((row, y) => [...row].map((ch, x) => {
+    if (ch === '.') return '';
+    const fill = ch === 'w' || ch === 'k' ? t.w : ch === 'a' ? t.a : !on(y - 1, x) ? t.top : !on(y + 1, x) ? t.low : t.base;
+    return `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" fill="${fill}"${ch === 'k' ? ' class="k"' : ''} style="--x:${x}"/>`;
+  })).join('');
   return `<svg class="pxi" viewBox="0 0 ${m[0].length} ${m.length}" width="${m[0].length * CELL}" height="${m.length * CELL}" shape-rendering="crispEdges">${cells}</svg>`;
 };
 
@@ -156,12 +165,8 @@ const awardGroups = projects.filter((p) => p.awards.length).map((p) => { const s
             <h2><em>build.</em></h2>
           </div>
           <div class="duo" aria-hidden="true">
-            <canvas class="dbg"></canvas>
-            <div class="cast">
-              <span class="bw"><svg class="bot" viewBox="0 0 32 20" data-bot="flow" shape-rendering="crispEdges"></svg></span>
-              <svg class="plus" viewBox="0 0 5 5" shape-rendering="crispEdges"></svg>
-              <span class="bw"><svg class="bot" viewBox="0 0 24 16" data-bot="code" shape-rendering="crispEdges"></svg></span>
-            </div>
+            <span class="bw"><svg class="bot" viewBox="0 0 24 16" data-bot="code" shape-rendering="crispEdges"></svg></span>
+            <span class="bw"><svg class="bot" viewBox="0 0 32 20" data-bot="flow" shape-rendering="crispEdges"></svg></span>
           </div>
         </div>
         <div class="eb reveal">
@@ -223,7 +228,7 @@ const awardGroups = projects.filter((p) => p.awards.length).map((p) => { const s
                   <a class="awn" href={`#work-${p.slug}`} aria-haspopup="dialog"><em>{p.name}</em><sup>{p.awards.length}</sup></a>
                   <ul>
                     {p.awards.map((a, i) => (
-                      <li data-aw={p.start + i} data-g={gi}><a href={a.url} target="_blank" rel="noopener"><i aria-hidden="true"></i><b>{a.org}</b><span>{a.title}</span></a></li>
+                      <li data-aw={p.start + i}><a href={a.url} target="_blank" rel="noopener"><i aria-hidden="true"></i><b>{a.org}</b><span>{a.title}</span></a></li>
                     ))}
                   </ul>
                 </div>
@@ -231,8 +236,9 @@ const awardGroups = projects.filter((p) => p.awards.length).map((p) => { const s
             }
           </div>
           <div class="awv" aria-hidden="true">
-            <canvas id="trophy" data-groups={awardGroups.map((p) => p.awards.length).join(',')}></canvas>
-            <p class="awcount"><b>00</b><span class="mono">/ {String(awardTotal).padStart(2, '0')}</span><em></em></p>
+            <canvas id="trophy"></canvas>
+            <p class="awcount"><b>{String(awardTotal).padStart(2, '0')}</b><span class="mono">/ {String(awardTotal).padStart(2, '0')}</span><em></em></p>
+            <p class="plate"><em>Panathenaic prize amphora</em> · Athens, c. 530 BC</p>
           </div>
         </div>
       </div>

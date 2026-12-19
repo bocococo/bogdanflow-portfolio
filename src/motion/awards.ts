@@ -1,155 +1,79 @@
-/* The awards, read by scrolling: the list runs down one side and the row at the middle of the screen is the one being
-   read. Beside it stands a cup drawn in pixels that keeps the count: every award pours a little more into it, a band
-   of colour for each project, and sends a star up into the arc above. With all twelve in, the cup turns gold, a light
-   runs over it and it throws confetti. A click on the cup throws some more. */
-import { fit, hash2, reduced } from './util';
+/* The awards' picture: a prize amphora, the kind Athens filled with olive oil and gave to the winners of its games,
+   drawn by hand in the page's own cells (one cell of the vase is one cell of the grid behind it) in the manner of the
+   black-figure ones: a dark lip, handles and foot, tongues on the neck, a key pattern on the shoulder, Athena's owl
+   on the belly and rays above the foot. It stands whole and the count under it reads all the awards. Resting the
+   cursor on an award shows that award's number and project there, and a light runs once across the vase. */
+import { fit, hash2, reduced, finePointer } from './util';
+import { CELL } from './grid';
 
-const CUP = [
-  '..ooooooooooooooooo..',
-  'hhoiiiiiiiiiiiiiiiohh',
-  'h.oiiiiiiiiiiiiiiio.h',
-  'h.oiiiiiiiiiiiiiiio.h',
-  'h.oiiiiiiiiiiiiiiio.h',
-  'hhoiiiiiiiiiiiiiiiohh',
-  '..oiiiiiiiiiiiiiiio..',
-  '...oiiiiiiiiiiiiio...',
-  '...oiiiiiiiiiiiiio...',
-  '....oiiiiiiiiiiio....',
-  '.....oiiiiiiiiio.....',
-  '......oiiiiiiio......',
-  '.......ooooooo.......',
-  '.........sss.........',
-  '.........sss.........',
-  '.........sss.........',
-  '........sssss........',
-  '......bbbbbbbbb......',
-  '.....bbbbbbbbbbb.....',
-  '.....bbbbbbbbbbb.....',
-];
-const SW = 31, SH = 35, CX = 5, CY = 14; /* the scene in cells, and where the cup stands in it */
-const COLORS = ['#146ef5', '#7b5cff', '#d97757'], LIGHT = ['#6aa5ff', '#a892ff', '#ef9d7c'];
-const SHELL = { a: '#f2eeff', b: '#b9aee6', gold: '#ffc04d', goldB: '#e08a1e' }, GLASS = '#1a1136', DIM = '#2a2052';
+/* the outline: half the width of every row, top to bottom, in cells */
+const HW = [8, 8, 6, 5, 5, 5, 5, 5, 5, 5, 8, 11, 13, 15, 16, 17, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 17, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 4, 3, 3, 5, 7, 8, 8];
+const ROWS = HW.length, MID = 20, COLS = MID * 2 + 1;
+const HANDLE: Record<number, number[]> = { 3: [6, 7, 8, 9], 4: [10], 5: [11], 6: [11], 7: [11], 8: [11], 9: [11], 10: [10, 11] };
+const KEY = ['#####.', '#...#.', '#.#.#.', '#.###.', '#.....'];
+const OWL = ['#.....#', '#######', '#..#..#', '#..#..#', '#######', '.#####.', '.#.#.#.', '.#####.'];
+const CLAY = { a: '#d97757', lit: '#ec9a75', low: '#b45a3c' }, GLAZE = { a: '#3a2748', lit: '#5d4673', low: '#2a1b36' }, SHINE = { 1: '#ffd9b8', 2: '#8a72a6' } as Record<number, string>;
 
-type Bit = { x: number; y: number; vx: number; vy: number; c: string; t: number; life: number; to?: [number, number] };
+/* what is painted on a cell: 0 nothing, 1 clay, 2 glaze */
+function paintAt(x: number, y: number): number {
+  const ax = Math.abs(x), h = HANDLE[y];
+  if (h && h.includes(ax)) return 2;
+  if (ax > HW[y]) return 0;
+  if (y <= 1) return 2;                                   /* the lip */
+  if (y >= 3 && y <= 8) return ax % 2 ? 1 : 2;            /* tongues on the neck */
+  if (y >= 10 && y <= 12) return 2;                       /* the shoulder */
+  if (y >= 14 && y <= 18) return KEY[y - 14][(((x + 18) % 6) + 6) % 6] === '#' ? 2 : 1; /* the key pattern */
+  if (y >= 20 && y <= 35) { const c = Math.floor((x + 7) / 2), r = (y - 20) >> 1; return x >= -7 && x < 7 && OWL[r][c] === '#' ? 2 : 1; } /* the owl */
+  if (y === 36) return ax === 2 || ax === 3 ? 2 : 1;      /* its feet */
+  if (y === 37 || y === 38) return 2;
+  if (y >= 39 && y <= 43) return ax % 2 ? 1 : 2;          /* rays */
+  if (y >= 44) return 2;                                  /* the stem and the foot */
+  return 1;
+}
 
 export function initAwards() {
   const cv = document.getElementById('trophy') as HTMLCanvasElement | null;
   const rows = [...document.querySelectorAll<HTMLElement>('.aw li[data-aw]')];
   if (!cv || !rows.length) return;
   const view = cv.parentElement!, num = view.querySelector('.awcount b'), who = view.querySelector('.awcount em');
-  const groups = (cv.dataset.groups || '').split(',').map(Number).filter(Boolean), N = rows.length, still = reduced();
-  const groupOf = (i: number) => { let a = 0; for (let g = 0; g < groups.length; g++) { a += groups[g]; if (i < a) return g; } return groups.length - 1; };
+  const N = rows.length, still = reduced(), C = CELL;
   const st = fit(cv), ctx = st.ctx;
-
-  /* the inside of the cup, from the bottom up; within a row in a scattered order, so the surface bubbles */
-  const inside: [number, number][] = [];
-  CUP.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === 'i') inside.push([x, y]); }));
-  inside.sort((p, q) => q[1] - p[1] || hash2(p[0] + 1.7, p[1]) - hash2(q[0] + 1.7, q[1]));
-  /* the stars: an arc over the cup, left to right */
-  const stars = Array.from({ length: N }, (_, i) => {
-    const a = (160 - (140 * i) / Math.max(1, N - 1)) * (Math.PI / 180);
-    return [Math.round(15 + 13 * Math.cos(a)), Math.round(12.5 - 10.5 * Math.sin(a))];
-  });
-  const litAt = new Float64Array(N).fill(1e18);
-  let n = 0, shown = 0, bits: Bit[] = [], goldAt = 1e18;
-
-  const burst = (now: number, count: number, cols: string[]) => {
-    for (let i = 0; i < count; i++) bits.push({ x: 15 + (Math.random() - 0.5) * 12, y: CY, vx: (Math.random() - 0.5) * 16, vy: -9 - Math.random() * 13, c: cols[i % cols.length], t: now, life: 900 + Math.random() * 500 });
-  };
+  let lightAt = -1e9; /* when the light last set off across the vase */
 
   function draw(now: number) {
     const W = st.w, H = st.h;
     if (!W) return;
-    const u = Math.max(3, Math.floor(Math.min(W / SW, H / SH))), ox = Math.floor((W - SW * u) / 2), oy = Math.floor((H - SH * u) / 2);
-    const cell = (x: number, y: number, c: string) => { ctx.fillStyle = c; ctx.fillRect(ox + x * u, oy + y * u, u - 1, u - 1); };
+    /* on the page's grid: the canvas's own cells start on a grid line, wherever the page has scrolled to */
+    const r = cv!.getBoundingClientRect(), ox = (C - ((r.left + scrollX) % C)) % C, oy = (C - ((r.top + scrollY) % C)) % C;
+    const c0 = Math.max(0, Math.floor(((W - ox) / C - COLS) / 2)), r0 = Math.max(0, Math.floor((H - oy) / C) - ROWS);
+    const tick = Math.floor(now / 300), sweep = (now - lightAt) / 9 - 30; /* the light's place along the diagonal, in cells */
     ctx.clearRect(0, 0, W, H);
-    const total = inside.length, target = Math.round((total * n) / N);
-    shown = still ? target : shown + (target - shown) * 0.08;
-    if (Math.abs(target - shown) < 0.5) shown = target;
-    const full = Math.round(shown), gold = now >= goldAt, tick = Math.floor(now / 260);
-
-    /* the ground it stands on */
-    for (let x = 3; x < SW - 3; x++) cell(x, CY + CUP.length, x % 2 ? DIM : '#1e1641');
-    /* what is in the cup */
-    const wet = new Set<number>();
-    for (let k = 0; k < full; k++) wet.add(inside[k][1] * 64 + inside[k][0]);
-    inside.forEach(([x, y], k) => {
-      if (k >= full) { cell(CX + x, CY + y, GLASS); return; }
-      const g = groupOf(Math.min(N - 1, Math.floor((k / total) * N)));
-      const top = !wet.has((y - 1) * 64 + x); /* the surface: nothing poured above it yet */
-      cell(CX + x, CY + y, top || (!still && hash2(x + tick * 0.31, y * 1.9) < 0.05) ? LIGHT[g % 3] : COLORS[g % 3]);
-    });
-    /* the cup itself: lit from the left; gold once it is full, with a light running over it */
-    const sweep = gold && !still ? ((now - goldAt) / 55) % 90 : -99;
-    CUP.forEach((row, y) => [...row].forEach((ch, x) => {
-      if (ch === '.' || ch === 'i') return;
-      const shade = x > 12 || (ch === 'b' && y === CUP.length - 1);
-      let c = gold ? (shade ? SHELL.goldB : SHELL.gold) : shade ? SHELL.b : SHELL.a;
-      if (Math.abs(x + y * 0.7 - sweep) < 1.6) c = '#ffffff';
-      cell(CX + x, CY + y, c);
-    }));
-    /* the stars */
-    stars.forEach(([x, y], i) => {
-      const age = now - litAt[i];
-      if (age < 0) { cell(x, y, DIM); return; }
-      const g = groupOf(i), big = (!still && age < 260) || (i === n - 1 && !still && Math.floor(now / 520) % 2 === 0);
-      const c = gold ? SHELL.gold : COLORS[g % 3];
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) cell(x + dx, y + dy, c);
-      if (big) for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) cell(x + dx, y + dy, gold ? SHELL.goldB : LIGHT[g % 3]);
-      cell(x, y, !still && hash2(i * 3.1 + tick * 0.53, 7.7) < 0.3 ? c : '#ffffff');
-    });
-    /* sparks on their way up to a star, and confetti falling back */
-    bits = bits.filter((b) => now - b.t < b.life);
-    for (const b of bits) {
-      const age = now - b.t;
-      if (age < 0) continue;
-      if (b.to) { const p = age / b.life, e = 1 - (1 - p) ** 2; cell(Math.round(b.x + (b.to[0] - b.x) * e), Math.round(b.y + (b.to[1] - b.y) * e - Math.sin(p * Math.PI) * 3), b.c); }
-      else { const s = age / 1000; cell(Math.round(b.x + b.vx * s), Math.round(b.y + b.vy * s + 26 * s * s), b.c); }
+    for (let y = 0; y < ROWS; y++) for (let x = -MID; x <= MID; x++) {
+      const k = paintAt(x, y);
+      if (!k) continue;
+      const t = k === 1 ? CLAY : GLAZE, e = x / Math.max(1, HW[y]);
+      let c = e < -0.5 ? t.lit : e > 0.45 ? t.low : t.a;
+      if (k === 1 && !still && hash2(x + tick * 0.37, y * 1.3) < 0.02) c = CLAY.lit; /* the clay catches the light now and then */
+      if (!still && Math.abs(x + MID + y * 0.6 - sweep) < 2.2) c = SHINE[k];
+      ctx.fillStyle = c; ctx.fillRect(ox + (c0 + MID + x) * C, oy + (r0 + y) * C, C - 1, C - 1);
     }
   }
 
-  /* how many awards have been read: the rows whose top has passed the reading line */
-  const set = (m: number) => {
-    if (m === n) return;
-    const now = performance.now(), was = n;
-    n = m;
-    rows.forEach((li, i) => { li.classList.toggle('on', i === n - 1); li.classList.toggle('past', i < n - 1); });
-    if (num) num.textContent = String(n).padStart(2, '0');
-    if (who) who.textContent = n ? rows[n - 1].closest('.awc')?.querySelector('.awn em')?.textContent || '' : '';
-    for (let i = 0; i < N; i++) {
-      if (i >= n) litAt[i] = 1e18;
-      else if (i >= was) {
-        const wait = still ? 0 : (i - was) * 70, fly = still ? 0 : 420; /* a spark leaves the cup and lights the star when it gets there */
-        litAt[i] = now + wait + fly;
-        if (!still) bits.push({ x: 15, y: CY - 1, vx: 0, vy: 0, c: LIGHT[groupOf(i) % 3], t: now + wait, life: fly, to: stars[i] as [number, number] });
-      }
-    }
-    if (n > was && !still) burst(now, 6, [COLORS[groupOf(n - 1) % 3], LIGHT[groupOf(n - 1) % 3], '#ffffff']);
-    if (n === N) { goldAt = now + (still ? 0 : 500); if (!still) setTimeout(() => n === N && burst(performance.now(), 46, [...COLORS, SHELL.gold, '#ffffff']), 500); }
-    else goldAt = 1e18;
-    if (still) draw(now);
+  const set = (m: number, name = '') => {
+    if (num) num.textContent = String(m).padStart(2, '0');
+    if (who) who.textContent = name;
+    if (name) lightAt = performance.now();
   };
-  /* the reading line. On a wide screen the cup stays beside the list for as long as the list is taller than it, so
-     the line travels down the cup's height as the list goes by: the first row is read near the top, the last near the
-     bottom, and the cup is whole in view for all of them. On a narrow screen the cup sits above and the line is a
-     little under it. */
-  const narrow = matchMedia('(max-width: 900px)'), list = rows[0].closest<HTMLElement>('.aw')!;
-  const read = () => {
-    const vr = view.getBoundingClientRect(), lr = list.getBoundingClientRect(), rh = rows[0].offsetHeight;
-    const t = Math.max(0, Math.min(1, (vr.top - lr.top) / Math.max(1, lr.height - vr.height)));
-    const line = narrow.matches ? vr.bottom + (innerHeight - vr.bottom) * 0.42 : Math.min(innerHeight * 0.82, vr.top + rh * 1.6 + (vr.height - rh * 1.6) * t);
-    let m = 0;
-    /* nothing is poured before the whole cup is on the screen to be seen */
-    if (narrow.matches || vr.bottom <= innerHeight + 4) for (let i = 0; i < N; i++) if (rows[i].getBoundingClientRect().top <= line) m = i + 1;
-    set(m);
-  };
-  let queued = 0;
-  const soon = () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; read(); }); };
-  addEventListener('scroll', soon, { passive: true }); addEventListener('resize', soon);
-  read();
-  cv.addEventListener('pointerdown', () => { if (!still) burst(performance.now(), 24, [...COLORS, '#ffffff', SHELL.gold]); });
+  if (finePointer()) {
+    const list = rows[0].closest('.aw')!;
+    rows.forEach((li, i) => {
+      const on = () => set(i + 1, li.closest('.awc')?.querySelector('.awn em')?.textContent || '');
+      li.addEventListener('mouseenter', on); li.addEventListener('focusin', on);
+    });
+    list.addEventListener('mouseleave', () => set(N)); list.addEventListener('focusout', () => set(N));
+  }
 
-  if (still) { new ResizeObserver(() => draw(performance.now())).observe(cv); return; }
+  if (still) { new ResizeObserver(() => draw(performance.now())).observe(cv); addEventListener('scroll', () => draw(performance.now()), { passive: true }); return; }
   const loop = (now: number) => { if (st.on && st.w && !document.hidden) draw(now); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 }
