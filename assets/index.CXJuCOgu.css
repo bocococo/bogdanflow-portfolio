@@ -1,0 +1,1 @@
+html.ascii .hero{isolation:isolate}html.ascii .ascii-hero{z-index:0;pointer-events:none;width:100%;height:100%;display:block;position:absolute;inset:0}html.ascii .hero>.hart,html.ascii .hero>.hhead{z-index:1;position:relative}
