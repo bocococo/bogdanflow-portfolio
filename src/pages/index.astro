@@ -7,28 +7,38 @@ import { CELL } from '../motion/grid';
 const quotes = Object.values(testimonials);
 
 /* the services' icons: a tile of 11 by 11 of the page's cells each, in the colour of its tool, lit from above like
-   the two marks beside the heading (a lighter top edge, a darker bottom one), with a white sign on it: a browser
-   window, a terminal prompt, a chart, a pencil. B = the tile, w = the sign, a = one accent, k = a cell that blinks.
-   --x lets a hover rebuild the icon column by column. */
-type Tile = { base: string; top: string; low: string; w: string; a: string; m: string[] };
+   the two marks beside the heading (a lighter top edge, a darker bottom one), with a sign on it: a browser window, a
+   terminal prompt, a chart, a pencil. The tile never changes. The sign has four frames, and a hover plays them in
+   turn (global.css): the page in the window fills in, the prompt turns into a tag, the chart's bars change height,
+   the pencil draws a line. A frame is a list of cells [row, column, kind]: w = the sign, a = an accent, k = a cell
+   that blinks. */
+type Cell = [number, number, string];
+type Tile = { base: string; top: string; low: string; w: string; a: string; frames: Cell[][] };
+const run = (r: number, c0: number, c1: number, k = 'w'): Cell[] => Array.from({ length: c1 - c0 + 1 }, (_, i) => [r, c0 + i, k] as Cell);
+const rowsOf = (r0: number, c0: number, lines: string[]): Cell[] => lines.flatMap((l, j) => [...l].flatMap((ch, i) => (ch === '.' ? [] : [[r0 + j, c0 + i, ch] as Cell])));
+/* the window: a frame with a title bar and two dots, and three lines of page inside */
+const win = (page: string[]): Cell[] => [...run(2, 1, 9), ...rowsOf(3, 1, ['wawawwwww']), ...run(4, 1, 9), ...run(8, 1, 9), ...[5, 6, 7].flatMap((r) => [[r, 1, 'w'], [r, 9, 'w']] as Cell[]), ...rowsOf(5, 2, page)];
+const chev = (cols: number[]): Cell[] => cols.map((c, i) => [3 + i, c, 'w'] as Cell);
+const bars = (hs: number[]): Cell[] => hs.flatMap((h, n) => Array.from({ length: h }, (_, i) => run(8 - i, 2 + n * 3, 3 + n * 3, h === Math.max(...hs) && i === h - 1 ? 'a' : 'w')).flat());
+const pencil = (dx: number, dy = 0): Cell[] => [...run(2 + dy, 7 + dx, 8 + dx), ...[3, 4, 5, 6, 7].flatMap((r) => run(r + dy, 9 - r + dx, 11 - r + dx)), [8 + dy, 2 + dx, 'a'], [8 + dy, 3 + dx, 'w']];
+const tag: Cell[] = [...chev([3, 2, 1, 2, 3]), ...chev([7, 8, 9, 8, 7])], slash: Cell[] = [[6, 4, 'w'], [5, 5, 'w'], [4, 6, 'w']];
 const ICONS: Record<string, Tile> = {
-  site: { base: '#146ef5', top: '#4a90ff', low: '#0b55cc', w: '#ffffff', a: '#146ef5', m: [
-    '.BBBBBBBBB.', 'BBBBBBBBBBB', 'BwwwwwwwwwB', 'BwawawwwwwB', 'BwwwwwwwwwB', 'BwBBBBBBBwB', 'BwBwwwkBBwB', 'BwBBBBBBBwB', 'BwwwwwwwwwB', 'BBBBBBBBBBB', '.BBBBBBBBB.'] },
-  code: { base: '#d97757', top: '#ec9a75', low: '#b45a3c', w: '#ffffff', a: '#ffffff', m: [
-    '.BBBBBBBBB.', 'BBBBBBBBBBB', 'BBBBBBBBBBB', 'BBwBBBBBBBB', 'BBBwBBBBBBB', 'BBBBwBBBBBB', 'BBBwBBBBBBB', 'BBwBBBkkkBB', 'BBBBBBBBBBB', 'BBBBBBBBBBB', '.BBBBBBBBB.'] },
-  app: { base: '#7b5cff', top: '#a08cff', low: '#5a3fd6', w: '#ffffff', a: '#ffb46b', m: [
-    '.BBBBBBBBB.', 'BBBBBBBBBBB', 'BBBBBBBBaaB', 'BBBBBBBBwwB', 'BBBBBwwBwwB', 'BBBBBwwBwwB', 'BBwwBwwBwwB', 'BBwwBwwBwwB', 'BBwwBwwBwwB', 'BBBBBBBBBBB', '.BBBBBBBBB.'] },
-  pen: { base: '#f2eeff', top: '#ffffff', low: '#b9aee6', w: '#120b23', a: '#d97757', m: [
-    '.BBBBBBBBB.', 'BBBBBBBBBBB', 'BBBBBBBwwBB', 'BBBBBBwwwBB', 'BBBBBwwwBBB', 'BBBBwwwBBBB', 'BBBwwwBBBBB', 'BBwwwBBBBBB', 'BBawBBBBBBB', 'BBBBBBBBBBB', '.BBBBBBBBB.'] },
+  site: { base: '#146ef5', top: '#4a90ff', low: '#0b55cc', w: '#ffffff', a: '#146ef5', frames: [
+    win(['.......', '.wwwk..', '.......']), win(['.wwwww.', '.......', '.......']), win(['.wwwww.', '.......', '.ww.ww.']), win(['.wwwww.', '.ww.ww.', '.ww.ww.'])] },
+  code: { base: '#d97757', top: '#ec9a75', low: '#b45a3c', w: '#ffffff', a: '#ffffff', frames: [
+    [...chev([2, 3, 4, 3, 2]), ...run(7, 6, 8, 'k')], tag, [...tag, ...slash], [...tag, ...slash]] },
+  app: { base: '#7b5cff', top: '#a08cff', low: '#5a3fd6', w: '#ffffff', a: '#ffb46b', frames: [bars([3, 5, 7]), bars([5, 3, 6]), bars([7, 5, 3]), bars([4, 7, 5])] },
+  pen: { base: '#f2eeff', top: '#ffffff', low: '#b9aee6', w: '#120b23', a: '#d97757', frames: [
+    pencil(0), [...pencil(1), ...run(9, 2, 2, 'a')], [...pencil(2), ...run(9, 2, 3, 'a')], [...pencil(2, -1), ...run(9, 2, 5, 'a')]] },
 };
 const pxIcon = (name: string) => {
-  const t = ICONS[name], m = t.m, sq = ((CELL - 1) / CELL).toFixed(4), on = (y: number, x: number) => y >= 0 && y < m.length && m[y][x] !== '.';
-  const cells = m.flatMap((row, y) => [...row].map((ch, x) => {
-    if (ch === '.') return '';
-    const fill = ch === 'w' || ch === 'k' ? t.w : ch === 'a' ? t.a : !on(y - 1, x) ? t.top : !on(y + 1, x) ? t.low : t.base;
-    return `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" fill="${fill}"${ch === 'k' ? ' class="k"' : ''} style="--x:${x};--y:${y}"/>`;
-  })).join('');
-  return `<svg class="pxi" viewBox="0 0 ${m[0].length} ${m.length}" width="${m[0].length * CELL}" height="${m.length * CELL}" shape-rendering="crispEdges">${cells}</svg>`;
+  const t = ICONS[name], N = 11, sq = ((CELL - 1) / CELL).toFixed(4);
+  const on = (y: number, x: number) => y >= 0 && y < N && x >= 0 && x < N && !((y === 0 || y === N - 1) && (x === 0 || x === N - 1));
+  const rect = (x: number, y: number, fill: string, cls = '') => `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" fill="${fill}"${cls}/>`;
+  let tile = '';
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (on(y, x)) tile += rect(x, y, !on(y - 1, x) ? t.top : !on(y + 1, x) ? t.low : t.base);
+  const frames = t.frames.map((f, i) => `<g class="f${i ? '' : ' f0'}" style="--f:${i}">${f.map(([y, x, k]) => rect(x, y, k === 'a' ? t.a : t.w, k === 'k' ? ' class="k"' : '')).join('')}</g>`).join('');
+  return `<svg class="pxi" viewBox="0 0 ${N} ${N}" width="${N * CELL}" height="${N * CELL}" shape-rendering="crispEdges">${tile}${frames}</svg>`;
 };
 
 /* structured data: who builds the sites, and the selected work as a list of creative works */

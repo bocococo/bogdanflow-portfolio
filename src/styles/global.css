@@ -958,10 +958,13 @@ dialog.pm:focus { outline: none; }
   .board { min-height: calc(var(--pc) * 34); }
 }
 
-/* --- the services' icons on hover: a wave runs across the tile, every cell hopping up one cell in its turn, for as
+/* --- the services' icons on hover: the tile stays as it is and the sign on it plays its four frames in turn, for as
    long as the cursor stays; nothing else in the row moves --- */
 .svc li:hover h3 { transform: none; }
-.svc li:hover .pxi rect { animation: pxhop 1.5s steps(1) infinite; animation-delay: calc((var(--x) + var(--y)) * 45ms); }
-.svc li:hover .pxi rect.k { animation: pxhop 1.5s steps(1) infinite, pxblink 0.5s steps(1) infinite; animation-delay: calc((var(--x) + var(--y)) * 45ms), 0s; }
-@keyframes pxhop { 0% { transform: translateY(-1px); } 9% { transform: translateY(-2px); } 18% { transform: translateY(-1px); } 27%, 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .svc li:hover .pxi rect, .svc li:hover .pxi rect.k { animation: none; } }
+.svc li:hover .pxi rect { animation: none; }
+.pxi .f { opacity: 0; }
+.pxi .f0 { opacity: 1; }
+.svc li:hover .pxi .f { animation: pxf 1.28s steps(1) infinite; animation-delay: calc(var(--f) * 320ms); }
+.svc li:hover .pxi rect.k { animation: pxblink 1.1s steps(1) infinite; }
+@keyframes pxf { 0% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .svc li:hover .pxi .f { animation: none; } }
