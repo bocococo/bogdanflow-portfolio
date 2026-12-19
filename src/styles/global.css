@@ -904,16 +904,18 @@ dialog.pm:focus { outline: none; }
 .cta h2 { font-size: clamp(36px, 4.4vw, 66px); }
 .cta .kick { font-size: clamp(16px, 1.5vw, 22px); }
 .cdesc { font-size: 15px; line-height: 1.6; max-width: 36ch; margin-top: calc(var(--cell) * 2.5); }
-.cform { gap: 14px; padding: clamp(20px, 2.1vw, 30px); background: var(--ink); color: #120b23; clip-path: var(--px); }
-.cform .fld > span { color: #5b5180; }
-.cform .fld:focus-within > span { color: #120b23; }
-.cform .fld.bad > span { color: #b93a0a; }
-.cform .fld input, .cform .fld textarea { background: #fff; border-color: #cbc2ea; color: #120b23; }
-.cform .fld input::placeholder, .cform .fld textarea::placeholder { color: #9a92b8; }
-.cform .fld input:focus, .cform .fld textarea:focus { border-color: #146ef5; box-shadow: 0 0 0 2px rgba(20, 110, 245, 0.22); }
-.cform .fld.bad input, .cform .fld.bad textarea { border-color: #d9480f; }
+/* the card in the page's own lavenders: the muted violet of the small labels for the card, the page's light ink for
+   the fields, its deep violets for the words */
+.cform { gap: 14px; padding: clamp(20px, 2.1vw, 30px); background: #c4bce3; color: #120b23; clip-path: var(--px); }
+.cform .fld > span { color: #2a2052; }
+.cform .fld:focus-within > span { color: #07040f; }
+.cform .fld.bad > span { color: #8f2f0a; }
+.cform .fld input, .cform .fld textarea { background: #f2eeff; border-color: #a69cca; color: #07040f; }
+.cform .fld input::placeholder, .cform .fld textarea::placeholder { color: #857bb0; }
+.cform .fld input:focus, .cform .fld textarea:focus { border-color: #7b5cff; box-shadow: 0 0 0 2px rgba(123, 92, 255, 0.35); }
+.cform .fld.bad input, .cform .fld.bad textarea { border-color: #c2410c; }
 .cform .fsend { margin-top: 4px; gap: 12px 18px; }
-.cform .fstate { color: #3d3560; }
+.cform .fstate { color: #2a2052; }
 .sunf { max-width: 270px; justify-self: end; }
 @media (max-width: 1080px) {
   .cta .cgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 240px); max-width: 760px; }
@@ -925,23 +927,41 @@ dialog.pm:focus { outline: none; }
   .sunf { justify-self: center; max-width: 220px; }
 }
 
-/* --- the drawing board: the last thing on the page, lower and tighter, with any colour from the palette --- */
-.fbar { border-top: 0; }
-.drawz { position: relative; padding: calc(var(--cell) * 3.5) var(--gutter) calc(var(--cell) * 3); }
-.drawz h2 { font-size: clamp(30px, 3.6vw, 56px); }
+/* --- the drawing board closes the page: the words and the send field on one side, the board in a panel of its own
+   with its tools along the top on the other; a small copyright line in the corner under it, nothing else --- */
+.drawz { position: relative; display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.6fr); column-gap: calc(var(--cell) * 5); row-gap: calc(var(--cell) * 2); align-items: stretch; padding: calc(var(--cell) * 4.5) var(--gutter) calc(var(--cell) * 1.5); }
+.dleft { display: flex; flex-direction: column; justify-content: space-between; gap: calc(var(--cell) * 2.5); }
+.dhead { display: block; margin: 0; }
+.drawz h2 { font-size: clamp(32px, 3.8vw, 58px); }
 .drawz .kick { font-size: clamp(15px, 1.4vw, 20px); margin-bottom: 2px; }
-.dhead { margin-bottom: 0; }
-.ddesc { font-size: 15px; line-height: 1.6; }
-.dtools { margin: calc(var(--cell) * 2) 0 calc(var(--cell) * 1); gap: 12px 28px; }
-.dgroup { gap: 6px; }
+.ddesc { font-size: 15px; line-height: 1.6; max-width: 34ch; margin-top: calc(var(--cell) * 1.5); }
+.dsend { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0; justify-items: start; max-width: 340px; }
+.dsend .fld { width: 100%; }
+.dpanel { background: #0d0820; clip-path: var(--px); display: flex; flex-direction: column; }
+.dtools { margin: 0; padding: 10px 14px; gap: 8px 22px; background: #150d2e; }
+.dgroup { gap: 4px; }
 .sw, .sz { width: 32px; height: 32px; }
 .sw i { width: 20px; height: 20px; }
+.dtool { padding: 8px 11px !important; outline-color: #2f2560; }
 .pick { position: relative; cursor: pointer; }
 .pick::before { content: ''; position: absolute; inset: 5px; clip-path: var(--px-s); background: conic-gradient(#ff4d4d, #ffb02e, #f7e83a, #4bd66b, #2ec4e6, #3b6cff, #b455ff, #ff4d9a, #ff4d4d); }
 .pick i { position: relative; z-index: 1; width: 10px; height: 10px; background: var(--c, #35d07f); clip-path: none; box-shadow: 0 0 0 2px #07040f; }
 .pick input { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
 .pick:focus-within { outline-color: var(--ink); }
-.board { height: calc(var(--pc) * 34); }
-.dsend { margin-top: calc(var(--cell) * 1); gap: 12px 18px; }
-.dsend .fld { flex: 0 1 300px; }
-@media (max-width: 720px) { .board { height: calc(var(--pc) * 30); } .dsend .fld { flex-basis: 100%; } }
+.board { flex: 1 1 auto; height: auto; min-height: calc(var(--pc) * 40); margin: 0; }
+.fnote { grid-column: 1 / -1; margin: 0; text-align: right; color: #6f6699; font-size: 10px; letter-spacing: 0.12em; }
+@media (max-width: 900px) {
+  .drawz { grid-template-columns: minmax(0, 1fr); padding-top: calc(var(--cell) * 3.5); }
+  .dleft { display: contents; }
+  .dsend { order: 3; max-width: none; }
+  .fnote { order: 4; }
+  .board { min-height: calc(var(--pc) * 34); }
+}
+
+/* --- the services' icons on hover: a wave runs across the tile, every cell hopping up one cell in its turn, for as
+   long as the cursor stays; nothing else in the row moves --- */
+.svc li:hover h3 { transform: none; }
+.svc li:hover .pxi rect { animation: pxhop 1.5s steps(1) infinite; animation-delay: calc((var(--x) + var(--y)) * 45ms); }
+.svc li:hover .pxi rect.k { animation: pxhop 1.5s steps(1) infinite, pxblink 0.5s steps(1) infinite; animation-delay: calc((var(--x) + var(--y)) * 45ms), 0s; }
+@keyframes pxhop { 0% { transform: translateY(-1px); } 9% { transform: translateY(-2px); } 18% { transform: translateY(-1px); } 27%, 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .svc li:hover .pxi rect, .svc li:hover .pxi rect.k { animation: none; } }

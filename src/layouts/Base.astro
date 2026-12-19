@@ -108,49 +108,42 @@ const INKS = [
           : <span class="fci"><span class="mono">{l.k}</span><b>{l.v}</b></span>))}
       </div>
 
-      <div class="fbar mono">
-        <span>© {new Date().getFullYear()} {site.name} · {site.location}</span>
-        <nav aria-label="Footer">
-          <a href="/#work">Work</a>
-          <a href="/#awards">Awards</a>
-          <a href="/#about">About</a>
-          <a href="#contact">Contact</a>
-        </nav>
-      </div>
       <section class="drawz" aria-labelledby="draw-h">
-        <div class="dhead">
-          <div>
+        <div class="dleft">
+          <div class="dhead">
             <p class="kick">Your turn,</p>
             <h2 id="draw-h">leave a <em>mark.</em></h2>
+            <p class="ddesc">Draw anything on the grid and send it to me. The best ones may end up animated at the top of this site.</p>
           </div>
-          <p class="ddesc">Draw anything on the grid below and send it to me. The best ones may end up animated at the top of this site.</p>
+          <form class="dsend" data-form="drawing" novalidate>
+            <label class="fld"><span class="mono">Your email or phone</span><input name="contact" autocomplete="email" maxlength="120" placeholder="you@company.com" required /><i aria-hidden="true"></i></label>
+            <button class="btn" type="submit">Send drawing</button>
+            <p class="fstate mono" role="status" aria-live="polite"></p>
+          </form>
         </div>
-        <div class="dtools" role="toolbar" aria-label="Drawing tools">
-          <div class="dgroup" aria-label="Colour">
-            {INKS.map((c, i) => <button type="button" class="sw" data-color={c.hex} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={c.name}><i style={`--c:${c.hex}`}></i></button>)}
-            <label class="sw pick" data-pick title="Any colour"><i></i><input type="color" value="#35d07f" aria-label="Pick any colour" /></label>
+        <div class="dpanel">
+          <div class="dtools" role="toolbar" aria-label="Drawing tools">
+            <div class="dgroup" aria-label="Colour">
+              {INKS.map((c, i) => <button type="button" class="sw" data-color={c.hex} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={c.name}><i style={`--c:${c.hex}`}></i></button>)}
+              <label class="sw pick" data-pick title="Any colour"><i></i><input type="color" value="#35d07f" aria-label="Pick any colour" /></label>
+            </div>
+            <div class="dgroup" aria-label="Brush size">
+              {[1, 2, 4].map((n, i) => <button type="button" class="sz" data-size={n} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`Brush ${n}`}><i style={`--n:${n}`}></i></button>)}
+            </div>
+            <div class="dgroup">
+              <button type="button" class="dtool mono" data-tool="erase" aria-pressed="false">Eraser</button>
+              <button type="button" class="dtool mono" data-act="undo">Undo</button>
+              <button type="button" class="dtool mono" data-act="clear">Clear</button>
+              <button type="button" class="dtool mono" data-act="download" hidden>Download PNG</button>
+            </div>
           </div>
-          <div class="dgroup" aria-label="Brush size">
-            {[1, 2, 4].map((n, i) => <button type="button" class="sz" data-size={n} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`Brush ${n}`}><i style={`--n:${n}`}></i></button>)}
-          </div>
-          <div class="dgroup">
-            <button type="button" class="dtool mono" data-tool="erase" aria-pressed="false">Eraser</button>
-            <button type="button" class="dtool mono" data-act="undo">Undo</button>
-            <button type="button" class="dtool mono" data-act="clear">Clear</button>
-            <button type="button" class="dtool mono" data-act="download" hidden>Download PNG</button>
+          <div class="board" data-board>
+            <canvas aria-label="Drawing board: draw with the mouse or a finger"></canvas>
+            <span class="bhint mono" aria-hidden="true">Draw here</span>
           </div>
         </div>
-        <div class="board" data-board>
-          <canvas aria-label="Drawing board: draw with the mouse or a finger"></canvas>
-          <span class="bhint mono" aria-hidden="true">Draw here</span>
-        </div>
-        <form class="dsend" data-form="drawing" novalidate>
-          <label class="fld"><span class="mono">Your email or phone</span><input name="contact" autocomplete="email" maxlength="120" placeholder="you@company.com" required /><i aria-hidden="true"></i></label>
-          <button class="btn" type="submit">Send drawing</button>
-          <p class="fstate mono" role="status" aria-live="polite"></p>
-        </form>
+        <p class="fnote mono">© {new Date().getFullYear()} {site.name}</p>
       </section>
-
     </footer>
 
     <slot name="after" />

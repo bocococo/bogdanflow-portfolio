@@ -59,8 +59,9 @@ const WF_S = [
 ];
 /* Claw'd at two sizes: A = arm, L = leg */
 const rows = (n: number, s: string) => Array<string>(n).fill(s);
-const CL_L = [...rows(4, '....################....'), ...rows(4, 'AAAA################AAAA'), ...rows(4, '....################....'), ...rows(4, '....LL..LL....LL..LL....')];
-const CL_S = [...rows(3, '...############...'), ...rows(3, 'AAA############AAA'), ...rows(3, '...############...'), ...rows(3, '...LL.LL..LL.LL...')];
+/* as tall as the Webflow mark beside it at either size, and about as wide */
+const CL_L = [...rows(5, '.....####################.....'), ...rows(5, 'AAAAA####################AAAAA'), ...rows(5, '.....####################.....'), ...rows(5, '.....LL...LL......LL...LL.....')];
+const CL_S = [...rows(4, '....##############....'), ...rows(4, 'AAAA##############AAAA'), ...rows(4, '....##############....'), ...rows(3, '....LL.LL....LL.LL....')];
 
 /* everything that changes with the size, in cells: the sprites; the Webflow eyes (where, the white and the pupil);
    Claw'd's eyes (where, width and height) and how far its arms go up; the gap between the two */
@@ -68,8 +69,8 @@ type Size = {
   flow: string[]; code: string[]; wEyes: number[][]; white: number; pupil: number;
   cEyes: number[][]; ew: number; eh: number; lift: number; gap: number;
 };
-const BIG: Size = { flow: WF_L, code: CL_L, wEyes: [[3, 1], [13, 1]], white: 4, pupil: 2, cEyes: [[6, 2], [16, 2]], ew: 2, eh: 3, lift: 2, gap: 6 };
-const SMALL: Size = { flow: WF_S, code: CL_S, wEyes: [[2, 1], [10, 1]], white: 3, pupil: 1, cEyes: [[5, 2], [11, 2]], ew: 2, eh: 2, lift: 1, gap: 4 };
+const BIG: Size = { flow: WF_L, code: CL_L, wEyes: [[3, 1], [13, 1]], white: 4, pupil: 2, cEyes: [[8, 3], [20, 3]], ew: 2, eh: 4, lift: 3, gap: 6 };
+const SMALL: Size = { flow: WF_S, code: CL_S, wEyes: [[2, 1], [10, 1]], white: 3, pupil: 1, cEyes: [[6, 2], [14, 2]], ew: 2, eh: 3, lift: 2, gap: 4 };
 const span = (s: Size) => (s.flow[0].length + s.code[0].length + s.gap) * CELL;
 
 type Bot = {

@@ -6,7 +6,7 @@
 import { CELL } from './grid';
 
 const RULES: [string, 'sec' | 'row' | 'field', 't' | 'b'][] = [
-  ['.fcontact', 'sec', 't'], ['.fbar', 'sec', 't'],
+  ['.fcontact', 'sec', 't'],
   ['.svc li', 'row', 't'], ['.svc li:last-child', 'row', 'b'],
   ['.aw li', 'row', 't'], ['.pts li', 'row', 't'], ['.pts li:last-child', 'row', 'b'],
   ['.proc .pw .step:not(:first-of-type)', 'row', 't'], ['.next a', 'row', 't'],

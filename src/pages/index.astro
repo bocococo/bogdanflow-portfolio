@@ -26,7 +26,7 @@ const pxIcon = (name: string) => {
   const cells = m.flatMap((row, y) => [...row].map((ch, x) => {
     if (ch === '.') return '';
     const fill = ch === 'w' || ch === 'k' ? t.w : ch === 'a' ? t.a : !on(y - 1, x) ? t.top : !on(y + 1, x) ? t.low : t.base;
-    return `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" fill="${fill}"${ch === 'k' ? ' class="k"' : ''} style="--x:${x}"/>`;
+    return `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" fill="${fill}"${ch === 'k' ? ' class="k"' : ''} style="--x:${x};--y:${y}"/>`;
   })).join('');
   return `<svg class="pxi" viewBox="0 0 ${m[0].length} ${m.length}" width="${m[0].length * CELL}" height="${m.length * CELL}" shape-rendering="crispEdges">${cells}</svg>`;
 };
