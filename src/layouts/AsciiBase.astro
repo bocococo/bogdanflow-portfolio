@@ -71,7 +71,8 @@ const INKS = [
     <slot name="head" />
   </head>
   <body>
-    <!-- the ASCII version: no pixel field; every graphic is drawn in text by src/ascii -->
+    <!-- the pixel field still runs underneath, unseen: src/ascii/page.ts reads it and writes it in letters -->
+    <canvas id="field" aria-hidden="true"></canvas>
 
     <a class="btn toplink" id="toplink" href="#contact">Get in touch</a>
 

@@ -1,7 +1,6 @@
-/* The ASCII version's entry. For now it keeps the page's other modules from the pixel version (src/motion/main.ts)
-   and replaces the hero: the layout has no #field canvas, so the pixel field (Starry Night, grid, trail) stays off.
-   The other graphics move over to text one by one, each replacing its pixel module here. */
+/* The ASCII version's entry: the pixel version runs as it is (src/motion/main.ts), unseen, and page.ts writes all of
+   it in letters, one size, one grid, over the page. */
 import '../motion/main';
-import { initHero } from './hero';
+import { initPage } from './page';
 
-initHero();
+initPage();

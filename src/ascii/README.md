@@ -1,48 +1,41 @@
-# ASCII verzija sajta
+# ASCII verzija (/ascii)
 
-Zasebna verzija na `/ascii/`. Sve što je u glavnoj verziji nacrtano pikselima ovdje se crta slovima i ciframa.
-Glavna verzija (`/`) se ne dira: ASCII ima svoj layout (`src/layouts/AsciiBase.astro`), stranicu
-(`src/pages/ascii/index.astro`), stilove (`src/styles/ascii.css`) i kod (`src/ascii/`).
+Ista stranica i isti tekstovi kao glavna verzija, ali je sve osim teksta ispisano slovima: grafike, slike projekata,
+videi, ikone, dugmad i linije. Sva slova su iste veličine i stoje na jednoj mreži koja se skrola sa stranicom.
 
-## Gdje se šta podešava
+## Kako radi
+- Pikselna verzija (`src/motion`) radi ispod, nevidljiva.
+- `page.ts` svaki frejm smanji sve što je na ekranu u malu sliku: jedan piksel je jedna ćelija slova.
+- Svaku ćeliju piše riječju sa sajta, po tonu:
+  - tamni tonovi dobijaju lagane riječi (`craft`, `pixel`, `read`);
+  - svijetli tonovi dobijaju guste riječi (`WEBFLOW`, `BOGDAN`).
+- Boja je boja grafike, a svjetlina je providnost slova.
+- Ćelija se mijenja samo kad joj se promijeni ton.
+- Ćelije ispod teksta ostaju prazne, pa se tekst uvijek čita.
+- Pod kursorom se slova razmaknu, pređu u velika slova i posvijetle, pa se vrate.
+- Fotografija ili video projekta pod kursorom se izoštri u pravu sliku.
 
-| Šta | Gdje |
-| --- | --- |
-| Veličina slova u heroju | `src/ascii/hero.ts`, `MAIN.fs` (sad širina slike / 118, između 10 i 14 px) i `MAIN.lh` (prored) |
-| Sloj koda iza slike | `BACK` (veličina, debljina, providnost) |
-| Riječi na zvijezdama | `FRONT` (debljina, providnost) |
-| Brzina toka neba | `FLOW.speed` (px u sekundi), `FLOW.spread` (razlika među redovima) |
-| Kursor | `PUSH` (`push` razmicanje, `swirl` okretanje, `hole` rupa u sredini) |
-| Paralaksa slojeva | `PARALLAX` |
-| Boje | `NIGHT` = boje slike iz pikselne verzije (`STARRY_COLORS`), `UP` = boja pod kursorom, `ALPHA` = jačina po boji |
-| Ton (debljina slova) | `WEIGHTS` i `CUT`: koja klasa slike ide kojom debljinom (300 tamno, 500 srednje, 800 svijetlo) |
-| Koliko često se red osvježava | `REFRESH` (sekunde; treperenje zvijezda i tok boja) |
-| Skup znakova | `src/ascii/engine.ts`: `LETTERS`, `DIGITS`, `SYMBOLS` |
-| Tekstovi u grafikama | `src/ascii/content.ts` (samo stvarni tekstovi sa sajta) |
+## Gdje se podešava (vrh `src/ascii/page.ts`)
+| Šta | Konstanta |
+|---|---|
+| veličina slova, prored, debljina | `CELL` (fs 9 px, lh 1, weight 560) |
+| broj tonova (riječi) | `BANDS` |
+| koja svjetlina je najtamniji/najsvjetliji ton | `TONE` |
+| providnost slova od tamnog do svijetlog | `ALPHA` |
+| talasasto polje u pozadini | `FIELD` (boja, jačina, brzina, gustina) |
+| kursor (radijus, razmak, okret) | `CURSOR` |
+| riječi za tonove | `TONE_WORDS` u `src/ascii/content.ts` |
 
-## Popis grafika i status
-
-| Grafika | Gdje | Status |
-| --- | --- | --- |
-| Starry Night (hero) | `#hero` | Gotovo: tri sloja (kod, slika od hero teksta, riječi na zvijezdama), tok neba, treperenje, kursor |
-| Mreža 7 px preko stranice | `#field` | Čeka potvrdu (postaće valovito polje slova) |
-| Trag kursora | field.ts | Čeka potvrdu |
-| Vatromet na klik, FLOW pečat | field.ts | Čeka potvrdu |
-| Okvir selekcije (404) | field.ts | Čeka potvrdu |
-| Zvijezda u Awards | `#awards` | Čeka potvrdu |
-| Tajne poruke i peeks | secrets.ts | Čeka potvrdu |
-| Veliki talas | `#process` | Čeka potvrdu |
-| Suncokreti | `#contact` | Čeka potvrdu |
-| David | `#about` | Čeka potvrdu |
-| Božuri | `#about` | Čeka potvrdu |
-| Webflow i Clawd maskote | `#build` | Čeka potvrdu |
-| Tabla za crtanje | footer | Čeka potvrdu |
-| Talas na dugmadima | `.btn`, `.toplink` | Čeka potvrdu |
-| Kartice preporuka | lane.ts | Čeka potvrdu |
-| Slike projekata (dither maska) | `.pxg` | Čeka potvrdu (slike od imena i podataka projekta, izoštravanje na hover) |
-| Rotirajući 3D oblik | novo | Čeka potvrdu (tunel od slova, osvijetljen) |
-| Prelazi između sekcija | novo | Čeka potvrdu (slova se rasipaju i slažu) |
-| Stepenasti uglovi, tačkaste linije, ikone usluga, strelice, `.spark` | CSS/SVG | Čeka potvrdu |
-
-Dok se ne potvrdi hero, ostale sekcije u ASCII verziji koriste pikselne module glavne verzije.
-Mreža preko cijele stranice i trag kursora tamo još nisu uključeni.
+## Popis i status
+| Grafika | Status |
+|---|---|
+| Starry Night u heroju, mreža stranice, trag kursora (#field) | slova |
+| Kartice projekata (videi) | slova, izoštravanje na hover |
+| David, Kosovski božuri, Hokusaijev talas, Suncokreti | slova |
+| Webflow i Claude maskote, ikone usluga, logo | slova |
+| Dugmad i hover talas na njima | slova |
+| Linije između redova, polja forme, footer | linije od slova |
+| Brojači | tekst (HTML), kao i ostali tekst |
+| Svjedočanstva (kartice i avatari) | slova |
+| Ploča za crtanje | slova |
+| Paneli projekata (dialog) | poseban sloj slova unutar panela |
