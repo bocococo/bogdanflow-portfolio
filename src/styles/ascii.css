@@ -1,0 +1,5 @@
+/* The ASCII version (src/pages/ascii, src/ascii): the same page and styles, its graphics drawn in text on canvases.
+   Only this layout loads this file, and every rule is scoped to html.ascii. */
+html.ascii .hero { isolation: isolate; }
+html.ascii .ascii-hero { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; pointer-events: none; }
+html.ascii .hero > .hart, html.ascii .hero > .hhead { position: relative; z-index: 1; }

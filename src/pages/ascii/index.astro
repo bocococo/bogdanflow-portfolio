@@ -1,0 +1,254 @@
+---
+import Base from '../../layouts/AsciiBase.astro';
+import ProjectPanel from '../../components/ProjectPanel.astro';
+import { site, projects, testimonials, process, stack } from '../../data/site';
+import { CELL } from '../../motion/grid';
+
+const quotes = Object.values(testimonials);
+
+/* the services' icons, drawn in the page's pixels: one letter a cell, 9 by 7 cells, a 6px square in each 7px cell
+   (buttons.ts and duo.ts use the same grid). --x lets a hover rebuild the icon column by column. */
+/* the services' icons: line drawings in two blues with one orange detail each, on the page's cells */
+const INK: Record<string, string> = { b: '#146ef5', l: '#8fb6ff', o: '#d97757' };
+const ICONS: Record<string, string[]> = {
+  site: ['bbbbbbbbb', 'b.o.....b', 'bbbbbbbbb', 'b.......b', 'b.llll..b', 'b.......b', 'bbbbbbbbb'], /* a browser window */
+  code: ['.........', '..b...b..', '.b..o..b.', 'b..ooo..b', '.b..o..b.', '..b...b..', '.........'], /* brackets round Claude's spark */
+  app: ['.........', '......o..', '....b.o..', '....b.o..', '..l.b.o..', '..l.b.o..', 'bbbbbbbbb'], /* a bar chart */
+  pen: ['.......ll', '......bb.', '.....bb..', '....bb...', '...bb....', '..bb.....', '.o.......'], /* a pencil */
+};
+const pxIcon = (name: string) => {
+  const m = ICONS[name], sq = ((CELL - 1) / CELL).toFixed(4);
+  const cells = m.flatMap((row, y) => [...row].map((ch, x) => (ch === '.' ? '' : `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" fill="${INK[ch]}" style="--x:${x}"/>`))).join('');
+  return `<svg class="pxi" viewBox="0 0 ${m[0].length} ${m.length}" width="${m[0].length * CELL}" height="${m.length * CELL}" shape-rendering="crispEdges">${cells}</svg>`;
+};
+
+/* structured data: who builds the sites, and the selected work as a list of creative works */
+const home = 'https://bogdanflow.com/';
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'Person', '@id': `${home}#me`, name: site.name, jobTitle: site.role, description: site.description, url: home,
+      address: { '@type': 'PostalAddress', addressCountry: 'BA' },
+      knowsAbout: ['Webflow development', 'Figma to Webflow', 'Web animation', 'Web apps', 'AI-assisted development with Claude', 'Web design'] },
+    { '@type': 'ItemList', name: 'Selected work', itemListElement: projects.map((p, i) => ({
+      '@type': 'ListItem', position: i + 1,
+      item: { '@type': 'CreativeWork', '@id': `${home}#work-${p.slug}`, name: p.name, headline: p.title, description: p.lead, url: p.url,
+        dateCreated: p.year, image: `${home}media/${p.slug}/card.webp`, creator: { '@id': `${home}#me` },
+        ...(p.awards.length ? { award: p.awards.map((a) => `${a.org}: ${a.title}`) } : {}) },
+    })) },
+  ],
+};
+
+/* Pixel gradient over the bottom of each project card, used as a mask over the page colour: pixels (cells of the
+   page grid, a pixel smaller than the cell) in full rows, each row a small step more opaque towards the bottom along an ease-in curve, so
+   the media dissolves softly into the page; the lines between pixels fade with them, slightly stronger. */
+const ditherSvg = (() => {
+  const C = CELL, COLS = 32, ROWS = 26; /* about 180px high */
+  let rows = '';
+  for (let r = 0; r < ROWS; r++) {
+    const k = (r + 1) / ROWS, op = 0.98 * k ** 2.1; /* top row ~0, bottom row 0.98 */
+    const line = Math.min(1, op * 1.18 + 0.01);
+    let cells = '', lines = `<rect x="0" y="${r * C + C - 1}" width="${COLS * C}" height="1"/>`;
+    for (let c = 0; c < COLS; c++) {
+      cells += `<rect x="${c * C}" y="${r * C}" width="${C - 1}" height="${C - 1}"/>`;
+      lines += `<rect x="${c * C + C - 1}" y="${r * C}" width="1" height="${C - 1}"/>`;
+    }
+    rows += `<g fill-opacity="${op.toFixed(3)}">${cells}</g><g fill-opacity="${line.toFixed(3)}">${lines}</g>`;
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${COLS * C}" height="${ROWS * C}" shape-rendering="crispEdges" fill="#000">${rows}</svg>`;
+  return { url: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, w: COLS * C, h: ROWS * C };
+})();
+---
+
+<Base>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
+  <section class="hero" id="hero">
+    <div class="hart hart-home" data-art><p class="plate"><em>The Starry Night</em> · Vincent van Gogh, 1889</p></div>
+    <div class="hhead hmin">
+      <h1 class="hl"><span class="ln"><span>Built to the <em>pixel.</em></span></span></h1>
+      <p class="hsub">Senior web developer, ten years in the craft and over 200 clients. I build websites in Webflow and apps in code with Claude, delivered exactly as designed.</p>
+      <div class="hcta"><a class="btn hbtn" href="#contact">Start a project</a><a class="hmore mono" href="#work">See the work ↓</a></div>
+    </div>
+  </section>
+
+  <section class="intro">
+    <div class="wrap">
+      <p class="kick">Selected</p>
+      <h2 class="pxhead"><em>work.</em></h2>
+      <p class="inote mono">{String(projects.length).padStart(2, '0')} of 200+ projects</p>
+    </div>
+  </section>
+
+  <section class="work" id="work" aria-label="Selected work">
+    <div class="wrap pgrid" style={`--pxg:${ditherSvg.url};--pxgw:${ditherSvg.w}px;--pxgh:${ditherSvg.h}px`}>
+        {
+          projects.map((p) => (
+            <a class="slide reveal" href={`#work-${p.slug}`} aria-haspopup="dialog">
+              <div class="csm">
+                <video src={`/media/${p.slug}/card.mp4`} poster={`/media/${p.slug}/card.webp`} autoplay loop muted playsinline preload="none" />
+                <span class="pxg" aria-hidden="true" />
+                {p.awards.length > 0 && <span class={`tag ctag t-${p.slug}`}>{p.awards.length} awards</span>}
+                <p class="cmeta mono"><span class="sec">{p.sector} · </span>{p.year}</p>
+              </div>
+              <p class="t">{p.name}</p>
+            </a>
+          ))
+        }
+    </div>
+  </section>
+
+  <div class="sheet">
+    <section class="nums" aria-label="In numbers">
+      <div class="wrap">
+        <div class="reveal"><b class="cnt" data-v="10" data-suf="+">10+</b><span>years in <em>development</em></span></div>
+        <div class="reveal"><b class="cnt" data-v="200" data-suf="+">200+</b><span>clients <em>served</em></span></div>
+        <div class="reveal"><b class="cnt" data-v="12">12</b><span>awards <em>for three sites</em></span></div>
+      </div>
+    </section>
+
+    <section class="ed" id="about">
+      <div class="wrap">
+        <div class="eh reveal">
+          <p class="kick">I’m Bogdan,</p>
+          <h2>a developer who works<br /> like a <em>sculptor.</em></h2>
+        </div>
+        <div class="abtrack">
+        <div class="ab">
+          <figure class="sculpt">
+            <canvas id="david" aria-hidden="true"></canvas>
+            <figcaption class="plate"><em>David</em> · Michelangelo, 1501–04</figcaption>
+          </figure>
+          <div class="abt">
+            <p class="say">Michelangelo is said to have seen the figure inside the block before he touched it. The work was taking away everything that wasn’t the figure.</p>
+            <p>The marble had been started by two sculptors before him and left in the yard of the cathedral workshop for twenty-five years. He was twenty-six when he took it on, and three years later David stood in front of the Palazzo Vecchio.</p>
+            <p>Building from a design is the same kind of work. The figure is already drawn; the job is to take away everything that doesn’t match it.</p>
+          </div>
+        </div>
+        </div>
+        <div class="abtrack bztrack">
+        <div class="ab bz">
+          <div class="abt">
+            <p class="say">A painting is mostly there long before it is finished. What is left is the details, a touch here and a touch there, and the red that brings the whole field into flower.</p>
+            <p>Websites are the same. The structure goes up quickly; the last ten percent is the details: the spacing, the timing of a hover, the line that breaks one word too early. After ten years and more than 200 client projects, that ten percent is where most of my time goes.</p>
+            <p>I work in Webflow, write custom code with Claude, and take on the design when a project needs it. The work has won 12 awards on Awwwards, FWA and CSS Design Awards. One person, from the first file to launch.</p>
+            <p><a class="btn" href="#contact">Start a project</a></p>
+          </div>
+          <figure class="meadow">
+            <canvas id="peonies" aria-hidden="true"></canvas>
+            <figcaption class="plate"><em>Kosovo Peonies (Gračanica)</em> · Nadežda Petrović, 1913</figcaption>
+          </figure>
+        </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="sheet">
+    <section class="ed" id="build">
+      <div class="wrap">
+        <div class="eh ehb reveal">
+          <div>
+            <p class="kick">What I</p>
+            <h2><em>build.</em></h2>
+          </div>
+          <div class="duo" aria-hidden="true">
+            <span class="bw"><svg class="bot" viewBox="0 0 32 20" data-bot="flow" shape-rendering="crispEdges"></svg></span>
+            <svg class="plus" viewBox="0 0 5 5" shape-rendering="crispEdges"></svg>
+            <span class="bw"><svg class="bot" viewBox="0 0 24 16" data-bot="code" shape-rendering="crispEdges"></svg></span>
+          </div>
+        </div>
+        <div class="eb reveal">
+          <p>Two tools, used together. Webflow where your team needs to run the site, and code written with Claude where the idea needs more than a CMS can give.</p>
+        </div>
+        <ol class="svc">
+          <li class="reveal"><span class="mono">01</span><h3><span class="pxw" set:html={pxIcon('site')} /><span>Webflow <em>development</em></span></h3><p>Marketing sites, CMS builds and migrations, structured so your team can edit and publish without calling a developer.</p></li>
+          <li class="reveal"><span class="mono">02</span><h3><span class="pxw" set:html={pxIcon('code')} /><span>Vibe coding <em>with Claude</em></span></h3><p>Custom sites, generative visuals and interactions written in code, the way this one is. The speed of AI with a senior developer checking every line.</p></li>
+          <li class="reveal"><span class="mono">03</span><h3><span class="pxw" set:html={pxIcon('app')} /><span>Web <em>apps</em></span></h3><p>Dashboards, internal tools and small products with real logic behind them, from a working prototype to something people log into.</p></li>
+          <li class="reveal"><span class="mono">04</span><h3><span class="pxw" set:html={pxIcon('pen')} /><span>Design, <em>when needed</em></span></h3><p>No designer on the project? I take it from the brief to a finished interface, then build what I drew.</p></li>
+        </ol>
+        <p class="stack reveal">{stack.map((x, n) => <>{n > 0 && <i> / </i>}{n % 2 ? <em>{x.t.replace('.', '')}</em> : x.t.replace('.', '')}</>)}</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="proc" id="process">
+    <div class="wrap">
+      <div class="ph reveal">
+        <h2>Read. Build.<br /><em>Animate.</em> Hand over.</h2>
+        <p class="pd">Hokusai drew the wave and a carver cut it into wood, line for line, so every print matched the drawing. A project with me runs the same way, in four steps.</p>
+      </div>
+      <div class="pw">
+      <div class="flow">
+        <canvas id="flow" aria-hidden="true"></canvas>
+        <p class="plate"><em>The Great Wave off Kanagawa</em> · Katsushika Hokusai, c. 1831</p>
+      </div>
+      <div class="steps reveal">
+        <span class="pxrail" aria-hidden="true"><i /></span>
+        {
+          process.map((s) => (
+            <div class="step">
+              <div class="dl"><span class="dn">{s.n}</span><span class="dt">{s.t}</span></div>
+              <p class="dd">{s.d}</p>
+              <span class="pxline" aria-hidden="true"><i /></span>
+            </div>
+          ))
+        }
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sheet">
+    <section class="ed" id="awards" data-zone="star">
+      <div class="wrap">
+        <div class="eh reveal">
+          <p class="kick">Recognition</p>
+          <h2>Twelve <em>awards,</em><br />three websites.</h2>
+        </div>
+        <div class="eb reveal">
+          <p>Awards go to the whole team behind a site. My part is making sure nothing is lost between the design and the browser.</p>
+        </div>
+        <div class="aw">
+          {
+            projects.filter((p) => p.awards.length).map((p) => (
+              <div class="awc reveal">
+                <a class="awn" href={`#work-${p.slug}`} aria-haspopup="dialog"><em>{p.name}</em><sup>{p.awards.length}</sup></a>
+                <ul>
+                  {p.awards.map((a) => (
+                    <li><a href={a.url} target="_blank" rel="noopener"><b>{a.org}</b><span>{a.title}</span></a></li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="caro" id="words" aria-labelledby="words-h">
+    <div class="ch reveal">
+      <p class="kick">Testimonials,</p>
+      <h2 id="words-h">In their <em>words.</em></h2>
+    </div>
+    <div class="tmarq">
+      <div class="tlane">
+        {
+          [0, 1, 2, 3].map((n) =>
+            quotes.map((q) => (
+              <figure class="tq" aria-hidden={n > 0 ? 'true' : undefined}>
+                <blockquote><p>“{q.quote[0]}”</p></blockquote>
+                <figcaption>
+                  <img src={q.photo} alt="" width="54" height="54" loading="lazy" />
+                  <span><b>{q.who}</b><span class="mono">{q.role}</span></span>
+                </figcaption>
+              </figure>
+            ))
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <Fragment slot="after">{projects.map((p, i) => <ProjectPanel p={p} i={i} />)}</Fragment>
+</Base>

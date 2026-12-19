@@ -1,0 +1,164 @@
+---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '../styles/global.css';
+import '../styles/ascii.css';
+import { site } from '../data/site';
+import fs from 'node:fs';
+import path from 'node:path';
+
+/* Heading face. Cabinet Grotesk by default; PUBLIC_DISPLAY=<name> builds another (PUBLIC_DISPLAY=geist for none).
+   Self-hosted faces need their WOFF2 in public/fonts; Fontshare faces (ITF Free Font License: free for commercial
+   use, files not redistributed) load from Fontshare. */
+type Face = { family: string; file?: string; css?: string; weight?: string; tune?: string };
+const H = ['.hl', '.hdesc', '.ed h2', '.proc h2', '.caro h2', '.cta h2', '.drawz h2', '.fci b', '.next b', '.slide .t', '.count b', '.nf h1'].map((x) => `html ${x}`).join(','); /* html prefix: wins over the stylesheet loaded after it */
+const DISPLAY: Record<string, Face> = {
+  archia: { family: 'Archia', file: 'archia.woff2', weight: '400' },
+  mersad: { family: 'Mersad', file: 'mersad.woff2', weight: '100 900' },
+  clash: { family: 'Clash Display', css: 'https://api.fontshare.com/v2/css?f[]=clash-display@1&display=swap', tune: `${H}{font-weight:500;letter-spacing:-0.02em}` },
+  cabinet: { family: 'Cabinet Grotesk', css: 'https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@1&f[]=boska@401,301&display=swap', tune: `${H}{font-weight:500;letter-spacing:-0.03em}` },
+};
+const pick = DISPLAY[import.meta.env.PUBLIC_DISPLAY || 'cabinet'];
+const display = pick && (pick.css || (pick.file && fs.existsSync(path.join(process.cwd(), 'public/fonts', pick.file)))) ? pick : null;
+const displayCss = display
+  ? (display.file ? `@font-face{font-family:'${display.family}';src:url('/fonts/${display.file}') format('woff2');font-weight:${display.weight};font-display:swap}` : '') +
+    `html:root{--display:'${display.family}',var(--sans)}` + (display.tune ?? '')
+  : '';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = site.description } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.role}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+/* footer contacts; a link without a URL yet shows as plain text */
+const links = [
+  { k: 'Email', v: site.email, url: `mailto:${site.email}` },
+  { k: 'Phone', v: site.phone.label, url: site.phone.url },
+  { k: 'Telegram', v: site.telegram.handle, url: site.telegram.url },
+  { k: 'WhatsApp', v: site.whatsapp.url ? 'Message me' : 'Link coming soon', url: site.whatsapp.url },
+];
+/* the drawing board's colours (board.ts uses the same order) */
+const INKS = [
+  { name: 'Webflow blue', hex: '#146ef5' }, { name: 'Purple', hex: '#7b5cff' }, { name: 'Claude orange', hex: '#d97757' },
+  { name: 'Orange', hex: '#ff9a2e' }, { name: 'White', hex: '#f2eeff' }, { name: 'Pale blue', hex: '#8fb6ff' },
+];
+---
+
+<!doctype html>
+<html lang="en" class="ascii">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#07040F" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+    <Fragment set:html={'<!-- Built to the pixel: every animation here is hand-written canvas code, no libraries. If you are reading this, say hi. -->'} />
+    <script is:inline>document.documentElement.classList.add("js");</script>
+    {display?.file && <link rel="preload" href={`/fonts/${display.file}`} as="font" type="font/woff2" crossorigin />}
+    {display?.css && <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />}
+    {display?.css && <link rel="stylesheet" href={display.css} />}
+    {display && <style set:html={displayCss} />}
+    <slot name="head" />
+  </head>
+  <body>
+    <!-- the ASCII version: no pixel field; every graphic is drawn in text by src/ascii -->
+
+    <a class="btn toplink" id="toplink" href="#contact">Get in touch</a>
+
+    <main id="top">
+      <slot />
+
+      <section class="cta" id="contact" aria-labelledby="contact-h">
+        <div class="wrap cgrid">
+          <div class="cleft">
+          <div class="reveal">
+            <p class="kick">Let’s</p>
+            <h2 id="contact-h">start a <em>project.</em></h2>
+            <p class="cdesc">Send the design, the brief or just the idea. I read every message myself and come back with an honest view on scope, timing and whether Webflow or code is the right build.</p>
+          </div>
+          <form class="cform reveal" data-form="contact" novalidate>
+            <label class="fld"><span class="mono">Name</span><input name="name" autocomplete="name" maxlength="80" required /><i aria-hidden="true"></i></label>
+            <label class="fld"><span class="mono">Email or phone</span><input name="contact" autocomplete="email" maxlength="120" required /><i aria-hidden="true"></i></label>
+            <label class="fld"><span class="mono">Message</span><textarea name="message" rows="3" maxlength="1200" required></textarea><i aria-hidden="true"></i></label>
+            <div class="fsend">
+              <button class="btn" type="submit">Send message</button>
+              <p class="fstate mono" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+          </div>
+          <div class="sunf">
+            <canvas id="sunflowers" aria-hidden="true"></canvas>
+            <p class="plate"><em>Sunflowers</em> · Vincent van Gogh, 1888</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="fcontact">
+        {links.map((l) => (l.url
+          ? <a class="fci" href={l.url} target={l.url.startsWith('http') ? '_blank' : undefined} rel={l.url.startsWith('http') ? 'noopener' : undefined}><span class="mono">{l.k}</span><b>{l.v}</b></a>
+          : <span class="fci"><span class="mono">{l.k}</span><b>{l.v}</b></span>))}
+      </div>
+
+      <section class="drawz" aria-labelledby="draw-h">
+        <div class="dhead">
+          <div>
+            <p class="kick">Your turn,</p>
+            <h2 id="draw-h">leave a <em>mark.</em></h2>
+          </div>
+          <p class="ddesc">Draw anything on the grid below and send it to me. The best ones may end up animated at the top of this site.</p>
+        </div>
+        <div class="dtools" role="toolbar" aria-label="Drawing tools">
+          <div class="dgroup" aria-label="Colour">
+            {INKS.map((c, i) => <button type="button" class="sw" data-color={i + 1} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={c.name}><i style={`--c:${c.hex}`}></i></button>)}
+          </div>
+          <div class="dgroup" aria-label="Brush size">
+            {[1, 2, 4].map((n, i) => <button type="button" class="sz" data-size={n} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`Brush ${n}`}><i style={`--n:${n}`}></i></button>)}
+          </div>
+          <div class="dgroup">
+            <button type="button" class="dtool mono" data-tool="erase" aria-pressed="false">Eraser</button>
+            <button type="button" class="dtool mono" data-act="undo">Undo</button>
+            <button type="button" class="dtool mono" data-act="clear">Clear</button>
+            <button type="button" class="dtool mono" data-act="download" hidden>Download PNG</button>
+          </div>
+        </div>
+        <div class="board" data-board>
+          <canvas aria-label="Drawing board: draw with the mouse or a finger"></canvas>
+          <span class="bhint mono" aria-hidden="true">Draw here</span>
+        </div>
+        <form class="dsend" data-form="drawing" novalidate>
+          <label class="fld"><span class="mono">Your email or phone</span><input name="contact" autocomplete="email" maxlength="120" required /><i aria-hidden="true"></i></label>
+          <button class="btn" type="submit">Send drawing</button>
+          <p class="fstate mono" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <div class="fbar mono">
+        <span>© {new Date().getFullYear()} {site.name} · {site.location}</span>
+        <nav aria-label="Footer">
+          <a href="#work">Work</a>
+          <a href="#awards">Awards</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </div>
+    </footer>
+
+    <slot name="after" />
+
+    <script>
+      import '../ascii/main';
+    </script>
+  </body>
+</html>
