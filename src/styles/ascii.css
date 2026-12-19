@@ -17,3 +17,8 @@ html.ascii.ax dialog.pm { background-image: none !important; }
 /* the letters: over the page, never in the way of the pointer */
 html.ascii canvas.asc { position: fixed; left: 0; top: 0; z-index: 60; display: block; pointer-events: none; filter: none !important; }
 html.ascii dialog.pm > canvas.asc { position: absolute; z-index: 7; }
+
+/* the turning ring in the awards (shape.ts): beside the heading on a wide screen, under it on a narrow one */
+html.ascii #awards .wrap { position: relative; }
+html.ascii .ax3d { position: absolute; right: var(--gutter, 24px); top: calc(var(--cell, 7px) * -6); width: min(32vw, 460px); aspect-ratio: 4 / 3; pointer-events: none; }
+@media (max-width: 900px) { html.ascii .ax3d { position: relative; right: auto; top: auto; width: 100%; aspect-ratio: auto; height: min(78vw, 340px); margin: 8px 0 16px; } }

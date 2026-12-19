@@ -25,6 +25,8 @@ videi, ikone, dugmad i linije. Sva slova su iste veličine i stoje na jednoj mre
 | talasasto polje u pozadini | `FIELD` (boja, jačina, brzina, gustina) |
 | kursor (radijus, razmak, okret) | `CURSOR` |
 | riječi za tonove | `TONE_WORDS` u `src/ascii/content.ts` |
+| prelazi između sekcija (trajanje, rasipanje, daljina, miješanje slova) | `SCATTER` |
+| 3D prsten (veličina, brzina okretanja, nagib prema kursoru, svjetlo) | `RING` u `src/ascii/shape.ts` |
 
 ## Popis i status
 | Grafika | Status |
@@ -39,3 +41,5 @@ videi, ikone, dugmad i linije. Sva slova su iste veličine i stoje na jednoj mre
 | Svjedočanstva (kartice i avatari) | slova |
 | Ploča za crtanje | slova |
 | Paneli projekata (dialog) | poseban sloj slova unutar panela |
+| 3D prsten u sekciji Recognition | novo: slova po gustini i svjetlu, boje sajta |
+| Prelazi između sekcija | novo: slova se raspu i skupe kad sekcija uđe u ekran |

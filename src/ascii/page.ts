@@ -14,6 +14,7 @@
    A dialog (a project panel) gets a layer of its own inside it. */
 import { Atlas, FACE, MATERIAL, fontReady, pointer, reducedMotion, scrolling, small } from './engine';
 import { TONE_WORDS } from './content';
+import { Ring } from './shape';
 
 /* ---------- the settings ---------- */
 export const CELL = { fs: 9, lh: 1, weight: 560 }; /* one letter size for every graphic: px, line height, weight */
@@ -23,6 +24,9 @@ const ALPHA = { min: 0.42, max: 1, levels: 6 }; /* the letters' opacity from dar
 const FIELD = { on: true, color: '#2a2052', alpha: 0.42, speed: 0.42, cut: 1.5 }; /* the waving field behind */
 const CURSOR = { R: 110, push: 7, swirl: 0.7, spin: 1.3, hole: 0.16 }; /* px, px, rad, rad/s, share of R */
 const SMOOTH: ImageSmoothingQuality = 'high'; /* how the graphics are averaged into cells */
+/* between sections: when a section comes into view its letters arrive scattered (and scrambled) and gather into place */
+const SCATTER = { dur: 0.65, spread: 0.55, lag: 0.3, far: [16, 48], scramble: 0.75, margin: 64 }; /* s, s, s, px, share, px */
+const SHAPE_KEY = 1_000_000; /* keys from here on are the ring's own letters */
 
 const parseCache = new Map<string, [number, number, number, number]>();
 const probe = typeof document !== 'undefined' ? document.createElement('canvas').getContext('2d', { willReadFrequently: true })! : null;
@@ -53,6 +57,7 @@ const paints = new WeakMap<Element, Paint>();
 const byClass = new Map<string, Paint>();
 let rules: Record<string, string> = {};
 
+const hsh = (a: number, b: number) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
 const isPic = (el: Element) => el instanceof HTMLCanvasElement || el instanceof HTMLImageElement || el instanceof HTMLVideoElement || el instanceof SVGSVGElement;
 
 /** Reads the colours and lines of every element once, before the page hides them for its letters. */
@@ -139,6 +144,11 @@ class Layer {
   sharp = new WeakMap<Element, number>();
   posters = new Map<string, HTMLImageElement>();
   alive = true;
+  rings: Ring[] = [];
+  trans: { top: number; bot: number; t0: number }[] = [];
+  seen = new WeakSet<Element>();
+  io: IntersectionObserver | null = null;
+  clock = 0;
 
   constructor(readonly scope: Scope, public A: Atlas, readonly words: string[]) {
     this.cv.className = 'asc'; this.cv.setAttribute('aria-hidden', 'true');
@@ -165,6 +175,24 @@ class Layer {
     this.texts = [];
     for (let n = tw.nextNode(); n; n = tw.nextNode()) this.texts.push(n as Text);
     this.fields = [...(this.scope.dialog ?? document.body).querySelectorAll<HTMLElement>('input:not([type=hidden]),textarea,select')].filter(inScope);
+    if (!this.scope.dialog) {
+      this.rings = [...document.querySelectorAll<HTMLElement>('.ax3d')].map((el) => this.rings.find((q) => q.el === el) ?? new Ring(el));
+      /* the sections: each one that scrolls into view (not the ones on screen at the start) gathers its letters once */
+      if (!this.io && !reducedMotion()) {
+        let first = true;
+        this.io = new IntersectionObserver((es) => {
+          for (const e of es) {
+            if (this.seen.has(e.target)) continue;
+            if (e.isIntersecting) {
+              this.seen.add(e.target);
+              if (!first) { const r = e.target.getBoundingClientRect(); this.trans.push({ top: r.top + scrollY, bot: r.bottom + scrollY, t0: this.clock }); }
+            }
+          }
+          first = false;
+        }, { rootMargin: '0px 0px -12% 0px' });
+        document.querySelectorAll('main > section, main > .sheet > section, footer').forEach((el) => this.io!.observe(el));
+      }
+    }
   }
 
   /** The visible area of the layer in the viewport, and how far its content is scrolled. */
@@ -430,6 +458,28 @@ class Layer {
     const fx0 = Math.max(0, Math.min(old[2] >= 0 ? old[0] : cols, this.box[2] >= 0 ? this.box[0] : cols)), fx1 = Math.min(cols - 1, Math.max(old[2], this.box[2]));
     const fy0 = Math.max(0, Math.min(old[2] >= 0 ? old[1] : nr, this.box[2] >= 0 ? this.box[1] : nr)), fy1 = Math.min(nr - 1, Math.max(old[2] >= 0 ? old[3] : -1, this.box[2] >= 0 ? this.box[3] : -1));
 
+    /* the ring: its own cells over its box */
+    const rb: [number, number, number, number, Ring][] = [];
+    for (const ring of this.rings) {
+      const q = ring.el.getBoundingClientRect();
+      if (!q.width || q.bottom < v.y || q.top > v.y + v.h) continue;
+      const sc0 = Math.max(0, Math.floor((q.left - v.x) / A.cw)), sc1 = Math.min(cols - 1, Math.floor((q.right - v.x) / A.cw));
+      const sr0 = Math.max(0, Math.floor((q.top - this.y0) / A.ch)), sr1 = Math.min(nr - 1, Math.floor((q.bottom - this.y0) / A.ch));
+      if (sc1 < sc0 || sr1 < sr0) continue;
+      const inside = pointer.on && pointer.x >= q.left && pointer.x <= q.right && pointer.y >= q.top - 120 && pointer.y <= q.bottom + 120;
+      ring.render(t, still ? 0 : dt, sc1 - sc0 + 1, sr1 - sr0 + 1, sc0 * A.cw - (q.left - v.x), sr0 * A.ch - (q.top - this.y0), A.cw, A.ch, q.width, q.height,
+        !still && inside ? [(pointer.x - q.left) / q.width, (pointer.y - q.top) / q.height] : null);
+      rb.push([sc0, sr0, sc1, sr1, ring]);
+    }
+    /* the sections gathering their letters: those rows are written whole every frame */
+    this.clock = t;
+    this.trans = this.trans.filter((q) => t - q.t0 < SCATTER.dur + SCATTER.spread + SCATTER.lag + 0.15);
+    const tRow = new Int16Array(nr).fill(-1);
+    this.trans.forEach((q, j) => {
+      for (let r = 0; r < nr; r++) { const yd = (r0 + r + 0.5) * A.ch; if (yd > q.top - SCATTER.margin && yd < q.bot + SCATTER.margin) tRow[r] = j; }
+    });
+    for (let r = 0; r < nr; r++) if (tRow[r] >= 0) { const y = Math.round((r0 + r) * A.ch * dpr) - S; ctx.clearRect(0, y, this.cv.width, Math.round((r0 + r + 1) * A.ch * dpr) - S - y); }
+
     /* the cells */
     const keys = this.keys, band = this.band, words = this.words, gray = !this.scope.dialog && document.documentElement.classList.contains('pm-open');
     const gw = A.gw, gh = A.gh, cwD = A.cw * dpr, chD = A.ch * dpr;
@@ -446,12 +496,20 @@ class Layer {
         keys.fill(0, slot * cols, slot * cols + cols); band.fill(-1, slot * cols, slot * cols + cols);
         ctx.clearRect(0, y, this.cv.width, Math.round((dr + 1) * chD) - S - y);
       }
-      const fr = r >= fy0 && r <= fy1;
+      const fr = r >= fy0 && r <= fy1, tr = tRow[r];
       for (let cc = 0; cc < cols; cc++) {
-        const forced = fr && cc >= fx0 && cc <= fx1;
+        const forced = tr >= 0 || (fr && cc >= fx0 && cc <= fx1);
         const i = r * cols + cc, k = slot * cols + cc, q = i * 4;
         let key = 0, bd = -1, lum = 0, R0 = px[q], G0 = px[q + 1], B0 = px[q + 2];
-        if (!this.mask[i]) {
+        let ring: Ring | null = null, rq = 0;
+        for (const b of rb) if (cc >= b[0] && cc <= b[2] && r >= b[1] && r <= b[3]) { rq = (r - b[1]) * b[4].nc + (cc - b[0]); if (b[4].lum[rq] >= 0) ring = b[4]; break; }
+        if (ring && !this.mask[i]) {
+          /* the ring: the letter whose ink matches the light, in the colour of the light */
+          const L = ring.lum[rq], gq = A.forTone(0.06 + L * 0.94, cc * 7.13 + dr * 3.31);
+          const R1 = ring.rgb[rq * 3], G1 = ring.rgb[rq * 3 + 1], B1 = ring.rgb[rq * 3 + 2], m2 = Math.max(1, R1, G1, B1);
+          const col = (Math.round((R1 / m2) * 7) * 8 + Math.round((G1 / m2) * 7)) * 8 + Math.round((B1 / m2) * 7);
+          key = SHAPE_KEY + gq * 4096 + col * 8 + Math.round(L * (ALPHA.levels - 1));
+        } else if (!this.mask[i]) {
           const mx = Math.max(R0, G0, B0);
           lum = ((0.2126 * R0 + 0.7152 * G0 + 0.0722 * B0) / 255) * (px[q + 3] / 255);
           if (gray) { const g = 0.3 * R0 + 0.59 * G0 + 0.11 * B0; R0 = G0 = B0 = g; lum *= 0.6; }
@@ -476,7 +534,14 @@ class Layer {
         if (!forced) ctx.clearRect(x, y, Math.round((cc + 1) * cwD) - x, Math.round((dr + 1) * chD) - S - y);
         if (key === 0) continue;
         let g: number, row: number, a: number, ox = 0, oy = 0;
-        if (key < 0) {
+        if (key >= SHAPE_KEY) {
+          const z = key - SHAPE_KEY, col = (z % 4096) >> 3, al = z & 7;
+          g = Math.floor(z / 4096);
+          a = ALPHA.min + ((ALPHA.max - ALPHA.min) * al) / (ALPHA.levels - 1);
+          let rr = ((col >> 6) & 7) * 255 / 7, gg = ((col >> 3) & 7) * 255 / 7, bb = (col & 7) * 255 / 7;
+          if (en > 0) { const u = en * 0.55; rr += (255 - rr) * u; gg += (255 - gg) * u; bb += (255 - bb) * u; }
+          row = A.row(`rgb(${Math.round(rr / 32) * 32 | 0},${Math.round(gg / 32) * 32 | 0},${Math.round(bb / 32) * 32 | 0})`);
+        } else if (key < 0) {
           const wd = words[0];
           g = A.g(wd[(cc + dr * 5) % wd.length]); row = A.row(FIELD.color); a = FIELD.alpha * (key === -2 ? 1 : 0.6);
         } else {
@@ -494,6 +559,19 @@ class Layer {
           const dx = (cc + 0.5) * A.cw - lpx, dy = (r + 0.5) * A.ch - lpy, d = Math.hypot(dx, dy) || 1;
           const m = CURSOR.push * en * en, sw = CURSOR.swirl * en * (1 - en) * 4 * Math.sin(spin);
           ox = ((dx / d) * m - (dy / d) * m * sw) * dpr; oy = ((dy / d) * m + (dx / d) * m * sw) * dpr;
+        }
+        if (tr >= 0) {
+          /* scattered: each letter flies in from its own place, scrambled until it is nearly home */
+          const q = this.trans[tr], yd = (dr + 0.5) * A.ch;
+          if (yd >= q.top && yd <= q.bot) {
+            const h1 = hsh(cc * 1.7 + 0.3, dr * 0.9 + 1.1), h2 = hsh(cc * 0.37 + 5.1, dr * 1.3 + 2.7), h3 = hsh(cc + 9.2, dr * 2.1);
+            const T = t - q.t0 - SCATTER.spread * h1 - SCATTER.lag * Math.min(1, Math.max(0, (yd - q.top) / innerHeight));
+            const pz = Math.max(0, Math.min(1, T / SCATTER.dur)), e = 1 - (1 - pz) ** 3;
+            const far = (SCATTER.far[0] + (SCATTER.far[1] - SCATTER.far[0]) * h3) * (1 - e), ang = h2 * Math.PI * 2;
+            ox += Math.cos(ang) * far * dpr; oy += Math.sin(ang) * far * dpr * 0.7;
+            if (pz < SCATTER.scramble && g >= 0 && hsh(cc + Math.floor(T * 14), dr) < 0.75 * (1 - pz)) g = A.near(g, 1 + Math.floor(h3 * 5));
+            a *= 0.12 + 0.88 * e;
+          }
         }
         if (g < 0) continue;
         ctx.globalAlpha = Math.min(1, a);
