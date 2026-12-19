@@ -1,6 +1,6 @@
-/* Pixel rules in place of hairlines: where the page used to draw a thin line (between list rows, under a form field,
-   above the footer) it now fills a row of cells of the page's pixel grid, in a low tone that says how much the line
-   matters: sections a little brighter, list rows quieter, form fields quieter still. The row is worked out from the
+/* Pixel rules in place of hairlines: where the page used to draw a thin line (between list rows, above the footer
+   and the drawing board) it now fills a row of cells of the page's pixel grid, in a low tone that says how much the line
+   matters: sections a little brighter, list rows quieter. The row is worked out from the
    element's place in the layout (not its animated place), so once an element has faded in, its rule sits exactly on
    the grid; the CSS draws it (global.css, [data-rt] and [data-rb]). */
 import { CELL } from './grid';
@@ -10,7 +10,7 @@ const RULES: [string, 'sec' | 'row' | 'field', 't' | 'b'][] = [
   ['.svc li', 'row', 't'], ['.svc li:last-child', 'row', 'b'],
   ['.aw li', 'row', 't'], ['.pts li', 'row', 't'], ['.pts li:last-child', 'row', 'b'],
   ['.proc .pw .step:not(:first-of-type)', 'row', 't'], ['.next a', 'row', 't'],
-  ['.fld', 'field', 'b'],
+  ['.drawz', 'sec', 't'],
 ];
 
 export function initRules() {

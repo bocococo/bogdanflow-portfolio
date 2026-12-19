@@ -38,7 +38,7 @@ const links = [
   { k: 'Telegram', v: site.telegram.handle, url: site.telegram.url },
   { k: 'WhatsApp', v: site.whatsapp.url ? 'Message me' : 'Link coming soon', url: site.whatsapp.url },
 ];
-/* the drawing board's colours (board.ts uses the same order) */
+/* the drawing board's ready colours; the last swatch opens the full palette */
 const INKS = [
   { name: 'Webflow blue', hex: '#146ef5' }, { name: 'Purple', hex: '#7b5cff' }, { name: 'Claude orange', hex: '#d97757' },
   { name: 'Orange', hex: '#ff9a2e' }, { name: 'White', hex: '#f2eeff' }, { name: 'Pale blue', hex: '#8fb6ff' },
@@ -79,22 +79,20 @@ const INKS = [
 
       <section class="cta" id="contact" aria-labelledby="contact-h">
         <div class="wrap cgrid">
-          <div class="cleft">
-          <div class="reveal">
+          <div class="chead reveal">
             <p class="kick">Let’s</p>
             <h2 id="contact-h">start a <em>project.</em></h2>
             <p class="cdesc">Send the design, the brief or just the idea. I read every message myself and come back with an honest view on scope, timing and whether Webflow or code is the right build.</p>
           </div>
           <form class="cform reveal" data-form="contact" novalidate>
-            <label class="fld"><span class="mono">Name</span><input name="name" autocomplete="name" maxlength="80" required /><i aria-hidden="true"></i></label>
-            <label class="fld"><span class="mono">Email or phone</span><input name="contact" autocomplete="email" maxlength="120" required /><i aria-hidden="true"></i></label>
-            <label class="fld"><span class="mono">Message</span><textarea name="message" rows="3" maxlength="1200" required></textarea><i aria-hidden="true"></i></label>
+            <label class="fld"><span class="mono">Name</span><input name="name" autocomplete="name" maxlength="80" placeholder="Your name" required /><i aria-hidden="true"></i></label>
+            <label class="fld"><span class="mono">Email or phone</span><input name="contact" autocomplete="email" maxlength="120" placeholder="you@company.com" required /><i aria-hidden="true"></i></label>
+            <label class="fld"><span class="mono">Message</span><textarea name="message" rows="4" maxlength="1200" placeholder="What are we building?" required></textarea><i aria-hidden="true"></i></label>
             <div class="fsend">
               <button class="btn" type="submit">Send message</button>
               <p class="fstate mono" role="status" aria-live="polite"></p>
             </div>
           </form>
-          </div>
           <div class="sunf">
             <canvas id="sunflowers" aria-hidden="true"></canvas>
             <p class="plate"><em>Sunflowers</em> · Vincent van Gogh, 1888</p>
@@ -110,6 +108,15 @@ const INKS = [
           : <span class="fci"><span class="mono">{l.k}</span><b>{l.v}</b></span>))}
       </div>
 
+      <div class="fbar mono">
+        <span>© {new Date().getFullYear()} {site.name} · {site.location}</span>
+        <nav aria-label="Footer">
+          <a href="/#work">Work</a>
+          <a href="/#awards">Awards</a>
+          <a href="/#about">About</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </div>
       <section class="drawz" aria-labelledby="draw-h">
         <div class="dhead">
           <div>
@@ -120,7 +127,8 @@ const INKS = [
         </div>
         <div class="dtools" role="toolbar" aria-label="Drawing tools">
           <div class="dgroup" aria-label="Colour">
-            {INKS.map((c, i) => <button type="button" class="sw" data-color={i + 1} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={c.name}><i style={`--c:${c.hex}`}></i></button>)}
+            {INKS.map((c, i) => <button type="button" class="sw" data-color={c.hex} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={c.name}><i style={`--c:${c.hex}`}></i></button>)}
+            <label class="sw pick" data-pick title="Any colour"><i></i><input type="color" value="#35d07f" aria-label="Pick any colour" /></label>
           </div>
           <div class="dgroup" aria-label="Brush size">
             {[1, 2, 4].map((n, i) => <button type="button" class="sz" data-size={n} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`Brush ${n}`}><i style={`--n:${n}`}></i></button>)}
@@ -137,21 +145,12 @@ const INKS = [
           <span class="bhint mono" aria-hidden="true">Draw here</span>
         </div>
         <form class="dsend" data-form="drawing" novalidate>
-          <label class="fld"><span class="mono">Your email or phone</span><input name="contact" autocomplete="email" maxlength="120" required /><i aria-hidden="true"></i></label>
+          <label class="fld"><span class="mono">Your email or phone</span><input name="contact" autocomplete="email" maxlength="120" placeholder="you@company.com" required /><i aria-hidden="true"></i></label>
           <button class="btn" type="submit">Send drawing</button>
           <p class="fstate mono" role="status" aria-live="polite"></p>
         </form>
       </section>
 
-      <div class="fbar mono">
-        <span>© {new Date().getFullYear()} {site.name} · {site.location}</span>
-        <nav aria-label="Footer">
-          <a href="/#work">Work</a>
-          <a href="/#awards">Awards</a>
-          <a href="/#about">About</a>
-          <a href="#contact">Contact</a>
-        </nav>
-      </div>
     </footer>
 
     <slot name="after" />

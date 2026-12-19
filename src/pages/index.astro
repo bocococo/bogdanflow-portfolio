@@ -58,6 +58,10 @@ const ditherSvg = (() => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${COLS * C}" height="${ROWS * C}" shape-rendering="crispEdges" fill="#000">${rows}</svg>`;
   return { url: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, w: COLS * C, h: ROWS * C };
 })();
+/* the awards, a project at a time; each project has its own colour in the list and in the cup beside it */
+const AWC = ['#146ef5', '#7b5cff', '#d97757'];
+let awardTotal = 0;
+const awardGroups = projects.filter((p) => p.awards.length).map((p) => { const start = awardTotal; awardTotal += p.awards.length; return { ...p, start }; });
 ---
 
 <Base>
@@ -152,9 +156,12 @@ const ditherSvg = (() => {
             <h2><em>build.</em></h2>
           </div>
           <div class="duo" aria-hidden="true">
-            <span class="bw"><svg class="bot" viewBox="0 0 32 20" data-bot="flow" shape-rendering="crispEdges"></svg></span>
-            <svg class="plus" viewBox="0 0 5 5" shape-rendering="crispEdges"></svg>
-            <span class="bw"><svg class="bot" viewBox="0 0 24 16" data-bot="code" shape-rendering="crispEdges"></svg></span>
+            <canvas class="dbg"></canvas>
+            <div class="cast">
+              <span class="bw"><svg class="bot" viewBox="0 0 32 20" data-bot="flow" shape-rendering="crispEdges"></svg></span>
+              <svg class="plus" viewBox="0 0 5 5" shape-rendering="crispEdges"></svg>
+              <span class="bw"><svg class="bot" viewBox="0 0 24 16" data-bot="code" shape-rendering="crispEdges"></svg></span>
+            </div>
           </div>
         </div>
         <div class="eb reveal">
@@ -208,19 +215,25 @@ const ditherSvg = (() => {
         <div class="eb reveal">
           <p>Awards go to the whole team behind a site. My part is making sure nothing is lost between the design and the browser.</p>
         </div>
-        <div class="aw">
-          {
-            projects.filter((p) => p.awards.length).map((p) => (
-              <div class="awc reveal">
-                <a class="awn" href={`#work-${p.slug}`} aria-haspopup="dialog"><em>{p.name}</em><sup>{p.awards.length}</sup></a>
-                <ul>
-                  {p.awards.map((a) => (
-                    <li><a href={a.url} target="_blank" rel="noopener"><b>{a.org}</b><span>{a.title}</span></a></li>
-                  ))}
-                </ul>
-              </div>
-            ))
-          }
+        <div class="aws">
+          <div class="aw">
+            {
+              awardGroups.map((p, gi) => (
+                <div class="awc" style={`--ac:${AWC[gi % AWC.length]}`}>
+                  <a class="awn" href={`#work-${p.slug}`} aria-haspopup="dialog"><em>{p.name}</em><sup>{p.awards.length}</sup></a>
+                  <ul>
+                    {p.awards.map((a, i) => (
+                      <li data-aw={p.start + i} data-g={gi}><a href={a.url} target="_blank" rel="noopener"><i aria-hidden="true"></i><b>{a.org}</b><span>{a.title}</span></a></li>
+                    ))}
+                  </ul>
+                </div>
+              ))
+            }
+          </div>
+          <div class="awv" aria-hidden="true">
+            <canvas id="trophy" data-groups={awardGroups.map((p) => p.awards.length).join(',')}></canvas>
+            <p class="awcount"><b>00</b><span class="mono">/ {String(awardTotal).padStart(2, '0')}</span><em></em></p>
+          </div>
         </div>
       </div>
     </section>

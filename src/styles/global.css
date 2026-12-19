@@ -329,7 +329,7 @@ span.fci b { color: var(--muted); }
 .board.nudge .bhint { color: var(--sig); animation: nudge 0.4s steps(4); }
 .dsend { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 18px 27px; margin-top: calc(var(--cell) * 2); }
 .dsend .fld { flex: 0 1 380px; }
-@media (max-width: 720px) { .board { height: calc(var(--cell) * 24); } }
+@media (max-width: 720px) { .board { height: calc(var(--pc) * 34); } }
 .fbar { position: relative; z-index: 3; background: transparent; border-top: 1px solid var(--line); padding: 14px var(--gutter); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; color: var(--muted); font-size: 10px; }
 .fbar a { text-decoration: none; }
 .fbar a:hover { color: var(--ink); }
@@ -849,3 +849,106 @@ dialog.pm:focus { outline: none; }
 @media (max-width: 900px) { .svc h3 { gap: calc(var(--pc) * 2); } }
 @media (prefers-reduced-motion: reduce) { .svc li:hover .pxi rect { animation: none; } }
 
+
+/* ===== seventh pass: a stage for the two tools, the awards read by scrolling, a compact contact form on a light
+   card with ordinary fields, and the drawing board as the page's last, smaller section ===== */
+
+/* --- what I build: the two marks on a filled stage of their own (duo.ts draws the grid, the floor and the play) --- */
+.ehb { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); align-items: end; column-gap: calc(var(--cell) * 3); }
+.duo { position: relative; display: block; width: 100%; height: clamp(266px, 30vw, 448px); background: #1f1458; clip-path: var(--px); overflow: hidden; transform: none; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
+.duo .dbg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.duo .cast { position: absolute; left: 0; bottom: 0; display: flex; align-items: flex-end; }
+.duo .plus { color: #cfc6ff; }
+@media (max-width: 900px) { .ehb { grid-template-columns: minmax(0, 1fr); } .duo { height: clamp(210px, 52vw, 340px); } }
+
+/* --- awards: the list down one side, lighting up row by row; the cup that keeps count stays in view beside it --- */
+.aws { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); column-gap: calc(var(--cell) * 8); align-items: start; margin-top: clamp(56px, 8vw, 128px); }
+.aw { display: block; margin-top: 0; }
+.awc + .awc { margin-top: calc(var(--cell) * 8); }
+@media (min-width: 901px) { .aw { padding-bottom: 14vh; } } /* the full cup stays beside the list a while after the last award */
+.awn { font-size: clamp(22px, 2.1vw, 34px); }
+.awn sup { color: var(--ac); }
+.aw ul { margin-top: 14px; }
+.aw li a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0; padding: clamp(13px, 1.45vw, 22px) 0; color: #6f6699; }
+.aw li a > i { display: block; width: 0; height: calc(var(--pd) + var(--pc)); background: var(--ac); clip-path: var(--px-s); transition: width 0.4s var(--out), margin 0.4s var(--out); }
+.aw li b { font-family: var(--display); font-weight: 500; font-size: clamp(25px, 3.2vw, 52px); line-height: 1.02; letter-spacing: -0.035em; color: #6f6699; transition: color 0.35s ease; }
+.aw li span { font-size: 13px; color: inherit; transition: color 0.35s ease; white-space: nowrap; padding-left: 12px; }
+.aw li.past b { color: var(--muted); }
+.aw li.past a { color: #857bb0; }
+.aw li.on b, .aw li a:hover b, .aw li a:focus-visible b { color: var(--ink); }
+.aw li.on a, .aw li a:hover { color: var(--body); padding-left: 0; }
+.aw li.on a > i { width: calc(var(--pd) + var(--pc)); margin-right: calc(var(--pc) * 2); }
+.awv { position: sticky; top: calc((100vh - min(78vh, 700px)) / 2); top: calc((100svh - min(78svh, 700px)) / 2); height: min(78vh, 700px); height: min(78svh, 700px); display: flex; flex-direction: column; }
+.awv canvas { display: block; flex: 1 1 0; min-height: 0; width: 100%; cursor: pointer; }
+.awcount { flex: none; display: flex; align-items: baseline; justify-content: center; gap: 10px; color: var(--muted); pointer-events: none; }
+.ed .awcount { font-size: 13px; line-height: 1; max-width: none; margin: 10px 0 0; }
+.awcount b { font-family: var(--display); font-weight: 500; font-size: clamp(40px, 4.4vw, 72px); letter-spacing: -0.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.awcount span { font-size: 11px; letter-spacing: 0.12em; }
+.awcount em { font-family: var(--serif); font-style: italic; font-weight: 300; font-size: clamp(18px, 1.7vw, 26px); color: var(--body); margin-left: 6px; }
+@media (max-width: 900px) {
+  .aws { display: flex; flex-direction: column; align-items: stretch; }
+  .awv { order: -1; top: 0; z-index: 3; height: 36vh; height: 36svh; min-height: 220px; margin: 0 calc(-1 * var(--gutter)) calc(var(--cell) * 3); padding: 10px var(--gutter) 12px; background: var(--paper); box-sizing: border-box; }
+  .ed .awcount { margin-top: 4px; }
+  .awcount b { font-size: 32px; }
+  .aw li span { font-size: 12px; }
+  .awc + .awc { margin-top: calc(var(--cell) * 6); }
+}
+
+/* --- fields: ordinary boxes with small text; dark on the page, white on the contact card --- */
+.fld { padding-bottom: 0; }
+.fld > i { display: none; }
+.fld > span { font-size: 10px; margin-bottom: 6px; }
+.fld input, .fld textarea { border: 1px solid #2f2560; background: #0f0920; color: var(--ink); font-family: var(--sans); font-size: 14px; font-weight: 400; line-height: 1.45; padding: 10px 12px; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+.fld textarea { min-height: 96px; resize: vertical; }
+.fld input::placeholder, .fld textarea::placeholder { color: #6f6699; opacity: 1; }
+.fld input:focus, .fld textarea:focus { border-color: var(--c4); box-shadow: 0 0 0 2px rgba(217, 119, 87, 0.28); }
+.fld.bad input, .fld.bad textarea { border-color: var(--sig); animation: nudge 0.4s steps(4); }
+@media (max-width: 720px) { .fld input, .fld textarea { font-size: 16px; } } /* a phone does not zoom into a field of 16px */
+
+/* --- contact: narrower and lower; the words, the form on a light card, and a small picture, side by side --- */
+.cta { padding-top: clamp(72px, 9vw, 144px); padding-bottom: clamp(72px, 9vw, 144px); }
+.cta .cgrid { max-width: 1180px; margin: 0 auto; grid-template-columns: minmax(0, 1fr) minmax(0, 420px) minmax(0, 270px); column-gap: calc(var(--cell) * 6); row-gap: calc(var(--cell) * 5); align-items: center; }
+.cta h2 { font-size: clamp(36px, 4.4vw, 66px); }
+.cta .kick { font-size: clamp(16px, 1.5vw, 22px); }
+.cdesc { font-size: 15px; line-height: 1.6; max-width: 36ch; margin-top: calc(var(--cell) * 2.5); }
+.cform { gap: 14px; padding: clamp(20px, 2.1vw, 30px); background: var(--ink); color: #120b23; clip-path: var(--px); }
+.cform .fld > span { color: #5b5180; }
+.cform .fld:focus-within > span { color: #120b23; }
+.cform .fld.bad > span { color: #b93a0a; }
+.cform .fld input, .cform .fld textarea { background: #fff; border-color: #cbc2ea; color: #120b23; }
+.cform .fld input::placeholder, .cform .fld textarea::placeholder { color: #9a92b8; }
+.cform .fld input:focus, .cform .fld textarea:focus { border-color: #146ef5; box-shadow: 0 0 0 2px rgba(20, 110, 245, 0.22); }
+.cform .fld.bad input, .cform .fld.bad textarea { border-color: #d9480f; }
+.cform .fsend { margin-top: 4px; gap: 12px 18px; }
+.cform .fstate { color: #3d3560; }
+.sunf { max-width: 270px; justify-self: end; }
+@media (max-width: 1080px) {
+  .cta .cgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 240px); max-width: 760px; }
+  .chead { grid-column: 1 / -1; }
+  .sunf { max-width: 240px; }
+}
+@media (max-width: 640px) {
+  .cta .cgrid { grid-template-columns: minmax(0, 1fr); }
+  .sunf { justify-self: center; max-width: 220px; }
+}
+
+/* --- the drawing board: the last thing on the page, lower and tighter, with any colour from the palette --- */
+.fbar { border-top: 0; }
+.drawz { position: relative; padding: calc(var(--cell) * 3.5) var(--gutter) calc(var(--cell) * 3); }
+.drawz h2 { font-size: clamp(30px, 3.6vw, 56px); }
+.drawz .kick { font-size: clamp(15px, 1.4vw, 20px); margin-bottom: 2px; }
+.dhead { margin-bottom: 0; }
+.ddesc { font-size: 15px; line-height: 1.6; }
+.dtools { margin: calc(var(--cell) * 2) 0 calc(var(--cell) * 1); gap: 12px 28px; }
+.dgroup { gap: 6px; }
+.sw, .sz { width: 32px; height: 32px; }
+.sw i { width: 20px; height: 20px; }
+.pick { position: relative; cursor: pointer; }
+.pick::before { content: ''; position: absolute; inset: 5px; clip-path: var(--px-s); background: conic-gradient(#ff4d4d, #ffb02e, #f7e83a, #4bd66b, #2ec4e6, #3b6cff, #b455ff, #ff4d9a, #ff4d4d); }
+.pick i { position: relative; z-index: 1; width: 10px; height: 10px; background: var(--c, #35d07f); clip-path: none; box-shadow: 0 0 0 2px #07040f; }
+.pick input { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.pick:focus-within { outline-color: var(--ink); }
+.board { height: calc(var(--pc) * 34); }
+.dsend { margin-top: calc(var(--cell) * 1); gap: 12px 18px; }
+.dsend .fld { flex: 0 1 300px; }
+@media (max-width: 720px) { .board { height: calc(var(--pc) * 30); } .dsend .fld { flex-basis: 100%; } }

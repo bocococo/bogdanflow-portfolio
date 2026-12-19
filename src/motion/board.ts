@@ -1,21 +1,32 @@
-/* The footer drawing board: draw on the page's own pixel grid in the site's colours, with three brush sizes, an
-   eraser, undo and clear. A drawing is only cells and colours, so it goes out in the background (send.ts) inside the
+/* The drawing board that closes the page: draw on the page's own pixel grid in the site's colours or in any colour
+   from the full palette (the last swatch), with three brush sizes, an eraser, undo and clear. A drawing is only cells and colours, so it goes out in the background (send.ts) inside the
    email itself: as a picture made of coloured square emoji, and as a short code in a link that opens the exact
    drawing on this board, where it can be downloaded as a PNG. */
 import { PAL } from './util';
 import { CELL } from './grid';
 import { send, validContact, dropsAt, failText } from './send';
 
-const INKS = ['#146ef5', '#7b5cff', '#d97757', '#ff9a2e', '#f2eeff', '#8fb6ff']; /* the same order as the swatches in Base.astro */
+/* the six ready colours of the first boards; a link from an old email still names them by letter */
+const INKS = ['#146ef5', '#7b5cff', '#d97757', '#ff9a2e', '#f2eeff', '#8fb6ff'];
+/* a cell holds its colour as a number: 0 is empty, anything else is the colour with one bit above it (so black is not empty) */
+const pack = (hex: string) => (parseInt(hex.slice(1), 16) & 0xffffff) | 0x1000000;
+const hexOf = (v: number) => (v & 0xffffff).toString(16).padStart(6, '0');
+const SYM = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'; /* a = empty, then one letter a colour */
+const rgb = (v: number) => [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+const near = (v: number, among: number[][]) => {
+  const [r, g, b] = rgb(v); let best = 0, bd = 1e9;
+  among.forEach((c, i) => { const d = (c[0] - r) ** 2 + (c[1] - g) ** 2 + (c[2] - b) ** 2; if (d < bd) { bd = d; best = i; } });
+  return best;
+};
 
 export function initBoard() {
   const host = document.querySelector<HTMLElement>('[data-board]');
   const cv = host?.querySelector('canvas');
   if (!host || !cv) return;
   const ctx = cv.getContext('2d')!, C = CELL, DPR = Math.min(devicePixelRatio || 1, 2);
-  let cols = 0, rows = 0, ox = 0, oy = 0, grid: Uint8Array = new Uint8Array(0);
-  let ink = 1, size = 1, erase = false, drawing = false, lx = 0, ly = 0;
-  const undo: Uint8Array[] = [];
+  let cols = 0, rows = 0, ox = 0, oy = 0, grid: Uint32Array = new Uint32Array(0);
+  let ink = pack(INKS[0]), size = 1, erase = false, drawing = false, lx = 0, ly = 0;
+  const undo: Uint32Array[] = [];
 
   /* the canvas fills the board; its cells start on a grid line of the page, and only whole cells are used */
   function layout() {
@@ -23,7 +34,7 @@ export function initBoard() {
     ox = (C - (L % C)) % C; oy = (C - (T % C)) % C;
     const nc = Math.max(1, Math.floor((r.width - ox) / C)), nr = Math.max(1, Math.floor((r.height - oy) / C));
     if (nc !== cols || nr !== rows) {
-      const g = new Uint8Array(nc * nr); /* keep what is drawn when the board changes size */
+      const g = new Uint32Array(nc * nr); /* keep what is drawn when the board changes size */
       for (let y = 0; y < Math.min(rows, nr); y++) for (let x = 0; x < Math.min(cols, nc); x++) g[y * nc + x] = grid[y * cols + x];
       cols = nc; rows = nr; grid = g; undo.length = 0;
     }
@@ -41,7 +52,7 @@ export function initBoard() {
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
       const v = grid[y * cols + x];
       if (!v) continue;
-      ctx.fillStyle = INKS[v - 1]; ctx.fillRect(ox + x * C, oy + y * C, C - 1, C - 1);
+      ctx.fillStyle = `#${hexOf(v)}`; ctx.fillRect(ox + x * C, oy + y * C, C - 1, C - 1);
     }
   }
 
@@ -88,9 +99,14 @@ export function initBoard() {
   /* tools */
   const pressed = (sel: string, el: Element) => document.querySelectorAll(sel).forEach((b) => b.setAttribute('aria-pressed', String(b === el)));
   const eraser = document.querySelector<HTMLElement>('[data-tool="erase"]');
-  document.querySelectorAll<HTMLElement>('[data-color]').forEach((b) => b.addEventListener('click', () => {
-    ink = +b.dataset.color!; erase = false; eraser?.setAttribute('aria-pressed', 'false'); pressed('[data-color]', b);
-  }));
+  const choose = (hex: string, el: Element) => { ink = pack(hex); erase = false; eraser?.setAttribute('aria-pressed', 'false'); pressed('[data-color], [data-pick]', el); };
+  document.querySelectorAll<HTMLElement>('[data-color]').forEach((b) => b.addEventListener('click', () => choose(b.dataset.color!, b)));
+  /* the last swatch opens the browser's own palette: any colour at all */
+  const pick = document.querySelector<HTMLElement>('[data-pick]'), any = pick?.querySelector<HTMLInputElement>('input');
+  if (pick && any) {
+    const take = () => { pick.style.setProperty('--c', any.value); choose(any.value, pick); };
+    any.addEventListener('input', take); any.addEventListener('change', take); any.addEventListener('click', take);
+  }
   document.querySelectorAll<HTMLElement>('[data-size]').forEach((b) => b.addEventListener('click', () => { size = +b.dataset.size!; pressed('[data-size]', b); }));
   eraser?.addEventListener('click', () => { erase = !erase; eraser.setAttribute('aria-pressed', String(erase)); });
   document.querySelector('[data-act="undo"]')?.addEventListener('click', () => { const g = undo.pop(); if (g && g.length === grid.length) { grid = g; refresh(); } });
@@ -102,38 +118,49 @@ export function initBoard() {
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (grid[y * cols + x]) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
     return { x0, y0, x1, y1 };
   };
-  /* the drawing as a short code: width.height.runs, each run a letter for the colour (a = empty) and its length */
+  /* the drawing as a short code: width.height.colours.runs. The colours used are listed once (hex, joined with
+     dashes); a run is a letter (a = empty, b = the first colour, ...) and its length. */
   const encode = () => {
-    const { x0, y0, x1, y1 } = bbox();
-    let out = `${x1 - x0 + 1}.${y1 - y0 + 1}.`, k = -1, n = 0;
-    const flush = () => { if (n) out += String.fromCharCode(97 + k) + (n > 1 ? n : ''); };
+    const { x0, y0, x1, y1 } = bbox(), pal: number[] = [], cs: number[][] = [];
+    const idx = (v: number) => {
+      if (!v) return 0;
+      let i = pal.indexOf(v);
+      if (i < 0) { if (pal.length < SYM.length - 1) { pal.push(v); cs.push(rgb(v)); i = pal.length - 1; } else i = near(v, cs); } /* past 51 colours, the nearest one already listed */
+      return i + 1;
+    };
+    let runs = '', k = -1, n = 0;
+    const flush = () => { if (n) runs += SYM[k] + (n > 1 ? n : ''); };
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-      const v = grid[y * cols + x];
+      const v = idx(grid[y * cols + x]);
       if (v === k) n++; else { flush(); k = v; n = 1; }
     }
     flush();
-    return out;
+    return `${x1 - x0 + 1}.${y1 - y0 + 1}.${pal.map(hexOf).join('-')}.${runs}`;
   };
   const decode = (code: string) => {
-    const m = /^(\d+)\.(\d+)\.([a-g0-9]+)$/.exec(code);
+    const m = /^(\d+)\.(\d+)\.(?:([0-9a-f]{6}(?:-[0-9a-f]{6})*)\.)?([a-zA-Z0-9]+)$/.exec(code);
     if (!m) return null;
-    const w = +m[1], h = +m[2], px = new Uint8Array(w * h);
+    const w = +m[1], h = +m[2], px = new Uint32Array(w * h);
+    if (w * h > 400000) return null;
+    const pal = (m[3] ? m[3].split('-').map((x) => `#${x}`) : INKS).map(pack);
     let i = 0;
-    for (const r of m[3].matchAll(/([a-g])(\d*)/g)) { const n = r[2] ? +r[2] : 1; px.fill(r[1].charCodeAt(0) - 97, i, i + n); i += n; }
+    for (const r of m[4].matchAll(/([a-zA-Z])(\d*)/g)) { const n = r[2] ? +r[2] : 1, k = SYM.indexOf(r[1]); px.fill(k ? pal[k - 1] ?? 0 : 0, i, i + n); i += n; }
     return i === w * h ? { w, h, px } : null;
   };
-  /* the drawing as coloured square emoji, a line per row, scaled down to at most maxW squares across */
-  const EMOJI = ['⬛', '🟦', '🟪', '🟥', '🟧', '⬜', '🟦'];
+  /* the drawing as coloured square emoji, a line per row, scaled down to at most maxW squares across; every colour
+     becomes the nearest of the nine squares there are */
+  const SQUARES: [string, number[]][] = [['🟥', [221, 46, 68]], ['🟧', [244, 144, 12]], ['🟨', [253, 203, 88]], ['🟩', [120, 177, 89]], ['🟦', [60, 130, 240]], ['🟪', [150, 110, 230]], ['🟫', [193, 105, 79]], ['⬜', [236, 236, 244]], ['⬛', [30, 30, 36]]];
+  const SQC = SQUARES.map((q) => q[1]);
   const emoji = (maxW: number) => {
     const { x0, y0, x1, y1 } = bbox(), w = x1 - x0 + 1, h = y1 - y0 + 1, f = Math.max(1, Math.ceil(w / maxW), Math.ceil(h / (maxW * 0.6)));
     const lines: string[] = [];
     for (let by = y0; by <= y1; by += f) {
       let line = '';
       for (let bx = x0; bx <= x1; bx += f) {
-        const count = new Array(7).fill(0); /* the most common colour in the block wins; empty only when it is all empty */
-        for (let y = by; y < Math.min(by + f, y1 + 1); y++) for (let x = bx; x < Math.min(bx + f, x1 + 1); x++) count[grid[y * cols + x]]++;
-        let best = 0; for (let v = 1; v < 7; v++) if (count[v] > (best ? count[best] : 0)) best = v;
-        line += EMOJI[best];
+        const count = new Map<number, number>(); /* the most common colour in the block wins; empty only when it is all empty */
+        for (let y = by; y < Math.min(by + f, y1 + 1); y++) for (let x = bx; x < Math.min(bx + f, x1 + 1); x++) { const v = grid[y * cols + x]; if (v) count.set(v, (count.get(v) || 0) + 1); }
+        let best = 0, bn = 0; for (const [v, n] of count) if (n > bn) { bn = n; best = v; }
+        line += best ? SQUARES[near(best, SQC)][0] : '⬛';
       }
       lines.push(line);
     }
@@ -149,7 +176,7 @@ export function initBoard() {
     o.fillStyle = PAL.paper; o.fillRect(0, 0, out.width, out.height);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const v = grid[y * cols + x];
-      if (v) { o.fillStyle = INKS[v - 1]; o.fillRect((x - x0) * S, (y - y0) * S, S - 2, S - 2); }
+      if (v) { o.fillStyle = `#${hexOf(v)}`; o.fillRect((x - x0) * S, (y - y0) * S, S - 2, S - 2); }
     }
     out.toBlob((b) => (b ? ok(b) : no(new Error('no image'))), 'image/png');
   });
