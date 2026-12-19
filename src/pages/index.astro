@@ -246,9 +246,8 @@ const awardGroups = projects.filter((p) => p.awards.length).map((p) => { const s
             }
           </div>
           <div class="awv" aria-hidden="true">
-            <canvas id="trophy"></canvas>
+            <canvas id="trophy" data-groups={awardGroups.map((p) => p.awards.length).join(',')}></canvas>
             <p class="awcount"><b>{String(awardTotal).padStart(2, '0')}</b><span class="mono">/ {String(awardTotal).padStart(2, '0')}</span><em></em></p>
-            <p class="plate"><em>Panathenaic prize amphora</em> · Athens, c. 530 BC</p>
           </div>
         </div>
       </div>
