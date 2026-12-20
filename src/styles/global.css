@@ -875,16 +875,16 @@ dialog.pm:focus { outline: none; }
 .aw li a:hover > i, .aw li a:focus-visible > i { width: var(--pd); margin-right: calc(var(--pc) * 2); opacity: 1; }
 .awv { position: sticky; top: calc((100vh - 400px) / 2); top: calc((100svh - 400px) / 2); display: flex; flex-direction: column; align-items: center; }
 .awv canvas { display: block; width: 100%; height: calc(var(--pc) * 44); }
-.awcount { display: flex; align-items: baseline; justify-content: center; gap: 10px; color: var(--muted); min-height: 1em; }
-.ed .awcount { font-size: 13px; line-height: 1; max-width: none; margin: 18px 0 0; }
+.awcount { position: absolute; left: 0; right: 0; top: calc(var(--pc) * 22); transform: translateY(-50%); display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 6px 8px; color: var(--muted); pointer-events: none; }
+.ed .awcount { font-size: 13px; line-height: 1; max-width: none; margin: 0; }
 .awcount b { font-family: var(--display); font-weight: 500; font-size: clamp(34px, 3.4vw, 52px); letter-spacing: -0.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
 .awcount span { font-size: 11px; letter-spacing: 0.12em; }
-.awcount em { font-family: var(--serif); font-style: italic; font-weight: 300; font-size: clamp(18px, 1.7vw, 24px); color: var(--body); }
-.awcount em:not(:empty) { margin-left: 6px; }
+.awcount em { font-family: var(--serif); font-style: italic; font-weight: 300; font-size: 18px; color: var(--body); }
+.awcount em { flex-basis: 100%; text-align: center; min-height: 1.2em; }
 .ed .awv .plate { margin: 12px 0 0; font-size: 12px; line-height: 1.4; max-width: none; text-align: center; }
 @media (max-width: 900px) {
   .aws { display: flex; flex-direction: column; align-items: stretch; }
-  .awv { position: static; order: -1; margin-bottom: calc(var(--cell) * 4); }
+  .awv { position: relative; top: auto; order: -1; margin-bottom: calc(var(--cell) * 4); }
 }
 
 /* --- fields: ordinary boxes with small text; dark on the page, white on the contact card --- */
