@@ -15,6 +15,7 @@ import { initLane } from './lane';
 import { initProjects } from './projects';
 import { initCount } from './count';
 import { initAwards } from './awards';
+import { initStars } from './stars';
 import { reduced } from './util';
 import { CELL } from './grid';
 
@@ -35,6 +36,7 @@ initLane();
 initProjects();
 initCount();
 initAwards();
+initStars();
 
 /* the project grid on the page's pixel grid: its top on a grid line and every row a whole number of cells tall,
    so the card edges fall on grid lines (widths and gaps are whole cells in global.css) */

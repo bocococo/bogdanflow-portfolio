@@ -4,7 +4,7 @@
    - a heat trail that follows the cursor and changes behaviour by context
    - a design-tool selection frame (with live dimensions) around the headline you are near
    - a click sets off a little firework going up: a fan of cells thrown upward that slow down and fade, one colour family a click
-   - a single-colour star for a cursor in the awards that glides after it; its colour changes on its own, sweeping across it pixel by pixel
+   - in the awards the cursor is a star, drawn by stars.ts on its own canvas, so nothing of the field follows it there
    - on a button the trail rests and fades, so the button's own colour change has the stage
    - secrets: small pixel notes about painting, the web and code, hidden in the grid near the corners of the sections,
      that show only around the cursor, and little things that peek in when the cursor rests in a corner of the screen */
@@ -18,24 +18,6 @@ import { CELL } from './grid';
 const DARK = ['#141a4a', '#1b1f5e', '#251f6e', '#2f2379', '#392884'];
 const darkOf = (v: number) => (v < 0.3 ? '' : v < 0.46 ? DARK[0] : v < 0.62 ? DARK[1] : v < 0.78 ? DARK[2] : v < 0.9 ? DARK[3] : DARK[4]);
 const BRUSH = 13; /* the trail's radius in cells, about 90px */
-/* a regular five-pointed star on the grid, 17 cells wide and 15 high */
-const STAR = [
-  '........#........',
-  '........#........',
-  '.......###.......',
-  '.......###.......',
-  '......#####......',
-  '.###############.',
-  '..#############..',
-  '...###########...',
-  '....#########....',
-  '.....#######.....',
-  '.....#######.....',
-  '....#########....',
-  '....###...###....',
-  '...###.....###...',
-  '...##.......##...',
-];
 
 /* a click: where it was (x in the viewport, y on the page) and when */
 type Drop = { x: number; y: number; t0: number; k: number };
@@ -63,7 +45,7 @@ export function initField() {
   let hoverEl: Element | null = null;
   let wordUntil = 0;
   const drops: Drop[] = [];
-  let dropK = 0, stX = -1, stY = 0, stA = 0; /* the awards star: position (x in the viewport, y on the page) and fade */
+  let dropK = 0;
   let frames: HTMLElement[] = [];
   /* the secrets that have a place on this page, their pixels worked out once */
   const INKS = ['#146ef5', '#7b5cff', '#d97757', '#ff9a2e'];
@@ -438,25 +420,6 @@ export function initField() {
       }
     }
 
-    /* the awards star: it glides after the cursor and fades in and out. One colour at a time: every 2.4s the next
-       colour sweeps across it from one side to the other (left, top, right, corner in turn), each pixel fading over */
-    const onStar = !touch && hov && zone === 'star' && mx >= 0;
-    if (onStar) { if (stX < 0) { stX = mx; stY = my + sy; } stX += (mx - stX) * 0.2; stY += (my + sy - stY) * 0.2; }
-    stA += ((onStar ? 1 : 0) - stA) * 0.12;
-    if (stA > 0.02 && stX >= 0) {
-      const STARS = [PAL.c2, PAL.c3, PAL.c4, PAL.sig, '#8fb6ff', PAL.ink], P = 2.4, k = Math.floor(ns / P);
-      const sweep = Math.max(0, Math.min(1, ((ns % P) - (P - 1)) / 1)), dir = k % 4, sw = STAR[0].length - 1, sh = STAR.length - 1;
-      const from = STARS[k % STARS.length], to = STARS[(k + 1) % STARS.length];
-      const x0 = stX - ((sw + 1) * CELL) / 2, y0 = stY - sy - ((sh + 1) * CELL) / 2;
-      for (let j = 0; j <= sh; j++) for (let i = 0; i <= sw; i++) {
-        if (STAR[j][i] !== '#') continue;
-        const x = i / sw, y = j / sh, p = (dir === 0 ? x : dir === 1 ? y : dir === 2 ? 1 - x : (x + y) / 2) + (hash2(i + k, j) - 0.5) * 0.14;
-        const q = Math.max(0, Math.min(1, (sweep * 1.3 - 0.15 - p) / 0.12));
-        if (q < 1) { ctx!.globalAlpha = stA; ctx!.fillStyle = from; ctx!.fillRect(x0 + i * CELL, y0 + j * CELL, s, s); }
-        if (q > 0) { ctx!.globalAlpha = stA * q; ctx!.fillStyle = to; ctx!.fillRect(x0 + i * CELL, y0 + j * CELL, s, s); }
-      }
-      ctx!.globalAlpha = 1;
-    } else if (!onStar) stX = -1;
 
     /* hovered card / button: a one-cell line of travelling colour around it */
     if (hoverEl) {
